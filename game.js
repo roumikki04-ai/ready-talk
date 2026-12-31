@@ -441,7 +441,7 @@ function front(){reset();page('front');hud();tally();
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
 const rm=()=>{const r=P.room??={own:{},at:{bed:[-4.6,-4.9,0],rug:[0,.6,0],window:[.6,5.2,0]}};r.wall??='blue';r.floor??='wood';return r},owned=i=>!i.c||i.id in rm().own;
 const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
-let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
+let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();const i=ITEM(id);if(i?.k==='k'||i?.k==='y'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(i.s);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}return}shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
 const purseUp=()=>$('rst').textContent=purse();
 const spaceNames=['토니 방','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
 let spaceNo=0,slideBusy=false;
@@ -460,7 +460,7 @@ function mountSpace(){
   $('spacePrev').disabled=spaceNo===0;$('spaceNext').disabled=spaceNo===spaceNames.length-1;
   $('spacePrev').setAttribute('aria-label',spaceNames[spaceNo-1]||'첫 공간');
   $('spaceNext').setAttribute('aria-label',spaceNames[spaceNo+1]||'마지막 공간');
-  RV=W.room($('rsc'),hat(),area,{slide:shiftSpace,pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){area.at[id]=p;save()},rest(id,p){const r=area;if(id)r.rest=id;else delete r.rest;r.at.me=p;save()}});tool();shop(rtab)}
+  RV=W.room($('rsc'),hat(),area,{slide:shiftSpace,pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){area.at[id]=p;save()},rest(id,p){const r=area;if(id)r.rest=id;else delete r.rest;r.at.me=p;save()}});tool();shop(['f','k','y'][spaceNo]);$('rit').scrollTop=0}
 
 function shiftSpace(dir){
   if(slideBusy||RV?.dragging?.()||$('room').hidden||!$('ov').hidden||!spaceNames[spaceNo+dir])return;

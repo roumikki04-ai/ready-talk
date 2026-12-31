@@ -3,6 +3,18 @@
 // 그림은 world.js 의 FURN[id] 를 쓰고, 없으면 소품 PROP[id] 를 size 크기로 줄여 쓴다. 음성은 room.mp3/json (dev/make_room_voice.py)
 // 기록(P.room)이 id 로 남으므로 이미 있는 id 는 바꾸거나 지우지 않는다. 값은 바꿔도 산 물건에는 영향이 없다
 const ROOM=[
+ ['fruitbowl','k','과일 바구니','This is my fruit basket!',0,-2.2,2.7,0],
+ ['dinechair','k','식탁 의자','This is my chair!',5,3.7,1.4,-.25],
+ ['toastbar','k','토스터','This is my toaster!',9,-6,-4,.18],
+ ['dinetable','k','아침 식탁','This is my dining table!',12,3.6,-2.2,0],
+ ['cakecart','k','케이크 카트','This is my cake cart!',16,-4.6,-.5,.2],
+ ['juicebar','k','주스 가게','This is my juice stand!',22,5.5,-4,-.24],
+ ['sunpot','y','해바라기','This is my sunflower!',0,-6,1.8,.2],
+ ['carrotbed','y','당근밭','These are my carrots!',5,4.6,2.1,-.12],
+ ['puphouse','y','강아지 집','This is my doghouse!',10,-5,-4,.22],
+ ['parkseat','y','정원 벤치','This is my garden bench!',12,4.7,-3,-.2],
+ ['sunshade','y','파라솔','This is my sun umbrella!',16,-4.7,-3,.1],
+ ['aqua','y','분수','This is my fountain!',22,0,-4.4,0],
  ['bed','f','내 침대','This is my bed!',0,-4.6,-4.9,0],
  ['bean','f','빈백 의자','This is my beanbag!',6,3.4,1.6,-.4],
  ['lamp','f','스탠드','This is my lamp!',8,-7,-1.6,.2,2.4],
@@ -55,4 +67,4 @@ const ROOM=[
  ['grass','b','잔디 바닥','This is my grass floor!',12],
  ['cloud','b','구름 바닥','This is my cloud floor!',20],
 ].map(([id,k,n,s,c,x,z,r=0,size=0])=>({id,k,n,s,c,x,z,r,size}));
-const ROOMTAB=[['f','가구','fr'],['w','벽','w'],['t','장난감','t'],['p','펫','p'],['a','벽지·바닥','ab']];
+const ROOMTAB=[['f','가구','fr'],['w','벽','w'],['t','장난감','t'],['p','펫','p'],['a','벽지·바닥','ab'],['k','주방','k'],['y','마당','y']];
