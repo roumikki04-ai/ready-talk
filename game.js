@@ -379,23 +379,63 @@ function front(){reset();page('front');hud();tally();
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
 const rm=()=>{const r=P.room??={own:{},at:{bed:[-4.6,-4.9,0],rug:[0,.6,0],window:[.6,5.2,0]}};r.wall??='blue';r.floor??='wood';return r},owned=i=>!i.c||i.id in rm().own;
 const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
-let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();shout(id,'room')},used=i=>i.k==='a'?rm().wall===i.id:i.k==='b'?rm().floor===i.id:i.id in rm().at;
+let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
 const purseUp=()=>$('rst').textContent=purse();
-function room(){reset();page('room');rsel=null;$('rtl').className='';purseUp();bank('room');
-  RV=W.room($('rsc'),hat(),rm(),{pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){rm().at[id]=p;save()},rest(id,p){const r=rm();if(id)r.rest=id;else delete r.rest;r.at.me=p;save()}});tool();shop(rtab)}
-function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${i.s}</b><small>${i.n}</small>`:rsel==='me'?`<b>토니</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':'토니를 의자나 침대로 끌어 보세요'}</small>`:'<small>토니를 의자나 침대로 옮기면 앉거나 누워요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}}
+const spaceNames=['토니 방','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
+let spaceNo=0,slideBusy=false;
+function spaceAt(n=spaceNo){
+  const root=rm();if(!n)return root;
+  const key=spaceKeys[n];return (root.areas??={})[key]??={at:{},wall:key,floor:key}
+}
+function otherSpace(i){
+  if(i.k==='a'||i.k==='b')return -1;
+  return spaceNames.findIndex((_,n)=>n!==spaceNo&&i.id in spaceAt(n).at)
+}
+function room(){reset();page('room');spaceNo=0;purseUp();bank('room');mountSpace()}
+function mountSpace(){
+  const area=spaceAt();rsel=null;$('rtl').className='';
+  $('spaceTitle').textContent=spaceNames[spaceNo];
+  $('spacePrev').disabled=spaceNo===0;$('spaceNext').disabled=spaceNo===spaceNames.length-1;
+  $('spacePrev').setAttribute('aria-label',spaceNames[spaceNo-1]||'첫 공간');
+  $('spaceNext').setAttribute('aria-label',spaceNames[spaceNo+1]||'마지막 공간');
+  RV=W.room($('rsc'),hat(),area,{slide:shiftSpace,pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){area.at[id]=p;save()},rest(id,p){const r=area;if(id)r.rest=id;else delete r.rest;r.at.me=p;save()}});tool();shop(rtab)}
+
+function shiftSpace(dir){
+  if(slideBusy||RV?.dragging?.()||$('room').hidden||!$('ov').hidden||!spaceNames[spaceNo+dir])return;
+  const view=$('rsc'),motion=!!view.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let prev;try{if(motion)prev=RV.snapshot?.()}catch{}
+  spaceNo+=dir;mountSpace();
+  if(!prev)return;
+  slideBusy=true;prev.className='roomGhost';$('roomTrack').append(prev);
+  const timing={duration:370,easing:'cubic-bezier(.25,.76,.27,1)'};
+  const pos=n=>({transform:'translateX('+n+'%)'});
+  view.animate([pos(dir*100),pos(0)],timing);
+  const a=prev.animate([pos(0),pos(-dir*100)],timing);
+  const done=()=>{prev.remove();slideBusy=false};a.onfinish=done;a.oncancel=done
+}
+$('spacePrev').onclick=()=>shiftSpace(-1);$('spaceNext').onclick=()=>shiftSpace(1);
+function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${i.s}</b><small>${i.n}</small>`:rsel==='me'?`<b>토니</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':'토니를 의자나 침대로 끌어 보세요'}</small>`:'<small>빈 곳을 좌우로 밀면 다른 공간으로 이동해요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}}
 if($('ract'))$('ract').onclick=()=>{if(RV?.activate?.(rsel))ding()};
 $('rsy').onclick=()=>{RV.hop(rsel);saySt(rsel)};
-$('rtn').onclick=()=>{const p=RV.turn(rsel);if(p){rm().at[rsel]=p;save()}};
-$('rof').onclick=()=>{const id=rsel;delete rm().at[id];save();RV.take(id);shop(rtab)};
-addEventListener('keydown',e=>{const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(!d||!rsel||$('room').hidden||!$('ov').hidden)return;e.preventDefault();const p=RV.nudge(rsel,...d);if(p){rm().at[rsel]=p;save()}});
-const lab=i=>!owned(i)?`<span class="pr${purse()<i.c?' no':''}">★ ${i.c}</span>`:used(i)?'<span class="in_">방에 있어요</span>':'<span class="ok_">놓기</span>';
-function shop(k){const same=rtab===k,y=$('rit').scrollTop;rtab=k;$('rtb').innerHTML=ROOMTAB.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===k}">${t[1]}</button>`).join('');for(const b of $('rtb').children)b.onclick=()=>{shop(b.dataset.k);$('rtb').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('rtn').onclick=()=>{const p=RV.turn(rsel);if(p){spaceAt().at[rsel]=p;save()}};
+$('rof').onclick=()=>{const id=rsel;delete spaceAt().at[id];save();RV.take(id);shop(rtab)};
+addEventListener('keydown',e=>{const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,-.5],ArrowDown:[0,.5]}[e.key];if(!d||!rsel||$('room').hidden||!$('ov').hidden)return;e.preventDefault();const p=RV.nudge(rsel,...d);if(p){spaceAt().at[rsel]=p;save()}});
+const lab=i=>!owned(i)?`<span class="pr${purse()<i.c?' no':''}">★ ${i.c}</span>`:used(i)?'<span class="in_">배치 중</span>':otherSpace(i)>=0?'<span class="ok_">옮기기</span>':'<span class="ok_">놓기</span>';
+$('defaultSpace').onclick=()=>{const r=spaceAt();r.wall=r.floor=spaceKeys[spaceNo];RV.paper(r.wall,r.floor);save();shop(rtab)};
+function shop(k){$('defaultSpace').hidden=!spaceNo||k!=='a';const same=rtab===k,y=$('rit').scrollTop;rtab=k;$('rtb').innerHTML=ROOMTAB.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===k}">${t[1]}</button>`).join('');for(const b of $('rtb').children)b.onclick=()=>{shop(b.dataset.k);$('rtb').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
   const L=ROOM.filter(i=>ROOMTAB.find(t=>t[0]===k)[2].includes(i.k));$('rit').innerHTML=L.map(i=>`<button data-i="${i.id}"${used(i)?' class="on"':''}><img alt=""${RP[i.id]?` src="${RP[i.id]}"`:''}><b>${i.n}</b>${lab(i)}</button>`).join('');$('rit').scrollTop=same?y:0;
   for(const b of $('rit').children)b.onclick=()=>tapItem(ITEM(b.dataset.i));const box=$('rit').firstChild;L.forEach((i,n)=>RP[i.id]||setTimeout(()=>{if(box.isConnected&&!$('room').hidden)$('rit').children[n].firstChild.src=RP[i.id]=W.item(i.id)},25*n))}
 const RP={};
-function place_(i){const r=rm();if(i.k==='a')r.wall=i.id;else if(i.k==='b')r.floor=i.id;if(i.k==='a'||i.k==='b')RV.paper(r.wall,r.floor);else{r.at[i.id]=RV.put(i.id);RV.pick(i.id);RV.hop(i.id)}save();shop(rtab);saySt(i.id)}
-function tapItem(i){if(owned(i)){if(!used(i))return place_(i);if(i.k!=='a'&&i.k!=='b'){RV.pick(i.id);RV.hop(i.id)}return saySt(i.id)}
+function place_(i){const r=spaceAt();if(i.k==='a')r.wall=i.id;else if(i.k==='b')r.floor=i.id;if(i.k==='a'||i.k==='b')RV.paper(r.wall,r.floor);else{r.at[i.id]=RV.put(i.id);RV.pick(i.id);RV.hop(i.id)}save();shop(rtab);saySt(i.id)}
+function tapItem(i){if(owned(i)){const from=otherSpace(i);
+  if(!used(i)&&from>=0){
+    const source=spaceAt(from);
+    return card(`<h2>${i.n}</h2><p>${spaceNames[from]}에서 ${spaceNames[spaceNo]}으로 옮길까요?</p><button class="go" data-a="yes" style="justify-content:center">옮기기</button><button class="alt" data-a="no">취소</button>`,a=>{
+      dismissPanel();if(a!=='yes'||used(i)||!(i.id in source.at))return;
+      delete source.at[i.id];if(source.rest===i.id)delete source.rest;place_(i)
+    })
+  }
+  if(!used(i))return place_(i);if(i.k!=='a'&&i.k!=='b'){RV.pick(i.id);RV.hop(i.id)}return saySt(i.id)}
   const have=purse(),pet=i.k==='p',pic_=`<img src="${W.item(i.id)}" alt=""><p class="snm"><b lang="en">${i.s}</b></p>`;
   if(have<i.c)return card(`<h2>${i.n}</h2>${pic_}<p>별 ${i.c}개가 필요해요. ${i.c-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button><button class="alt" data-a="x">닫기</button>`,a=>a==='m'?map():$('ov').hidden=true);
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}

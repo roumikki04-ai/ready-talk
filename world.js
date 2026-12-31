@@ -512,10 +512,58 @@ const REST={bean:{kind:'sit',x:0,y:.22,z:.35},sofa:{kind:'sit',x:.95,y:.76,z:.18
 const RESTUP=new T.Vector3(0,1,0),RESTLIE=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(-1,0,0),new T.Vector3(0,1,0)));
 // 방을 켠다. st = {at:{id:[x,z 또는 y,각도]},wall,floor}, me = 토니 자리. cb.pick(id|null), cb.move(id,[…])
 let RC=null;function shut(){if(!RC)return;const c=RC;RC=null;c.off();drop(c.s);c.pap.forEach(o=>o.material.dispose())}
+// 방과 같은 40px/단위 비율의 배경. 장식은 배치 가능한 바닥을 차지하지 않는다.
+function homeBackdrop(k,outdoor){
+  const rect=(x,y,w,h,c)=>{k.fillStyle=c;k.fillRect(x,y,w,h)};
+  const disk=(x,y,r,c)=>{k.fillStyle=c;k.beginPath();k.arc(x,y,r,0,PI*2);k.fill()};
+  const cloud=(x,y)=>{rect(x,y,126,22,'#fff');rect(x+22,y-18,73,24,'#fff');rect(x+44,y-32,32,16,'#fff')};
+  const sky=k.createLinearGradient(0,120,0,710);sky.addColorStop(0,'#55bafa');sky.addColorStop(1,'#d4f9ff');
+  if(outdoor){
+    rect(0,0,1360,800,sky);
+    for(const x of [40,337,695,1090])cloud(x,440+(x%97));
+    disk(884,418,57,'#fff7ac');disk(884,418,46,'#ffda54');
+    for(let j=0;j<2;j++)for(let i=-1;i<11;i++)disk(150*i+60*j,757+60*j,155+42*Math.sin(i*4+j),j?'#8bd758':'#60c7a1');
+    rect(0,719,1360,81,'#66bd44');
+    for(let i=0;i<2;i++){
+      const x=i?978:400,y=i?495:443;
+      rect(x-19,y,39,290,'#965537');rect(x-16,y,10,286,'#cd8051');
+      for(const [dx,dy,r,c]of [[0,22,105,'#218954'],[-72,3,70,'#30ae57'],[63,-7,77,'#30ae57'],[0,-56,85,'#67c941'],[-26,-93,40,'#9cde48']]){
+        rect(x+dx-r,y+dy-r*.55,2*r,r*1.1,c);rect(x+dx-r*.72,y+dy-r*.85,r*1.44,r*1.7,c)
+      }
+      for(const [dx,dy]of [[-76,2],[15,-70],[66,37]]){disk(x+dx,y+dy,14,'#eb4e34');disk(x+dx-4,y+dy-5,4,'#fff3ad')}
+    }
+    for(const y of [688,740])rect(0,y,1360,21,'#c18247');
+    for(let x=0;x<1360;x+=43){rect(x,666,33,123,'#cb854f');rect(x,660,28,122,'#ffe6ad');rect(x+4,654,20,10,'#ffe6ad');disk(x+14,697,3,'#ad7b57')}
+    for(let x=0;x<1360;x+=27){
+      disk(x,798,23+12*Math.sin(x),'#37a856');
+      const y=766+14*Math.cos(x);rect(x-2,y,5,800-y,'#248f46');
+      for(let j=0;j<5;j++)disk(x+7*Math.cos(j*1.257),y+7*Math.sin(j*1.257),5,['#fff','#ff7f95','#ffda3f'][x%5%3]);disk(x,y,4,'#f19e24')
+    }
+    return
+  }
+  rect(0,0,1360,800,'#ffe5b6');
+  for(let x=0;x<1360;x+=44)for(let y=332;y<800;y+=34)rect(x,y,41,31,'#fff6da');
+  const door=(x,y,w,h)=>{rect(x,y,w,h,'#257977');rect(x+3,y+2,w-6,h-7,'#62cbb7');rect(x+9,y+9,w-18,h-19,'#9ce4ca');rect(x+12,y+13,w-24,h-26,'#72d3b9');rect(x+w/2-14,y+14,28,7,'#266566')};
+  for(let i=0;i<14;i++)door(i*100,663,100,137);
+  rect(0,646,1360,22,'#ac653b');rect(0,643,1360,14,'#f7b765');
+  for(let x of [280,375,470,792,887,982]){door(x,337,95,130);rect(x,466,95,10,'#ad683b')}
+  rect(574,345,208,195,'#d48b56');rect(582,352,192,174,'#fff');rect(589,360,178,159,sky);
+  cloud(612,411);rect(589,484,178,35,'#85cd54');rect(673,355,10,170,'white');rect(585,432,190,10,'white');rect(565,529,226,14,'#ba713e');
+  for(let x=574;x<782;x+=26){rect(x,341,26,32,(x-574)%52?'#fff':'#fe6b55');disk(x+13,373,13,(x-574)%52?'#fff':'#fe6b55')}
+  rect(587,648,181,22,'#819dab');rect(597,648,161,14,'#466778');rect(654,590,13,53,'#81a2b0');rect(654,581,54,14,'#81a2b0');rect(695,584,13,29,'#81a2b0');
+  rect(806,650,160,150,'#425365');rect(814,655,144,33,'#e8f2f7');for(let x=835;x<=940;x+=35)disk(x,671,9,'#455268');
+  rect(818,699,136,85,'#172d46');rect(825,706,122,11,'#bad1db');rect(831,727,110,45,'#36567b');
+  rect(840,595,91,48,'#ee5842');rect(826,597,119,10,'#9b3432');rect(836,586,100,10,'#ff8c58');rect(875,575,22,12,'#543741');
+  rect(383,526,165,10,'#ab6940');for(let j=0;j<3;j++){const x=394+j*51;rect(x,482,37,44,['#ffad36','#ff7354','#5dbbdf'][j]);rect(x-3,476,43,10,'#734c36');rect(x+6,495,25,15,'#fffcdd')}
+  for(let i=0;i<5;i++)disk(427+i*20,604-14*(i%2),19,i%2?'#ef5142':'#ffba2d');
+  rect(414,610,109,22,'#489ac1');rect(425,631,87,12,'#347597');
+}
+PAPER.kitchen=k=>homeBackdrop(k,false);PAPER.yard=k=>homeBackdrop(k,true);
+GROUND.kitchen=GROUND.tile;GROUND.yard=GROUND.grass;
 function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:new T.PerspectiveCamera(32,1,.5,90),pap:[]},now=()=>performance.now()/1000;let sel=null,drag=null,cheer=0,pt=0,rest=null;
   s.background=new T.Color('#a9ccff').convertSRGBToLinear();lights(s);
-  const wall=add(s,new T.PlaneGeometry(34,20),new T.MeshPhongMaterial({shininess:4}),0,10,-7,0),flo=add(s,new T.PlaneGeometry(34,16),new T.MeshPhongMaterial({shininess:4}),0,0,1,0);flo.rotation.x=-PI/2;c.pap=[wall,flo];rb(s,0,0,-6.9,34,.6,.3,'#ffffff',.05);
-  const paper=(w,f)=>{for(const[o,z,g]of[[wall,WL,PAPER[w]],[flo,FL,GROUND[f]]]){if(o.k===g)continue;o.k=g;o.material.map?.dispose();o.material=new T.MeshPhongMaterial({shininess:4,map:pic(...z,g)})}};paper(st.wall,st.floor);
+  const wall=add(s,new T.PlaneGeometry(34,20),new T.MeshPhongMaterial({shininess:4}),0,10,-7,0),flo=add(s,new T.PlaneGeometry(34,16),new T.MeshPhongMaterial({shininess:4}),0,0,1,0);flo.rotation.x=-PI/2;const apron=flo.clone();apron.position.z=17;s.add(apron);c.pap=[wall,flo];rb(s,0,0,-6.9,34,.6,.3,'#ffffff',.05);
+  const paper=(w,f)=>{for(const[o,z,g]of[[wall,WL,PAPER[w]],[flo,FL,GROUND[f]]]){if(o.k===g)continue;o.k=g;o.material.map?.dispose();o.material=new T.MeshPhongMaterial({shininess:4,map:pic(...z,g)})}apron.material=flo.material};paper(st.wall,st.floor);
   const mark=add(s,new T.ConeGeometry(.3,.6,4),new T.MeshBasicMaterial({color:new T.Color('#e8402c').convertSRGBToLinear()}),0,0,0,0);mark.rotation.x=PI;mark.visible=false;
   // 물건의 바닥 넓이(반)를 재고, 방 밖으로 나가지 않게 한다
   const size=o=>{const p=o.g.position.clone(),y=o.k==='w'?p.z:0;o.g.position.set(0,0,0);o.g.updateMatrixWorld(true);o.b=new T.Box3().setFromObject(o.g);o.g.position.copy(p)};
@@ -549,11 +597,11 @@ function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:n
   const find=()=>{const h=ray.intersectObjects(Object.values(L).map(o=>o.g),true)[0],at=h&&(()=>{let o=h.object;while(o.parent!==s)o=o.parent;return Object.values(L).find(q=>q.g===o)})();if(at&&at.k!=='r')return at;
     // 작은 물건은 살짝 빗나가도 잡힌다
     let b=null,d=1e9;for(const o of Object.values(L)){if(o.k==='r')continue;const q=o.b.clone().translate(o.g.position).expandByScalar(.3),p=ray.ray.intersectBox(q,v3);if(p&&Math.max(o.b.max.x-o.b.min.x,o.b.max.y-o.b.min.y)<2.6){const n=p.distanceTo(c.cam.position);if(n<d){d=n;b=o}}}return b||at};
-  const down=e=>{if(drag||e.button)return;aimAt(e);const o=find();if(!o)return pick(null);const p=on2(o)||[o.x,o.z],x=o===mo&&rest?o.g.position.x:o.x,z=o===mo&&rest?o.g.position.z:o.z;drag={o,dx:x-p[0],dz:z-p[1],x:e.clientX,y:e.clientY,id:e.pointerId,go:false};try{el.setPointerCapture(e.pointerId)}catch{}if(sel!==o.id)pick(o.id)};
-  const move=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.go&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;if(!drag.go&&drag.o===mo&&rest){stand();cb.pick('me')}drag.go=true;aimAt(e);const p=on2(drag.o);if(p)set(drag.o,p[0]+drag.dx,p[1]+drag.dz)};
+  const down=e=>{if(drag||e.button)return;aimAt(e);const o=find();if(!o){pick(null);if(cb.slide){drag={id:e.pointerId,x:e.clientX,y:e.clientY,swipe:true};try{el.setPointerCapture(e.pointerId)}catch{}}return}const p=on2(o)||[o.x,o.z],x=o===mo&&rest?o.g.position.x:o.x,z=o===mo&&rest?o.g.position.z:o.z;drag={o,dx:x-p[0],dz:z-p[1],x:e.clientX,y:e.clientY,id:e.pointerId,go:false};try{el.setPointerCapture(e.pointerId)}catch{}if(sel!==o.id)pick(o.id)};
+  const move=e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.swipe)return;if(!drag.go&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;if(!drag.go&&drag.o===mo&&rest){stand();cb.pick('me')}drag.go=true;aimAt(e);const p=on2(drag.o);if(p)set(drag.o,p[0]+drag.dx,p[1]+drag.dz)};
   // 손가락이 실제 가구 위에서 놓였는지 먼저 보고, 바닥 위치가 가구 중심에 겹치는 경우도 허용한다.
   const restTarget=e=>{aimAt(e);const qs=Object.values(L).filter(q=>REST[q.id]),h=ray.intersectObjects(qs.map(q=>q.g),true)[0];if(h){let o=h.object;while(o.parent&&o.parent!==s)o=o.parent;const q=qs.find(q=>q.g===o);if(q)return q.id}let picked=null,best=Infinity;for(const q of qs){const v=q.g.worldToLocal(new T.Vector3(mo.x,0,mo.z)),p=REST[q.id],x=v.x-(p.kind==='sleep'?0:p.x),z=v.z-p.z,dx=p.kind==='sleep'?2.4:1.1,dz=p.kind==='sleep'?1.2:.85,dist=Math.hypot(x/dx,z/dz);if(Math.abs(x)<dx&&Math.abs(z)<dz&&dist<best){best=dist;picked=q.id}}return picked};
-  const up=e=>{if(!drag||e.pointerId!==drag.id)return;const{o,go}=drag;drag=null;if(go){if(o===mo&&e.type==='pointerup'){const id=restTarget(e);if(id&&restOn(id))return}cb.move(o.id,pos(o))}else if(e.type==='pointerup'){o.hop=now();if(o.k==='m'&&!rest)cheer=now()+1.1;cb.tap(o.id)}};
+  const up=e=>{if(!drag||e.pointerId!==drag.id)return;if(drag.swipe){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag=null;if(e.type==='pointerup'&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)cb.slide(dx<0?1:-1);return}const{o,go}=drag;drag=null;if(go){if(o===mo&&e.type==='pointerup'){const id=restTarget(e);if(id&&restOn(id))return}cb.move(o.id,pos(o))}else if(e.type==='pointerup'){o.hop=now();if(o.k==='m'&&!rest)cheer=now()+1.1;cb.tap(o.id)}};
   const E={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up};for(const k in E)el.addEventListener(k,E[k]);c.off=()=>{for(const k in E)el.removeEventListener(k,E[k])};
   c.tick=(t,w,h)=>{const dt=Math.min(.1,Math.max(0,t-pt));pt=t;const as=w/h,tn=Math.tan(16*PI/180),d=Math.max(21.5,8.1/(tn*as));c.cam.aspect=as;c.cam.position.set(0,5.2+d*.2,d-1);c.cam.lookAt(0,as<1.4?3.6:3.9,-1.5);c.cam.updateProjectionMatrix();
     if(!rest){const m=drag?.o===mo&&drag.go?null:{contains:k=>k==='yay'&&t<cheer};pose(me,t,m,0)}
@@ -565,7 +613,9 @@ function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:n
     if(rest)renderRest(t);
     mark.visible=!!sel&&!(sel==='me'&&rest&&REST[rest]?.kind==='sleep');if(mark.visible){const o=L[sel];if(o===mo&&rest){const h=me.g.localToWorld(new T.Vector3(0,4.15,.9));mark.position.set(h.x,h.y+.5,h.z)}else mark.position.set(o.g.position.x+(o.b.min.x+o.b.max.x)/2,Math.min(10.6,o.g.position.y+o.b.max.y+.6)+(calm?0:Math.sin(t*5)*.12),o.k==='w'?-6.3:o.g.position.z);mark.rotation.y=calm?0:t*2}};
   RC=c;el.prepend(R.domElement);on={el,c,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame);
-  return{put,paper,pick,action,activate,cheer(){cheer=now()+1.4},hop(id){if(L[id])L[id].hop=now()},
+  return{put,paper,pick,action,activate,dragging:()=>!!drag,
+    snapshot(){if(!on?.w||on.c!==c)return null;R.render(s,c.cam);const a=document.createElement('canvas');a.width=R.domElement.width;a.height=R.domElement.height;a.getContext('2d').drawImage(R.domElement,0,0);return a},
+    cheer(){cheer=now()+1.4},hop(id){if(L[id])L[id].hop=now()},
     take(id){const o=L[id];if(!o||id==='me')return;if(rest===id)stand();s.remove(o.g);drop(o.g);delete L[id];pick(null)},
     // 45도씩 돌린다. 벽 물건은 돌리지 않는다
     turn(id){const o=L[id];if(!o||o.k==='w')return;if(o===mo&&rest){stand();cb.pick('me')}o.r=(o.r+PI/4)%(PI*2);o.g.rotation.y=o.r;size(o);set(o,o.hx,o.hz);return pos(o)},
