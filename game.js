@@ -160,7 +160,7 @@ function bubble(i,en=true,ko=true){const b=$('bub');if(!b)return;if(i==null){b.h
 const ui=o=>{for(const k of['tar','kor','cards','lis','slo','hin','mic','nxt','swi'])$(k).hidden=!o.includes(k)};
 const dots=()=>$('dots').innerHTML=S.t===4?'':EP[S.e].lines.map((l,i)=>`<i class="${S.sc[i]!=null?(S.sc[i]>=60?'ok':'so'):i===S.i?'on':''}"></i>`).join('');
 async function slate(a,b){$('slt').innerHTML=`${a}<small>${b}</small>`;$('slate').hidden=false;setTimeout(clack,430);await sleep(1150);$('slate').hidden=true}
-async function begin(e,t,me=0,back){stage=e/6|0;bank(stage);if(t===4&&!back?.f)back=null;const r=++run;hush();$('ov').hidden=true;S={e,t,me,i:0,sc:{},...back};
+async function begin(e,t,me=0,back){if(!stageOpen(Math.floor(e/6)))return;stage=e/6|0;bank(stage);if(t===4&&!back?.f)back=null;const r=++run;hush();$('ov').hidden=true;S={e,t,me,i:0,sc:{},...back};
   page('play');$('ttl').textContent=EP[e].t;$('stage').innerHTML=(W?'<i id="p0" hidden></i><i id="p1" hidden></i>':stageSVG(e,hat()))+`<div id="fvl" aria-hidden="true"><u></u><u></u>${Array.from({length:14},(_,i)=>`<i style="left:${(i*37+6)%97}%;top:${(i*53+8)%78}%;animation-delay:${-i*.31}s">★</i>`).join('')}</div><div id="bub" hidden></div><div id="fx" aria-hidden="true"></div>`;W?.mount($('stage'),e,hat());$('cbo').hidden=!t;combo();bank('special');$('bt').hidden=t!==4;if(t===4)arena();ui([]);$('msg').textContent='';$('heard').textContent='';dots();
   if(!back){if(t===4){await slate('보스전',BOSSES[e].n);if(r!==run)return;await roar()}else await slate(TAKE[t][0],EP[e].place)}if(r===run)step()}
 async function step(){combo();if(S.t===4){tries=0;hinted=false;tk='';hud();bars();$('heard').textContent='';$('fx').innerHTML='';return show()}const r=run,L=EP[S.e].lines;if(S.i>=L.length)return finish();hud();W?.gift(S.e===5&&S.i>4);dots();tries=0;hinted=false;$('heard').textContent='';
@@ -249,22 +249,29 @@ $('nxt').onclick=()=>{if(live||busy)return;hush();if(S.t===0){run++;S.i=EP[S.e].
 $('out').onclick=()=>home();
 /* ---- 카드 창 ---- */
 function card(h,b,k=''){$('card').className=k;$('cin').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;for(const x of $('cin').querySelectorAll('[data-a]'))x.onclick=()=>b(x.dataset.a,x);$('cin').querySelector('button')?.focus({preventScroll:true})}
-function menu(e){const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?$('ov').hidden=true:+a===2?role(e):begin(e,+a))}
+function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?$('ov').hidden=true:+a===2?role(e):begin(e,+a))}
 function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Black Han Sans;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:'토니'}</button>`).join('')}</div>`,a=>begin(e,2,+a))}
 // 그래머 묶음(grammars.js): gof = 스테이지가 속한 그래머, no = 그 안에서 화면에 보이는 번호
 const gof=k=>Math.max(0,GRAMMARS.findIndex(g=>g.ids.includes(k))),no=k=>GRAMMARS[gof(k)].ids.indexOf(k)+1,many=GRAMMARS.length>1,full=k=>(many?GRAMMARS[gof(k)].name+' ':'')+'스테이지 '+no(k),rank_=k=>gof(k)*1e3+no(k);
+// 저장 번호와 화면 순서가 다르므로 그래머별 표시 순서로 첫 미완료 스테이지를 찾는다.
+const epDone=e=>TAKE.reduce((n,_,t)=>n+(P.st[e]?.[t]>0?1:0),0);
+const stageTotal=6*TAKE.length,stageDone=k=>{let n=0;for(let i=0;i<6;i++)n+=epDone(k*6+i);return n};
+function frontier(g){const ids=GRAMMARS[g].ids,i=ids.findIndex(k=>stageDone(k)<stageTotal);return i<0?ids.length-1:i}
+function stageOpen(k){const g=gof(k),i=GRAMMARS[g].ids.indexOf(k);return i>=0&&i<=frontier(g)}
 const lastOf=g=>P.gl?.[g]??(gof(P.last)===g?P.last:GRAMMARS[g].ids[0]);let G=0;
 // 모자: 맨 처음 만든 스테이지(에피소드 0~5)는 에피소드마다 하나, 나머지는 스테이지마다 하나
 const hatOf=e=>e<6?e:5+(e/6|0),won=h=>h<6?sts(h)[3]>0:[0,1,2,3,4,5].every(i=>sts((h-5)*6+i)[3]>0);
-function reward(n){const{e,t}=S,s=sts(e),had=won(hatOf(e));S.ns=Math.max(0,n-s[t]);s[t]=Math.max(s[t],n);const h=!had&&HATS[hatOf(e)]&&won(hatOf(e))?hatOf(e):null;if(h!=null)P.hat=h;save();return h}
+function reward(n){const{e,t}=S,s=sts(e),had=won(hatOf(e));const firstClear=!s[t]&&n>0;S.ns=Math.max(0,n-s[t]);s[t]=Math.max(s[t],n);const k=Math.floor(e/6),ids=GRAMMARS[gof(k)].ids;
+  if(firstClear&&stageDone(k)===stageTotal){const next=ids[frontier(gof(k))];if(stageDone(next)===stageTotal)S.allClear=true;else S.opened=next}
+  const h=!had&&HATS[hatOf(e)]&&won(hatOf(e))?hatOf(e):null;if(h!=null)P.hat=h;save();return h}
 function finish(){const{e,t}=S;hush();bubble(null);ui([]);$('heard').textContent='';$('msg').textContent='컷!';
   if(t===0){const q=EP[e].quiz;let miss=0;const o=Math.random()<.5?[1,2]:[2,1];return card(`<h2>${q[0]}</h2>${o.map(k=>`<button class="alt" data-a="${k}" style="font:400 22px Black Han Sans">${q[k]}</button>`).join('')}<p id="qm"></p>`,(a,x)=>{if(a==='2'){miss=1;soso();x.disabled=true;$('qm').textContent='다시 생각해 봐요!'}else{ding();gain(50);reward(miss?2:3);end(miss?2:3,[])}})}
   const v=EP[e].lines.map((l,i)=>[l,i]).filter(([l])=>l[0]===S.me).map(([l,i])=>[S.sc[i]||0,i]),avg=Math.round(v.reduce((a,x)=>a+x[0],0)/v.length),n=avg>=85?3:avg>=65?2:1;const q=(P.pts??={})[e]??=[];q[t]=Math.max(q[t]??0,avg);didEp(e,t);end(n,v,avg,reward(n))}
 function end(n,v,avg,gift){const{e,t,me}=S;fan();const more=t<3;setTimeout(hud);
-  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n)}</div>${S.ns&&W?`<p class="nst">새 별 +${S.ns} · 토니 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p>${S.up?'레벨 업! ':''}경험치 +${S.got||0}</p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:400 20px Black Han Sans">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
+  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n)}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · 토니 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p>${S.up?'레벨 업! ':''}경험치 +${S.got||0}</p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:400 20px Black Han Sans">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
   ${v.length?`<ul>${v.map(([p,i])=>`<li><span lang="en" data-l="${e}-${i}">${EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')}</span><button data-a="v${i}" aria-label="다시 듣기">${p?rank(p)[1]+' ':''}${p}점 · 듣기</button></li>`).join('')}</ul>`:''}
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
-  a=>a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
+  a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
 /* ---- 첫 화면과 스테이지 ---- front: 제목, 레벨, 스티커북, 분장실. home: 스테이지 1의 에피소드 목록 */
 const page=k=>{for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
@@ -311,16 +318,16 @@ $('pv').onclick=()=>turn_(-1);$('nx').onclick=()=>turn_(1);
 addEventListener('keydown',e=>{if($('map').hidden||!$('ov').hidden)return;if(e.key==='ArrowLeft')turn_(-1);if(e.key==='ArrowRight')turn_(1)});
 {let x0=null,y0=0;$('stgs').addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0,v=e.clientY-y0;x0=null;if(Math.abs(d)>50&&Math.abs(d)>1.5*Math.abs(v)&&!$('map').hidden){swiped=Date.now();turn_(d<0?1:-1)}});addEventListener('pointercancel',()=>x0=null)}
 let swiped=0;
-function map(p){const ids=GRAMMARS[G].ids,cur=lastOf(G);PGS=Math.ceil(ids.length/PER);p??=ids.indexOf(cur)/PER|0;pg=p;reset();page('map');hud();if(many)$('mph').textContent=GRAMMARS[G].name;const ks=ids.slice(p*PER,p*PER+PER);
+function map(p){const ids=GRAMMARS[G].ids,limit=frontier(G),cur=ids[limit];PGS=Math.ceil(ids.length/PER);p??=ids.indexOf(cur)/PER|0;pg=p;reset();page('map');hud();if(many)$('mph').textContent=GRAMMARS[G].name;const ks=ids.slice(p*PER,p*PER+PER);
   $('pv').disabled=p===0;$('nx').disabled=p===PGS-1;$('pgn').innerHTML=`<span>${p+1} / ${PGS}</span>`+Array.from({length:PGS},(_,i)=>`<i${i===p?' class="on"':''}></i>`).join('');
-  $('stgs').innerHTML=ks.map(k=>{const x=STG[k],d=EP.slice(k*6,k*6+6).reduce((a,_,i)=>a+sts(k*6+i).filter(Boolean).length,0);return`<button${k===cur?' class="cur"':''}>${W?'<img alt="">':stageSVG(k*6,null,1)}${avgTag(stAvg(k))}<div><h2>스테이지 ${no(k)}</h2><b>${x[0]}</b><p lang="en">${x[1]}</p><span class="pgs" role="img" aria-label="${24}개 중 ${d}개 끝냄"><i style="width:${100*d/24}%"></i></span></div></button>`}).join('');
-  [...$('stgs').children].forEach((b,k)=>b.onclick=()=>{if(Date.now()-swiped>350)home(ks[k])});lazy($('stgs'),ks.map(k=>k*6))}
-function home(k=stage){reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
-  $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))}</div></button>`).join('');
+  $('stgs').innerHTML=ks.map(k=>{const x=STG[k],d=stageDone(k),locked=ids.indexOf(k)>limit;return`<button${locked?' disabled':k===cur?' class="cur"':''}>${W?'<img alt="">':stageSVG(k*6,null,1)}${locked?`<span class="avg lock">🔒 스테이지 ${no(k)-1} 완료 후</span>`:avgTag(stAvg(k))}<div><h2>스테이지 ${no(k)}${locked?'':` · ${d}/${stageTotal}`}</h2><b>${x[0]}</b><p lang="en">${x[1]}</p><span class="pgs" role="img" aria-label="${stageTotal}개 중 ${d}개 끝냄"><i style="width:${100*d/stageTotal}%"></i></span></div></button>`}).join('');
+  [...$('stgs').children].forEach((b,k)=>b.onclick=()=>{if(!b.disabled&&Date.now()-swiped>350)home(ks[k])});lazy($('stgs'),ks.map(k=>k*6))}
+function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
+  $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)$('ov').hidden=true};
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다
 if(!P.ord){P.ord=1;P.last=ORDER[0]}stage=P.last;G=gof(stage);const cur=get('readytalk-cur',null);front();
-if(cur&&EP[cur.e]&&Date.now()-cur.at<90000){if(cur.C)C=cur.C;begin(cur.e,cur.t,cur.me,{i:cur.i,sc:cur.sc,f:cur.f})}
+if(cur&&EP[cur.e]&&stageOpen(Math.floor(cur.e/6))&&Date.now()-cur.at<90000){if(cur.C)C=cur.C;begin(cur.e,cur.t,cur.me,{i:cur.i,sc:cur.sc,f:cur.f})}
 window.RT={grade,EP};
 }

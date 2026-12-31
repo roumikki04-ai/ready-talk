@@ -134,6 +134,10 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 .still *{animation:none!important}
 @media(max-height:620px){#pan{min-height:0;gap:6px;padding-block:8px}.go{min-height:50px}#stage{min-height:170px}#bub{font-size:19px;padding:6px 14px 8px}#bub small{font-size:14px;margin:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.act.talk .mouth{opacity:1}}
+#stgs button:disabled{opacity:1;background:#e8e5ef;color:#625a75;box-shadow:0 5px 0 #aaa3ba;transform:none}
+#stgs button:disabled :is(img,svg){filter:grayscale(.9);opacity:.55}
+#stgs .lock{background:#403655;color:white;border:0;font-size:14px;padding:6px 9px}
+#eps .epdone{display:inline-block;color:#3d4766;font-size:14px;white-space:nowrap}
 </style></head><body>
 <main id="front">
   <div class="clap"></div>
@@ -183,5 +187,5 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=rank-fx-20270101"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=stage-lock-20270101"></script>
 </body></html>
