@@ -121,11 +121,11 @@ if(APP){const u=location.href.split('#')[0],a=document.createElement('a');a.id='
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOK=!!SR,dic=null,rec=null,live=null,cardOnly=false;
 (async()=>{try{dic=await window.claude?.use?.('dictation')||null}catch{}if(!dic)return;
   let last='';dic.onPartial(({text})=>{last=text;live?.part(text)});dic.onFinal(({text})=>{last='';live?.done([text]);try{dic.stop()?.catch?.(()=>{})}catch{}});dic.onState(({state})=>{if(state==='idle'){const t=last;last='';live?.done(t?[t]:[])}});if(S&&cardOnly&&!srOK){cardOnly=false;show()}})();
-function listen(part){return new Promise(res=>{let part_='',fin=false,finalWords=null,endWait;const done=a=>{if(fin)return;fin=true;live=null;clearTimeout(to);clearTimeout(endWait);res(a)};
-  const to=setTimeout(()=>{stopMic();setTimeout(()=>done(part_?[part_]:[]),900)},12000);live={part:t=>{part_=t;part(t)},done};
+function listen(part,wordMode=false){return new Promise(res=>{let part_='',fin=false,finalWords=null,endWait;const done=a=>{if(fin)return;fin=true;live=null;clearTimeout(to);clearTimeout(endWait);res(a)};
+  const to=setTimeout(()=>{stopMic();setTimeout(()=>done(!wordMode&&part_?[part_]:[]),900)},12000);live={part:t=>{part_=t;part(t)},done};
   if(srOK){try{const sr=rec=new SR();sr.lang='en-US';sr.interimResults=true;sr.maxAlternatives=5;const mine=live;
       sr.onresult=e=>{if(fin)return;const r=e.results[e.results.length-1];if(r.isFinal){const all=[...e.results],pre=all.slice(0,-1).map(x=>x[0].transcript).join(' ');finalWords=[...r].map(x=>pre+' '+x.transcript);clearTimeout(endWait);endWait=setTimeout(()=>done(finalWords),500);try{sr.stop()}catch{}}else mine.part([...e.results].map(x=>x[0].transcript).join(' '))};
-      sr.onerror=e=>{if(fin)return;if(finalWords)return done(finalWords);if(/not-allowed|service|audio-capture|language/.test(e.error)){srOK=false;done(null)}};sr.onend=()=>done(finalWords||(part_?[part_]:[]));sr.start();return}catch{srOK=false}}
+      sr.onerror=e=>{if(fin)return;if(finalWords)return done(finalWords);if(wordMode)return done(/no-speech|aborted/.test(e.error)?[]:e.error==="network"?"network":null);if(/not-allowed|service|audio-capture|language/.test(e.error)){srOK=false;done(null)}};sr.onend=()=>done(finalWords||(!wordMode&&part_?[part_]:[]));sr.start();return}catch{srOK=false}}
   if(dic){try{dic.start().catch(e=>{if((e?.code||e?.name||e?.message||'')+''!=='dismissed')dic=null;done(null)});return}catch{dic=null}}
   done(null)})}
 function stopMic(){try{rec?.stop()}catch{}try{dic?.stop()?.catch?.(()=>{})}catch{}}
@@ -299,6 +299,8 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
+  if(screenId==='words'||screenId==='wordFight')path.push({view:'words'});
+  if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i});
   if(screenId==='room')path.push({view:'room'});
   if(['map','home','play'].includes(screenId)){
     const group=screenId==='map'?G:gof(stage);
@@ -392,6 +394,8 @@ function restoreNav(r){
     if(r.view==='map'&&GRAMMARS[r.group]){
       G=r.group;map(r.p);return
     }
+    if(r.view==='words')return wordMenu();
+    if(r.view==='wordFight')return wordStart(r.topic);
     if(r.view==='room'&&W){
       if(screenId==='room'){hush();dismissPanel()}else room();return
     }
@@ -427,10 +431,12 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button class="go" id="go${i+1}"><b lang="en">${x.name}</b><small>시작하기</small></button>`).join('')+(SOON?`<button class="go soon" disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
+  $('gos').insertAdjacentHTML('beforeend','<button class="go" id="wordGo"><b lang="en">Word Battle</b><small>🎙 단어 배틀</small></button>');
+  $('wordGo').onclick=wordMenu;
   GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>{G=i;map()});
   if(W)W.mount($('fsc'),0,hat());else $('fsc').innerHTML=stageSVG(0,hat());
   {const m=ms();$('mgo').className=m.box?'new':'';$('mgt').textContent=m.box?'특별 선물이 왔어요!':m.ok.length===MISSION.length?'오늘은 다 했어요!':'세 개를 하면 특별 스티커';$('mgk').innerHTML=plan().map(x=>`<i${m.ok.includes(x[0])?' class="ok"':''}>${m.ok.includes(x[0])?'✓':''}</i>`).join('');$('mgk').setAttribute('aria-label',`세 개 중 ${m.ok.length}개 끝냄`)}
@@ -440,7 +446,7 @@ function front(){reset();page('front');hud();tally();
   [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h;P.hat=P.hat===i?-1:i;save();const y=scrollY;front();scrollTo(0,y);$('hats').children[j].focus({preventScroll:true})})}
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
 const rm=()=>{const r=P.room??={own:{},at:{bed:[-4.6,-4.9,0],rug:[0,.6,0],window:[.6,5.2,0]}};r.wall??='blue';r.floor??='wood';return r},owned=i=>!i.c||i.id in rm().own;
-const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
+const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+(P.words?.stars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
 let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();const i=ITEM(id);if(i?.k==='k'||i?.k==='y'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(i.s);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}return}shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
 const purseUp=()=>$('rst').textContent=purse();
 const spaceNames=['토니 방','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
@@ -542,6 +548,140 @@ function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.las
   $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${clearSticker(e)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
+
+// 그림 단어 배틀. 단어별로 틀린 기록과 아직 만나지 않은 그림을 우선한다.
+const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolbag 📏ruler ✂️scissors 🌍globe 🕒clock 🔔bell 🏫school 📓notebook 📎paperclip 📌pin/pushpin 🖍️crayon 📐triangle/set_square 🔍magnifying_glass 🖌️paintbrush/brush 📝note 📅calendar 📄paper
+과일과 채소|1|🍎apple 🍌banana 🍇grapes/grape 🍓strawberry 🍊orange 🍉watermelon 🍋lemon 🍑peach 🍍pineapple 🥝kiwi/kiwifruit 🍒cherries/cherry 🥭mango 🍐pear 🍅tomato 🥕carrot 🌽corn 🥦broccoli 🥒cucumber 🍆eggplant 🥔potato
+동물 친구들|2|🐶dog/puppy 🐱cat/kitten 🐰rabbit/bunny 🐻bear 🐼panda 🦁lion 🐯tiger 🐵monkey 🐘elephant 🦒giraffe 🐮cow 🐷pig 🐴horse 🐑sheep 🐭mouse 🦊fox 🐸frog 🐔chicken 🦆duck 🐧penguin
+탈것|3|🚗car 🚕taxi/cab 🚌bus 🚂train 🚲bike/bicycle ✈️airplane/plane 🛳️ship/cruise_ship 🚁helicopter 🚀rocket 🚑ambulance 🚒fire_truck/fire_engine 🚓police_car 🛵scooter 🚜tractor 🚚truck 🏍️motorcycle/motorbike ⛵sailboat/boat 🚇subway/metro 🛶canoe 🚐van/minibus
+우리 집|5|🏠house/home 🛏️bed 🪑chair 🚪door 🪟window 🛋️sofa/couch 🛁bathtub/tub/bath 🚽toilet 🚿shower 🪞mirror 💡light_bulb/bulb 🔑key 🛎️hotel_bell/service_bell/bell 🧹broom 🧺basket 🧼soap 🧻toilet_paper 🧽sponge 🪣bucket 🧸teddy_bear/bear
+맛있는 음식|1|🍕pizza 🍔hamburger/burger 🌭hot_dog 🍟fries/french_fries 🍞bread 🥚egg 🥛milk 🍚rice 🍜noodles/ramen 🍰cake 🍪cookie 🍩donut/doughnut 🍦ice_cream 🍫chocolate 🍬candy 🧀cheese 🥪sandwich 🥗salad 🥞pancakes/pancake 🍿popcorn
+몸과 표정|2|👀eyes/eye 👂ear 👃nose 👄mouth/lips 👅tongue 🦷tooth 👋hand 👣feet/footprints 🦵leg 🦶foot 💪arm/muscle 🧠brain ❤️heart 😀happy 😢sad 😡angry 😴sleepy/asleep 😲surprised 😨scared/afraid 🤒sick/ill
+옷과 소품|3|👕T-shirt/shirt 👖jeans/pants 👗dress 🧥coat/jacket 🧦socks/sock 👟shoe/sneaker 🥾boot 🧢cap/hat 👒hat 🧣scarf 🧤gloves/glove 👓glasses/eyeglasses 🕶️sunglasses ⌚watch 👑crown 💍ring 👔tie/necktie 👛purse 👙bikini 🩳shorts
+바다와 곤충|4|🐟fish 🦈shark 🐬dolphin 🐳whale 🐙octopus 🦀crab 🐢turtle 🦐shrimp 🦑squid 🐚shell/seashell 🐊crocodile/alligator 🦋butterfly 🐝bee 🐜ant 🐞ladybug/ladybird 🕷️spider 🐌snail 🐛caterpillar/bug 🦗cricket/grasshopper 🦟mosquito
+자연과 날씨|4|☀️sun/sunny 🌙moon ⭐star ☁️cloud/cloudy 🌧️rain/rainy ❄️snow/snowflake 🌈rainbow ⚡lightning 🔥fire 🌊wave 🌳tree 🌻sunflower/flower 🍃leaf/leaves 🌹rose 🌵cactus 🍄mushroom ⛰️mountain 🌋volcano 🏝️island ⛄snowman
+스포츠와 놀이|3|⚽soccer/soccer_ball/football 🏀basketball ⚾baseball 🎾tennis 🏐volleyball 🏈football/American_football 🏓table_tennis/ping_pong 🏸badminton 🥊boxing 🎳bowling ⛳golf 🎣fishing 🏊swimming/swim 🚴cycling/biking 🏃running/run 🛹skateboard 🛼roller_skate/roller_skates 🛷sled 🏆trophy 🥇medal/gold_medal
+음악과 장난감|5|🎹piano/keyboard 🎸guitar 🥁drum/drums 🎻violin 🎺trumpet 🎷saxophone 🎤microphone/mic 🎧headphones 🎵music/note 🎈balloon 🪁kite 🪀yo-yo 🧩puzzle 🎲dice/die 🤖robot 🎁gift/present 🎨paint/palette 🎮video_game/controller 🎪circus 🎡Ferris_wheel
+도시와 장소|0|🏥hospital 🏦bank 🏨hotel 🏰castle ⛪church 🏭factory 🏪store/shop/convenience_store 🏟️stadium ⛲fountain 🌉bridge 🚦traffic_light/traffic_lights 🛑stop/stop_sign ⛺tent 🗼tower 🎢roller_coaster ⛩️shrine ⛱️umbrella 🛣️road/highway 🚉station/train_station ⛽gas/gas_station
+도구와 생활|5|📱phone/smartphone/cell_phone 💻computer/laptop 📷camera 📺TV/television 📻radio 🔋battery 🔦flashlight/torch 🔒lock 🔨hammer 🪛screwdriver 🧲magnet 🪜ladder 🪥toothbrush 💊pill/medicine 🩹bandage 🥄spoon 🍴fork/fork_and_knife 🔪knife 🥢chopsticks 🍳pan/frying_pan
+직업과 사람|0|👩‍🏫teacher 👨‍⚕️doctor 👩‍🚒firefighter/fireman 👮police_officer/police/policeman 👨‍🍳chef/cook 👩‍🌾farmer 👨‍✈️pilot 👩‍🚀astronaut 👨‍🎨artist/painter 👩‍🔬scientist 👨‍🔧mechanic 👩‍🎤singer 👷construction_worker/worker 🕵️detective 👶baby 👦boy 👧girl 👵grandmother/grandma 👴grandfather/grandpa 🦸superhero/hero`.split('\n').map((line,id)=>{
+  const [name,scene,items]=line.split('|');
+  const words=items.split(' ').map((item,j)=>{
+    const at=item.search(/[a-z]/i);
+    const answers=item.slice(at).replaceAll('_',' ').split('/');
+    return {pic:item.slice(0,at),answers,label:answers[0],key:id+'-'+j}
+  });
+  return {name,scene:+scene,words}
+});
+const wbStats=()=>P.words??={wins:{},miss:{},seen:{},stars:0};
+let battle=null;
+function wordMenu(){
+  reset();battle=null;W?.stop();page('words');
+  const s=wbStats();
+  $('words').innerHTML=`<div class="wbTop"><button id="wbBack">처음으로</button><h1>Word Battle</h1><b>★ ${purse()}</b></div>
+  <section class="wbWrap"><div class="wbBanner"><b>그림을 보고 영어로 말해요!</b><p>정답 10개로 승리하면 ★ 3개와 경험치 100을 받아요</p></div>
+  <div id="wbTopics">${topics.map((t,i)=>`<button><span class="wbPic">${t.words[0].pic}</span><b>${t.name}</b><small>${s.wins[i]?'🏆 '+s.wins[i]+'승 · ':''}${t.words.filter(w=>s.seen[w.key]).length}/20</small></button>`).join('')}</div></section>`;
+  $('wbBack').onclick=front;
+  [...$('wbTopics').children].forEach((b,i)=>b.onclick=()=>wordStart(i))
+}
+function wordStart(i){
+  if(!topics[i])return wordMenu();
+  reset();const t=topics[i],s=wbStats();
+  const priority=w=>s.miss[w.key]?0:s.seen[w.key]?2:1;
+  const deck=t.words.map(w=>[w,priority(w)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
+  const b=battle={i,deck,at:0,hp:5,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
+  page('wordFight');
+  $('wordFight').innerHTML=`<div class="wbTop"><button id="wbExit">나가기</button><h1>${t.name}</h1><b>★ ${purse()}</b></div>
+  <div class="wbArena"><div class="wbHud"><b id="wbLife"></b><span id="wbCombo"></span><b id="wbHP"></b></div>
+  <div id="wbScene"></div><div id="wbFx"></div></div>
+  <section id="wbPanel"><div class="wbPic" id="wbImage"></div><div id="wbAnswer" lang="en"></div>
+  <p id="wbNote" role="status"></p><div id="wbButtons"><button id="wbHear">듣기</button><button class="go" id="wbTalk">🎙 말하기</button><button id="wbHint">힌트</button></div></section>`;
+  $('wbExit').onclick=wordMenu;
+  if(W){W.mount($('wbScene'),t.scene,hat());W.fight(i)}
+  else $('wbScene').innerHTML='<div class="wbFlat">'+portrait(0,hat())+'<span>👾</span></div>';
+  $('wbTalk').onclick=()=>wordSpeak(b);
+  $('wbHint').onclick=()=>wordHint(b,false);
+  $('wbHear').onclick=()=>wordHint(b,true);
+  wordPrompt(b)
+}
+const wordActive=b=>battle===b&&run===b.token&&screenId==='wordFight';
+function wordBars(b){
+  $('wbLife').textContent='♥'.repeat(b.hp)+'♡'.repeat(5-b.hp);
+  $('wbHP').textContent='👾 HP '+(10-b.n)+'/10';
+  $('wbCombo').textContent=b.combo?b.combo+' 콤보':b.n+'개 성공'
+}
+function wordState(b,phase,msg){
+  b.phase=phase;$('wbTalk').classList.toggle('recording',phase==='record');$('wbNote').textContent=msg;
+  $('wbTalk').disabled=phase==='wait';
+  $('wbTalk').textContent=phase==='record'?'■ 그만':phase==='wait'?'판정 중':'🎙 말하기';
+  $('wbHear').disabled=$('wbHint').disabled=phase!=='ready'
+}
+function wordPrompt(b){
+  b.errors=b.help=0;b.w=b.deck[b.at++];wordBars(b);
+  $('wbImage').textContent=b.w.pic;$('wbFx').textContent=$('wbAnswer').textContent='';
+  wordState(b,'ready','그림을 보고 영어로 말해 봐요!')
+}
+function wordHint(b,audio){
+  if(!wordActive(b)||b.phase!=='ready')return;
+  b.help=audio?2:Math.min(2,b.help+1);
+  const label=b.w.label;
+  $('wbAnswer').textContent=b.help===1?label.replace(/\B[a-z]/gi,'_ '):label;
+  if(b.help===1)return;
+  hush();
+  try{
+    const u=new SpeechSynthesisUtterance(label);u.lang='en-US';u.rate=.8;
+    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'&&wordActive(b)&&b.phase==='ready'&&b.w.label===label)$('wbNote').textContent='소리가 안 나면 화면의 단어를 읽어 봐요'};
+    speechSynthesis.speak(u)
+  }catch{$('wbNote').textContent='화면의 영어 단어를 읽어 봐요'}
+}
+const wordNorm=x=>x.toLowerCase().replace(/[’']/g,'').replace(/[^a-z ]/g,' ').trim().replace(/^(?:(?:it is|its|this is|they are|i see) )?(?:a |an |the )?/,'').replace(/ /g,'');
+function wordMatch(w,list){return list.some(x=>w.answers.some(a=>wordNorm(a)===wordNorm(x)))}
+async function wordSpeak(b){
+  if(!wordActive(b)||b.phase==='wait')return;
+  if(b.phase==='record'){stopMic();return}
+  hush();if(SR)srOK=true;
+  wordState(b,'record','듣고 있어요…');
+  const list=await listen(x=>{if(wordActive(b)&&b.phase==='record')$('wbNote').textContent=x},true);
+  if(!wordActive(b))return;
+  if(list==='network')return wordState(b,'ready','인터넷 연결을 확인하고 다시 말해 주세요.');
+  if(!list)return wordState(b,'ready','마이크 권한을 허용하고 Chrome에서 다시 시도해 주세요.');
+  if(!list.some(x=>x.trim()))return wordState(b,'ready','잘 안 들렸어요. 다시 말해 봐요!');
+  wordState(b,'wait','');await sleep(150);if(!wordActive(b))return;
+  resumeAudio();const s=wbStats(),w=b.w,ok=wordMatch(w,list);
+  if(ok){
+    b.n++;b.combo++;s.seen[w.key]=1;if(!b.help)delete s.miss[w.key];
+    const special=b.combo%5===0,rank=b.help===2?'GREAT':b.help?'EXCELLENT':'PERFECT';
+    $('wbAnswer').textContent=w.label;$('wbFx').textContent=special?'⚡ 필살기!':rank+'!';
+    $('wbNote').textContent=special?'5연속 정답! 번개 공격!':'정답이에요!';
+    W?.act('hit',special);whee();rankSfx(rank,()=>wordActive(b));
+  }else{
+    b.errors++;b.hp--;b.combo=0;s.miss[w.key]=1;
+    $('wbNote').textContent='들린 말 · '+list[0].trim().slice(0,32);
+    $('wbFx').textContent='TRY AGAIN!';W?.act('smash');soso()
+  }
+  wordBars(b);save();await sleep(550);if(!wordActive(b))return;
+  boom(ok&&b.combo%5===0);
+  if(b.n===10||!b.hp)return wordFinish(b);
+  await sleep(750);if(!wordActive(b))return;
+  if(ok)return wordPrompt(b);
+  $('wbFx').textContent='';
+  wordState(b,'ready',b.errors===1?'첫 글자를 보고 다시 말해 봐요!':'듣고 따라 말해 봐요!');
+  wordHint(b,b.errors>=2);
+  if(b.errors>=3){wordState(b,'wait','다음 배틀에서 다시 만나요!');$('wbTalk').textContent='다음 문제';await sleep(1800);if(wordActive(b))wordPrompt(b)}
+}
+function wordFinish(b){
+  if(!wordActive(b)||b.done)return;b.done=true;
+  const win=b.n===10,s=wbStats();let v;
+  if(win){
+    s.wins[b.i]=(s.wins[b.i]||0)+1;s.stars+=3;v=gain(100);W?.act('down');fan();showPrize(v)
+  }
+  $('wbFx').textContent=win?'YOU WIN!':'다시 도전!';
+  $('wbPanel').innerHTML=`<h2>${win?'★ +3 · 경험치 +100':b.n+'개 성공!'}</h2>
+  <p>${win?levelNotice(v)+'지금 가진 별 '+purse()+'개':'정답은 '+b.w.label+' · 틀린 단어는 다음에 또 나와요.'}</p>
+  <button class="go" id="wbAgain">한 판 더</button> <button id="wbReturn">주제 고르기</button>`;
+  $('wbAgain').onclick=()=>wordStart(b.i);$('wbReturn').onclick=wordMenu
+}
+
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다
 if(!P.ord){P.ord=1;P.last=ORDER[0]}stage=P.last;G=gof(stage);const cur=get('readytalk-cur',null);front();
 if(cur&&EP[cur.e]&&stageOpen(Math.floor(cur.e/6))&&Date.now()-cur.at<90000){if(cur.C)C=cur.C;begin(cur.e,cur.t,cur.me,{i:cur.i,sc:cur.sc,f:cur.f})}

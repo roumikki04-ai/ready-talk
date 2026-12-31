@@ -199,6 +199,41 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 .prizeArt b,.prizeArt strong,.prizeArt em{
   font-family:"Black Han Sans",Paperlogy,sans-serif;font-weight:400
 }
+
+/* Word Battle */
+#gos{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gos #wordGo{background:#5930a4;box-shadow:0 5px #341960;color:white}
+#gos #wordGo b{color:#ffde58;font-size:clamp(17px,15cqi,31px)}
+#gos #wordGo small{font-size:15px}
+#words,#wordFight{min-height:100dvh;background:#fff1c3;text-align:center}
+.wbTop,.wbHud{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:white;padding:8px 12px;gap:6px}
+.wbTop h1,#wbFx,#wbPanel h2{font:400 clamp(20px,5.8vw,30px)/1.2 "Black Han Sans",sans-serif}
+.wbTop button{background:#4a3f66;box-shadow:none;color:white;font-size:15px;padding:6px 12px}
+.wbTop b,.wbHud span{color:var(--sun)}
+.wbWrap{max-width:740px;margin:auto;padding:14px}
+.wbBanner{background:#58369c;color:white;padding:16px 8px;border-radius:20px}
+.wbBanner b{color:#ffdb46;font-size:21px}.wbBanner p{font-size:15px;margin-top:4px}
+#wbTopics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,45%),1fr));gap:14px 10px;margin:14px 0 24px}
+#wbTopics button{display:grid;justify-items:center;gap:3px;padding:10px 2px;background:white;box-shadow:0 5px #e3b363}
+#wbTopics small{color:#644491;font-size:14px}
+.wbPic,.wbFlat span{font:52px/1.2 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+#wordFight{background:var(--sun)}
+.wbHud{background:#453665;font-size:clamp(14px,4vw,19px);padding:6px 12px}
+#wbLife{color:#ff8297;letter-spacing:1px}
+.wbArena{position:relative;background:#a9dfff}
+#wbScene{position:relative;height:clamp(148px, min(55vw,31dvh),350px);max-width:820px;margin:auto;overflow:hidden}
+#wbScene canvas{display:block;width:100%;height:100%}
+.wbFlat{display:flex;height:100%;align-items:center;justify-content:space-evenly}.wbFlat svg{height:84%}.wbFlat span{font-size:90px}
+#wbFx{position:absolute;top:46px;width:100%;color:white;font-size:clamp(30px,10vw,64px);-webkit-text-stroke:.12em var(--ink);paint-order:stroke fill;text-shadow:0 5px var(--ink);pointer-events:none}
+#wbPanel{max-width:570px;margin:auto;padding:12px 10px 24px}
+#wbImage{background:white;border:4px solid #312441;border-radius:24px;width:fit-content;min-width:1.68em;padding:.06em .18em;margin:auto;box-shadow:0 5px #c78700;font-size:clamp(70px,14dvh,118px)}
+#wbAnswer{font:900 clamp(21px,6vw,31px)/1.2 PaperlogyBlack,Paperlogy,sans-serif;min-height:1.2em;overflow-wrap:anywhere;margin-top:10px}
+#wbPanel p{font-size:16px;margin:4px auto 12px;overflow-wrap:anywhere}
+#wbButtons{display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:8px}
+#wbButtons button{padding:6px 2px;justify-content:center}
+#wbTalk{font-size:21px}
+#wbTalk.recording{background:#6038a8;box-shadow:0 5px #392266}
+@media(max-height:660px){#wbImage{font-size:64px}#wbPanel{padding-top:8px}#wbScene{height:26dvh}.wbTop button{min-height:36px}}
 </style></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
@@ -240,6 +275,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <button id="nxt" class="go">다음</button><button id="swi">카드로 하기</button></div>
   </section>
 </main>
+<main id="words" hidden></main>
+<main id="wordFight" hidden></main>
 <main id="room" hidden>
   <div id="rbar"><button id="rbk">처음으로</button><h1 id="spaceTitle" aria-live="polite">토니 방</h1><p aria-label="쓸 수 있는 별">★ <span id="rst"></span></p></div>
   <div id="rbody"><div id="roomTrack"><div id="rsc"></div>
@@ -252,5 +289,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=book-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=word-battle-1"></script>
 </body></html>
