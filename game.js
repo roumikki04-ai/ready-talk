@@ -149,7 +149,7 @@ const shut=()=>{if(S)return home();if($('front').hidden)return $('ov').hidden=tr
 function openBox(){const m=ms();if(!m.box)return shut();m.box--;const no=SPECIAL.flatMap((_,i)=>[i*2,i*2+1]).filter(k=>!sp().includes(k)),c=no.filter(k=>!(k&1)),au=no.filter(k=>k&1),foot='<div class="row"><button class="alt" data-a="b">특별 스티커 보기</button><button class="alt" data-a="x">닫기</button></div>',act=a=>{if(a==='s')return saySp(k);if(S)home();else shut();if(a==='b')spBook()};
   let k;if(!no.length){const up=gain(300);if(!showPrize(up))fan();return card(`<h2>보너스!</h2><p>특별 스티커를 다 모았어요. ${levelNotice(up)}경험치 +300</p>${foot}`,act)}
   const from=au.length&&(!c.length||Math.random()<.2)?au:c;k=from[Math.random()*from.length|0];sp().push(k);save();bank('special');ding();fan();const s=spName(k);
-  card(`<h2>${k&1?'황금 특별 스티커!':'특별 스티커!'}</h2><button class="stk new sp${k&1?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${spPic(k)}</button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p>${foot}`,act);setTimeout(()=>saySp(k),600)}
+  card(`<h2>${k&1?'황금 특별 스티커!':'특별 스티커!'}</h2><button class="stk new sp${k&1?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${spPic(k)}</button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p>${foot}`,act);const token=run;setTimeout(()=>{if(token===run&&!$('ov').hidden)saySp(k)},600)}
 function missions(){const m=ms(),all=m.ok.length===MISSION.length;card(`<h2>오늘의 미션</h2>${m.box?'<p>선물이 기다리고 있어요! 상자를 눌러 보세요</p><button class="gift" data-a="o" aria-label="특별 선물 열기"><i></i></button>':`<p>${all?'오늘은 다 했어요! 내일 새 미션이 와요':'세 개를 모두 하면 특별 스티커를 줘요'}</p>`}
   <ul class="mis">${plan().map(x=>{const ok=m.ok.includes(x[0]),n=ok?x[1]:Math.min(x[1],m.n[x[0]]||0);return`<li class="${ok?'ok':''}"><span class="ck" role="img" aria-label="${ok?'끝냄':'아직'}">${ok?'✓':''}</span><div><b>${x[2]}</b><small>${x[3]}</small><span class="pgs"><i style="width:${100*n/x[1]}%"></i></span></div><em>${n} / ${x[1]}</em></li>`}).join('')}</ul>
   <p class="nst">미션을 다 한 날 ${m.days}일 · 특별 스티커 ${sp().length} / ${SPECIAL.length*2}</p>${all||m.box?'':'<button class="go" style="justify-content:center" data-a="p">하러 가기</button>'}<div class="row"><button class="alt" data-a="b">특별 스티커 보기</button><button class="alt" data-a="x">닫기</button></div>`,a=>a==='o'?openBox():a==='p'?map():a==='b'?spBook():shut())}
@@ -162,7 +162,7 @@ const mine=()=>EP[S.e].lines[S.i][0]===S.me;
 function bubble(i,en=true,ko=true){const b=$('bub');if(!b)return;if(i==null){b.hidden=true;return}const L=EP[S.e].lines[i];b.hidden=false;b.className=L[0]?'b':'a';b.replaceChildren();if(en){const t=document.createElement('span');words(t,S.e,i);b.append(t)}if(ko){const s=document.createElement('small');s.textContent=L[2];b.append(s)}}
 const ui=o=>{for(const k of['tar','kor','cards','lis','slo','hin','mic','nxt','swi'])$(k).hidden=!o.includes(k)};
 const dots=()=>$('dots').innerHTML=S.t===4?'':EP[S.e].lines.map((l,i)=>`<i class="${S.sc[i]!=null?(S.sc[i]>=60?'ok':'so'):i===S.i?'on':''}"></i>`).join('');
-async function slate(a,b){$('slt').innerHTML=`${a}<small>${b}</small>`;$('slate').hidden=false;setTimeout(clack,430);await sleep(1150);$('slate').hidden=true}
+async function slate(a,b){const token=run;$('slt').innerHTML=`${a}<small>${b}</small>`;$('slate').hidden=false;setTimeout(()=>{if(token===run)clack()},430);await sleep(1150);if(token===run)$('slate').hidden=true}
 async function begin(e,t,me=0,back){if(!stageOpen(Math.floor(e/6)))return;stage=e/6|0;bank(stage);if(t===4&&!back?.f)back=null;const r=++run;hush();$('ov').hidden=true;S={e,t,me,i:0,sc:{},...back};
   page('play');$('ttl').textContent=EP[e].t;$('stage').innerHTML=(W?'<i id="p0" hidden></i><i id="p1" hidden></i>':stageSVG(e,hat()))+`<div id="fvl" aria-hidden="true"><u></u><u></u>${Array.from({length:14},(_,i)=>`<i style="left:${(i*37+6)%97}%;top:${(i*53+8)%78}%;animation-delay:${-i*.31}s">★</i>`).join('')}</div><div id="bub" hidden></div><div id="fx" aria-hidden="true"></div>`;W?.mount($('stage'),e,hat());$('cbo').hidden=!t;combo();bank('special');$('bt').hidden=t!==4;if(t===4)arena();ui([]);$('msg').textContent='';$('heard').textContent='';dots();
   if(!back){if(t===4){await slate('보스전',BOSSES[e].n);if(r!==run)return;await roar()}else await slate(TAKE[t][0],EP[e].place)}if(r===run)step()}
@@ -245,7 +245,7 @@ function draw(e){const all=has(e),no=all.filter(n=>!stk().includes(e*4+n)),pool=
   const c=pool.filter(n=>n<3),n=!c.length||(pool.includes(3)&&Math.random()<.2)?3:c[Math.random()*c.length|0],k=e*4+n;if(stk().includes(k))(P.stkDup??={})[k]=spare(k)+1;else stk().push(k);save();return n}
 function win(){bump('boss');const{e}=S,n=draw(e),up=gain(100);hush();showPrize(up);ui([]);$('msg').textContent='';$('tar').textContent='';
   const foot=msLine()+'<div class="row"><button class="alt" data-a="b">스티커북</button><button class="alt" data-a="r">다시 싸우기</button><button class="alt" data-a="h">나가기</button></div>',act=a=>a==='r'?begin(e,4):a==='o'?open():a==='s'?sayName(e,n):a==='m'?openBox():(home(),a==='b'&&book(e/6|0));
-  const open=()=>{const s=BOSSES[e].stk[n],k=e*4+n,q=stkCount(k);ding();if(n===3)fan();card(`<h2>${n===3?'황금 스티커!':q>1?'스티커를 또 받았어요!':'새 스티커!'}</h2><button class="stk new${n===3?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${sticker(e,n)}<span class="stkqty">×${q}</span></button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p><p class="nst">${q>1?`보유 ${q}장 · 여분 1장당 별 ${stkRate(k)}개로 교환할 수 있어요!`:'스티커 1장 획득!'}</p>${foot}`,act);setTimeout(()=>sayName(e,n),500)};
+  const open=()=>{const s=BOSSES[e].stk[n],k=e*4+n,q=stkCount(k);ding();if(n===3)fan();card(`<h2>${n===3?'황금 스티커!':q>1?'스티커를 또 받았어요!':'새 스티커!'}</h2><button class="stk new${n===3?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${sticker(e,n)}<span class="stkqty">×${q}</span></button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p><p class="nst">${q>1?`보유 ${q}장 · 여분 1장당 별 ${stkRate(k)}개로 교환할 수 있어요!`:'스티커 1장 획득!'}</p>${foot}`,act);const token=run;setTimeout(()=>{if(token===run&&!$('ov').hidden)sayName(e,n)},500)};
   if(n===null)card(`<h2>또 이겼다!</h2><p>${levelNotice(up)}경험치 +100. 이 몬스터의 스티커는 다 모았어요. 다른 몬스터에게도 도전해 봐요!</p>${foot}`,act);
   else card(`<h2>몬스터를 물리쳤어요!</h2><p>${levelNotice(up)}경험치 +100. 상자를 눌러 보세요</p><button class="gift" data-a="o" aria-label="선물 상자 열기"><i></i></button>`,act)}
 function book(g=stage,keep=false,notice='',focus=''){const own=stk(),in_=k=>own.filter(x=>(x>>2)/6>>0===k).length,y=keep?$('ov').scrollTop:0;card(`<h2>스티커북</h2><p class="snm" id="snm" aria-live="polite"><b>${own.length} / ${ALL}</b>${notice||(own.length===ALL?'전부 모았어요!':own.length?'누르면 영어 이름이 들려요':'보스를 이기면 한 장씩 모여요')}</p>
@@ -269,9 +269,9 @@ $('hin').onclick=()=>{hinted=true;show()};$('swi').onclick=()=>{if(live||busy)re
 $('nxt').onclick=()=>{if(live||busy)return;hush();if(S.t===0){run++;S.i=EP[S.e].lines.length;return finish()}if(S.t===4)turn();else{S.sc[S.i]??=0;S.i++}run++;step()};
 $('out').onclick=()=>home();
 /* ---- 카드 창 ---- */
-function card(h,b,k=''){$('card').className=k;$('cin').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;for(const x of $('cin').querySelectorAll('[data-a]'))x.onclick=()=>b(x.dataset.a,x);$('cin').querySelector('button')?.focus({preventScroll:true})}
-function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${i+1}. ${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?$('ov').hidden=true:+a===2?role(e):begin(e,+a))}
-function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Black Han Sans;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:'토니'}</button>`).join('')}</div>`,a=>begin(e,2,+a))}
+function card(h,b,k=''){picker=null;syncNav();$('card').className=k;$('cin').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;for(const x of $('cin').querySelectorAll('[data-a]'))x.onclick=()=>{b(x.dataset.a,x);syncNav()};$('cin').querySelector('button')?.focus({preventScroll:true})}
+function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${i+1}. ${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?dismissPanel():+a===2?role(e):begin(e,+a));picker={e}}
+function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Black Han Sans;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:'토니'}</button>`).join('')}</div>`,a=>begin(e,2,+a));if(!S)picker={e,role:true}}
 // 그래머 묶음(grammars.js): gof = 스테이지가 속한 그래머, no = 그 안에서 화면에 보이는 번호
 const gof=k=>Math.max(0,GRAMMARS.findIndex(g=>g.ids.includes(k))),no=k=>GRAMMARS[gof(k)].ids.indexOf(k)+1,many=GRAMMARS.length>1,full=k=>(many?GRAMMARS[gof(k)].name+' ':'')+'스테이지 '+no(k),rank_=k=>gof(k)*1e3+no(k);
 // 저장 번호와 화면 순서가 다르므로 그래머별 표시 순서로 첫 미완료 스테이지를 찾는다.
@@ -294,8 +294,79 @@ function end(n,v,avg,gift){const{e,t,me}=S;if(t!==0||!S.up?.bonus)fan();const mo
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
   a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
 /* ---- 첫 화면과 스테이지 ---- front: 제목, 레벨, 스티커북, 분장실. home: 스테이지 1의 에피소드 목록 */
-const page=k=>{for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
-const reset=()=>{hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
+// 같은 주소의 방문 기록만 사용한다. 목록 페이지 이동과 스티커 탭 변경은 한 화면이다.
+let screenId='front',picker=null,navQueued=false,travelling=false,restoring=false;
+const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
+function navPath(){
+  const path=[{view:'front'}];
+  if(screenId==='room')path.push({view:'room'});
+  if(['map','home','play'].includes(screenId)){
+    const group=screenId==='map'?G:gof(stage);
+    path.push({view:'map',group,p:screenId==='map'?pg:Math.floor(GRAMMARS[group].ids.indexOf(stage)/PER)});
+    if(screenId!=='map')path.push({view:'home',k:stage});
+  }
+  if(screenId==='play'&&S){
+    path.push({view:'menu',e:S.e},{view:'play',e:S.e});
+  }else if(!$('ov').hidden){
+    if(picker){path.push({view:'menu',e:picker.e});if(picker.role)path.push({view:'role',e:picker.e})}
+    else path.push({view:'panel',base:screenId,k:stage,kind:panelKind});
+  }
+  return path
+}
+let panelKind='';
+function syncNav(){
+  if(!hasNav||restoring||navQueued)return;
+  navQueued=true;queueMicrotask(()=>{
+    navQueued=false;if(travelling)return;
+    const path=navPath(),depth=path.length-1,old=history.state?.rtNav?.depth??0;
+    try{
+      if(old>depth){travelling=true;history.go(depth-old);return}
+      for(let i=old;i<=depth;i++){
+        const state={rtNav:{...path[i],depth:i}};
+        if(i===old)history.replaceState(state,'');else history.pushState(state,'');
+      }
+    }catch{travelling=false}
+  })
+}
+function dismissPanel(){
+  $('ov').hidden=true;picker=null;panelKind='';syncNav()
+}
+function restoreNav(r){
+  restoring=true;
+  try{
+    const e=r.e,k=Math.floor(e/6);
+    if(r.view==='map'&&GRAMMARS[r.group]){
+      G=r.group;map(r.p);return
+    }
+    if(r.view==='room'&&W){
+      if(screenId==='room'){hush();dismissPanel()}else room();return
+    }
+    if(r.view==='home'&&stageOpen(r.k)){
+      if(screenId==='home'&&stage===r.k){hush();dismissPanel()}else home(r.k);return
+    }
+    if(['menu','role','play'].includes(r.view)&&EP[e]&&stageOpen(k)){
+      if(screenId!=='home'||stage!==k)home(k);
+      if(r.view==='role')role(e);else menu(e);
+      return
+    }
+    if(r.view==='panel'){
+      if(r.base==='home'&&stageOpen(r.k))home(r.k);else if(r.base==='room'&&W)room();else front();
+      if(r.kind==='book')book();else if(r.kind==='missions')missions();
+      return
+    }
+    front()
+  }finally{restoring=false}
+}
+if(hasNav){
+  try{history.scrollRestoration='manual'}catch{}
+  addEventListener('popstate',ev=>{
+    const r=ev.state?.rtNav;if(!r)return;
+    if(travelling){travelling=false;syncNav();return}
+    restoreNav(r);syncNav()
+  })
+}
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button class="go" id="go${i+1}"><b lang="en">${x.name}</b><small>시작하기</small></button>`).join('')+(SOON?`<button class="go soon" disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
   GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>{G=i;map()});
@@ -328,8 +399,8 @@ function tapItem(i){if(owned(i)){if(!used(i))return place_(i);if(i.k!=='a'&&i.k!
   const have=purse(),pet=i.k==='p',pic_=`<img src="${W.item(i.id)}" alt=""><p class="snm"><b lang="en">${i.s}</b></p>`;
   if(have<i.c)return card(`<h2>${i.n}</h2>${pic_}<p>별 ${i.c}개가 필요해요. ${i.c-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button><button class="alt" data-a="x">닫기</button>`,a=>a==='m'?map():$('ov').hidden=true);
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
-$('mgo').onclick=()=>missions();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
-$('book').onclick=()=>book();$('bk').onclick=()=>map();$('bk2').onclick=()=>front();
+$('mgo').onclick=()=>{panelKind='missions';missions()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
+$('book').onclick=()=>{panelKind='book';book()};$('bk').onclick=()=>map(Math.floor(GRAMMARS[G].ids.indexOf(stage)/PER));$('bk2').onclick=()=>front();
 // 스테이지 고르기
 const TH={},lazy=(box,es)=>{if(!W)return;W.stop();const im=box.querySelectorAll('img');es.forEach((e,i)=>setTimeout(()=>{if(im[i].isConnected&&!S&&!box.closest('main').hidden)im[i].src=TH[e]=TH[e]||W.thumb(e)},TH[e]?0:30*i))};
 // 한 화면에 여섯 개. 양옆 화살표, 키보드 좌우, 손가락 밀기로 넘긴다
@@ -353,7 +424,7 @@ function clearSticker(e){
 function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
   $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${clearSticker(e)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
-$('ov').onclick=e=>{if(e.target===$('ov')&&!S)$('ov').hidden=true};
+$('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다
 if(!P.ord){P.ord=1;P.last=ORDER[0]}stage=P.last;G=gof(stage);const cur=get('readytalk-cur',null);front();
 if(cur&&EP[cur.e]&&stageOpen(Math.floor(cur.e/6))&&Date.now()-cur.at<90000){if(cur.C)C=cur.C;begin(cur.e,cur.t,cur.me,{i:cur.i,sc:cur.sc,f:cur.f})}
