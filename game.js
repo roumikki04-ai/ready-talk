@@ -249,7 +249,7 @@ $('nxt').onclick=()=>{if(live||busy)return;hush();if(S.t===0){run++;S.i=EP[S.e].
 $('out').onclick=()=>home();
 /* ---- 카드 창 ---- */
 function card(h,b,k=''){$('card').className=k;$('cin').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;for(const x of $('cin').querySelectorAll('[data-a]'))x.onclick=()=>b(x.dataset.a,x);$('cin').querySelector('button')?.focus({preventScroll:true})}
-function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?$('ov').hidden=true:+a===2?role(e):begin(e,+a))}
+function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${i+1}. ${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?$('ov').hidden=true:+a===2?role(e):begin(e,+a))}
 function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Black Han Sans;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:'토니'}</button>`).join('')}</div>`,a=>begin(e,2,+a))}
 // 그래머 묶음(grammars.js): gof = 스테이지가 속한 그래머, no = 그 안에서 화면에 보이는 번호
 const gof=k=>Math.max(0,GRAMMARS.findIndex(g=>g.ids.includes(k))),no=k=>GRAMMARS[gof(k)].ids.indexOf(k)+1,many=GRAMMARS.length>1,full=k=>(many?GRAMMARS[gof(k)].name+' ':'')+'스테이지 '+no(k),rank_=k=>gof(k)*1e3+no(k);
@@ -322,8 +322,15 @@ function map(p){const ids=GRAMMARS[G].ids,limit=frontier(G),cur=ids[limit];PGS=M
   $('pv').disabled=p===0;$('nx').disabled=p===PGS-1;$('pgn').innerHTML=`<span>${p+1} / ${PGS}</span>`+Array.from({length:PGS},(_,i)=>`<i${i===p?' class="on"':''}></i>`).join('');
   $('stgs').innerHTML=ks.map(k=>{const x=STG[k],d=stageDone(k),locked=ids.indexOf(k)>limit;return`<button${locked?' disabled':k===cur?' class="cur"':''}>${W?'<img alt="">':stageSVG(k*6,null,1)}${locked?`<span class="avg lock">🔒 스테이지 ${no(k)-1} 완료 후</span>`:avgTag(stAvg(k))}<div><h2>스테이지 ${no(k)}${locked?'':` · ${d}/${stageTotal}`}</h2><b>${x[0]}</b><p lang="en">${x[1]}</p><span class="pgs" role="img" aria-label="${stageTotal}개 중 ${d}개 끝냄"><i style="width:${100*d/stageTotal}%"></i></span></div></button>`}).join('');
   [...$('stgs').children].forEach((b,k)=>b.onclick=()=>{if(!b.disabled&&Date.now()-swiped>350)home(ks[k])});lazy($('stgs'),ks.map(k=>k*6))}
+function clearSticker(e){
+  const done=TAKE.map((_,t)=>P.st[e]?.[t]>0);
+  if(!done.some(Boolean))return '';
+  if(done.every(Boolean))return '<span class="epseal" aria-label="미션 4개 모두 클리어">클리어!</span>';
+  const names=TAKE.filter((_,t)=>done[t]).map(x=>x[0]).join(', ')+' 완료';
+  return `<span class="epmarks" role="img" aria-label="${names}" title="${names}">${done.map((ok,t)=>`<span class="${ok?'passed':''}">${t+1}</span>`).join('')}</span>`;
+}
 function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
-  $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
+  $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${clearSticker(e)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)$('ov').hidden=true};
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다

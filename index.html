@@ -138,6 +138,14 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 #stgs button:disabled :is(img,svg){filter:grayscale(.9);opacity:.55}
 #stgs .lock{background:#403655;color:white;border:0;font-size:14px;padding:6px 9px}
 #eps .epdone{display:inline-block;color:#3d4766;font-size:14px;white-space:nowrap}
+#eps button{container-type:inline-size}
+#eps .epseal,#eps .epmarks{position:absolute;top:7px;left:6px;display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;box-shadow:0 2px 3px #221b413d}
+#eps .epmarks{padding:2px;gap:1px;border-radius:20px;background:white}
+#eps .epmarks span{display:grid;place-items:center;width:clamp(11px,9cqi,20px);aspect-ratio:1;border-radius:50%;background:#ebedf3;color:#64677a;font:700 clamp(9px,7cqi,15px)/1 Arial,sans-serif}
+#eps .epmarks .passed{background:#00775a;color:white}
+#eps .epseal{left:8px;top:9px;border:2px solid white;outline:1px solid #154638;border-radius:7px;transform:rotate(-7deg);padding:4px 6px 3px;background:#00825c;color:white;font:400 clamp(11px,8cqi,19px)/1 "Black Han Sans",sans-serif;text-shadow:0 1px #00563d}
+#eps .avg{font-size:clamp(11px,8.7cqi,17px);padding:4px clamp(4px,3cqi,10px);border-width:2px}
+@container (max-width:145px){#eps .avg{font-size:10px;padding:3px;right:4px}#eps .epmarks{left:4px}#eps .epseal{left:5px;padding:3px}}
 </style></head><body>
 <main id="front">
   <div class="clap"></div>
@@ -187,5 +195,5 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=stage-lock-20270101"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=episode-clear-20270101"></script>
 </body></html>
