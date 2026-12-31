@@ -550,6 +550,7 @@ function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.las
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
 
 // 그림 단어 배틀. 단어별로 틀린 기록과 아직 만나지 않은 그림을 우선한다.
+const WORD_GOAL=7;
 const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolbag 📏ruler ✂️scissors 🌍globe 🕒clock 🔔bell 🏫school 📓notebook 📎paperclip 📌pin/pushpin 🖍️crayon 📐triangle/set_square 🔍magnifying_glass 🖌️paintbrush/brush 📝note 📅calendar 📄paper
 과일과 채소|1|🍎apple 🍌banana 🍇grapes/grape 🍓strawberry 🍊orange 🍉watermelon 🍋lemon 🍑peach 🍍pineapple 🥝kiwi/kiwifruit 🍒cherries/cherry 🥭mango 🍐pear 🍅tomato 🥕carrot 🌽corn 🥦broccoli 🥒cucumber 🍆eggplant 🥔potato
 동물 친구들|2|🐶dog/puppy 🐱cat/kitten 🐰rabbit/bunny 🐻bear 🐼panda 🦁lion 🐯tiger 🐵monkey 🐘elephant 🦒giraffe 🐮cow 🐷pig 🐴horse 🐑sheep 🐭mouse 🦊fox 🐸frog 🐔chicken 🦆duck 🐧penguin
@@ -579,7 +580,7 @@ function wordMenu(){
   reset();battle=null;W?.stop();page('words');
   const s=wbStats();
   $('words').innerHTML=`<div class="wbTop"><button id="wbBack">처음으로</button><h1>Word Battle</h1><b>★ ${purse()}</b></div>
-  <section class="wbWrap"><div class="wbBanner"><b>그림을 보고 영어로 말해요!</b><p>정답 10개로 승리하면 ★ 3개와 경험치 100을 받아요</p></div>
+  <section class="wbWrap"><div class="wbBanner"><b>그림을 보고 영어로 말해요!</b><p>${WORD_GOAL}개를 맞히면 ★ 3개와 경험치 100을 받아요</p></div>
   <div id="wbTopics">${topics.map((t,i)=>`<button><span class="wbPic">${t.words[0].pic}</span><b>${t.name}</b><small>${s.wins[i]?'🏆 '+s.wins[i]+'승 · ':''}${t.words.filter(w=>s.seen[w.key]).length}/20</small></button>`).join('')}</div></section>`;
   $('wbBack').onclick=front;
   [...$('wbTopics').children].forEach((b,i)=>b.onclick=()=>wordStart(i))
@@ -607,7 +608,7 @@ function wordStart(i){
 const wordActive=b=>battle===b&&run===b.token&&screenId==='wordFight';
 function wordBars(b){
   $('wbLife').textContent='♥'.repeat(b.hp)+'♡'.repeat(5-b.hp);
-  $('wbHP').textContent='👾 HP '+(10-b.n)+'/10';
+  $('wbHP').textContent='👾 HP '+(WORD_GOAL-b.n)+'/'+WORD_GOAL;
   $('wbCombo').textContent=b.combo?b.combo+' 콤보':b.n+'개 성공'
 }
 function wordState(b,phase,msg){
@@ -661,7 +662,7 @@ async function wordSpeak(b){
   }
   wordBars(b);save();await sleep(550);if(!wordActive(b))return;
   boom(ok&&b.combo%5===0);
-  if(b.n===10||!b.hp)return wordFinish(b);
+  if(b.n>=WORD_GOAL||!b.hp)return wordFinish(b);
   await sleep(750);if(!wordActive(b))return;
   if(ok)return wordPrompt(b);
   $('wbFx').textContent='';
@@ -671,7 +672,7 @@ async function wordSpeak(b){
 }
 function wordFinish(b){
   if(!wordActive(b)||b.done)return;b.done=true;
-  const win=b.n===10,s=wbStats();let v;
+  const win=b.n>=WORD_GOAL,s=wbStats();let v;
   if(win){
     s.wins[b.i]=(s.wins[b.i]||0)+1;s.stars+=3;v=gain(100);W?.act('down');fan();showPrize(v)
   }
