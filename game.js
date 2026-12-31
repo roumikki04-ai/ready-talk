@@ -302,7 +302,6 @@ function tapItem(i){if(owned(i)){if(!used(i))return place_(i);if(i.k!=='a'&&i.k!
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
 $('mgo').onclick=()=>missions();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
 $('book').onclick=()=>book();$('bk').onclick=()=>map();$('bk2').onclick=()=>front();
-let fxPreview=0;if($('fxcheck'))$('fxcheck').onclick=async()=>{const b=$('fxcheck'),k=['GREAT','EXCELLENT','PERFECT','TRY AGAIN'][fxPreview];b.disabled=true;b.textContent='🔊 '+k;let ok=false;try{ok=await rankSfx(k,()=>!$('front').hidden)}catch{}if(ok)fxPreview=(fxPreview+1)%4;b.disabled=false;b.textContent=ok?'🔊 효과음 다시 듣기':'🔊 재생 제한 · 다시 눌러보기'};
 // 스테이지 고르기
 const TH={},lazy=(box,es)=>{if(!W)return;W.stop();const im=box.querySelectorAll('img');es.forEach((e,i)=>setTimeout(()=>{if(im[i].isConnected&&!S&&!box.closest('main').hidden)im[i].src=TH[e]=TH[e]||W.thumb(e)},TH[e]?0:30*i))};
 // 한 화면에 여섯 개. 양옆 화살표, 키보드 좌우, 손가락 밀기로 넘긴다
