@@ -314,16 +314,70 @@ function navPath(){
   return path
 }
 let panelKind='';
+// Android의 시스템 뒤로 가기와 브라우저 기록 이동을 함께 지원한다.
+let watcher=null,exitTimer=0,exitReady=false,navTimeout=0;
+const mobileBack=/Android/i.test(navigator.userAgent);
+function exitHint(){
+  exitReady=true;clearTimeout(exitTimer);
+  const note=$('backNotice');if(note)note.hidden=false;
+  exitTimer=setTimeout(()=>{exitReady=false;if(note)note.hidden=true;armBack()},2300)
+}
+function clearHint(){
+  clearTimeout(exitTimer);exitReady=false;
+  const note=$('backNotice');if(note)note.hidden=true
+}
+function armBack(){
+  if(watcher||exitReady||!mobileBack||!window.CloseWatcher)return;
+  try{
+    const current=new window.CloseWatcher();watcher=current;
+    current.addEventListener('close',()=>{
+      if(watcher!==current)return;
+      watcher=null;
+      if(!travelling){
+        const path=navPath();
+        if(path.length===1){exitHint();return}
+        restoreNav(path[path.length-2]);syncNav()
+      }
+      // 새 감시자는 현재 닫기 이벤트 처리가 끝난 뒤 등록한다.
+      setTimeout(armBack,0)
+    })
+  }catch{watcher=null}
+}
+function navWrite(push,entry){
+  const state={rtNav:entry};
+  const url=entry.depth>0?'#rt-'+entry.view+'-'+entry.depth:typeof location==='undefined'?'':location.pathname+location.search;
+  history[push?'pushState':'replaceState'](state,'',url)
+}
+function protectStart(){
+  if(!mobileBack||!hasNav)return;
+  if(exitReady)clearHint();
+  armBack();
+  if(watcher||travelling||screenId!=='front'||!$('ov').hidden)return;
+  try{
+    const r=history.state?.rtNav;
+    if(r?.depth>0||r?.guarded)return;
+    history.replaceState({rtNav:{view:'edge',depth:0}},'');
+    navWrite(true,{view:'front',depth:0,guarded:true})
+  }catch{}
+}
 function syncNav(){
   if(!hasNav||restoring||navQueued)return;
   navQueued=true;queueMicrotask(()=>{
     navQueued=false;if(travelling)return;
     const path=navPath(),depth=path.length-1,old=history.state?.rtNav?.depth??0;
     try{
-      if(old>depth){travelling=true;history.go(depth-old);return}
+      if(depth>0){clearHint();armBack()}
+      if(old>depth){
+        travelling=true;
+        clearTimeout(navTimeout);
+        navTimeout=setTimeout(()=>{if(!travelling)return;travelling=false;
+          try{navWrite(false,{...navPath().at(-1),depth:navPath().length-1})}catch{}
+        },800);
+        history.go(depth-old);return
+      }
       for(let i=old;i<=depth;i++){
-        const state={rtNav:{...path[i],depth:i}};
-        if(i===old)history.replaceState(state,'');else history.pushState(state,'');
+        const guarded=i===0&&history.state?.rtNav?.guarded===true;
+        navWrite(i!==old,{...path[i],depth:i,guarded})
       }
     }catch{travelling=false}
   })
@@ -358,11 +412,19 @@ function restoreNav(r){
   }finally{restoring=false}
 }
 if(hasNav){
+  if(mobileBack){
+    armBack();
+    for(const evt of ['pointerup','keydown'])addEventListener(evt,e=>{if(e.key!=='Escape')protectStart()},true);
+    addEventListener('pageshow',armBack)
+  }
   try{history.scrollRestoration='manual'}catch{}
   addEventListener('popstate',ev=>{
-    const r=ev.state?.rtNav;if(!r)return;
-    if(travelling){travelling=false;syncNav();return}
-    restoreNav(r);syncNav()
+    const r=ev.state?.rtNav;clearTimeout(navTimeout);
+    const moving=travelling;travelling=false;
+    if(r?.view==='edge'){if(screenId!=='front'||!$('ov').hidden)restoreNav({view:'front'});exitHint();return}
+    if(moving&&r?.depth===navPath().length-1){syncNav();return}
+    if(!r){if(navPath().length>1){restoreNav({view:'front'});syncNav()}return}
+    clearHint();restoreNav(r);syncNav()
   })
 }
 const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};

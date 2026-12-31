@@ -172,7 +172,9 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 #roomTrack .roomDir:disabled{opacity:.32;pointer-events:none}
 #roomTrack .roomDir:active{transform:translateY(-46%)}
 #defaultSpace{min-height:32px;background:#eeeaf6;box-shadow:none;font-size:15px;padding:5px}
+#backNotice{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);border-radius:20px;background:#2b2340;color:#fff;box-shadow:0 3px 12px #24184444;white-space:nowrap;padding:12px 18px;font-size:16px;z-index:120;pointer-events:none}
 </style></head><body>
+<div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
   <div class="clap"></div>
   <div id="fst"><h1><img src="title.webp" width="1240" height="537" alt="토니의 레디 토크"></h1><div id="fsc" aria-hidden="true"></div></div>
@@ -224,5 +226,5 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=home-spaces-20270101"></script><script src="game.js?v=home-spaces-20270101"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=home-spaces-20270101"></script><script src="game.js?v=android-back-20270101"></script>
 </body></html>
