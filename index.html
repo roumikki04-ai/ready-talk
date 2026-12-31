@@ -7,7 +7,9 @@
 <link rel="preload" as="font" href="fonts/Paperlogy-7Bold.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="fonts/Paperlogy-5Medium.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="fonts/Paperlogy-9Black.woff2?v=ink2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="fonts/BlackHanSans-Regular.woff2" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Black Han Sans";src:url(fonts/BlackHanSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:PaperlogyBlack;src:url(fonts/Paperlogy-9Black.woff2?v=ink2) format("woff2");font-weight:900;font-style:normal;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-5Medium.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
 @font-face{font-family:Paperlogy;src:url(fonts/Paperlogy-7Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
@@ -190,6 +192,11 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 /* 영어 학습 문장과 단어 카드 */
 #bub>span,#tar,#lin,#til button{font-family:PaperlogyBlack,Paperlogy,sans-serif;font-weight:900;-webkit-text-stroke:.024em currentColor}
 #bub>span span,#tar span,#lin span{font-family:inherit;font-weight:inherit;-webkit-text-stroke-color:currentColor}
+/* 코스와 스테이지 제목, 판정과 보상 효과 */
+#gos b,#mph,#sth,#stgs h2,#tally b,#fx b,#fx strong,#fx em,
+.prizeArt b,.prizeArt strong,.prizeArt em{
+  font-family:"Black Han Sans",Paperlogy,sans-serif;font-weight:400
+}
 </style></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
