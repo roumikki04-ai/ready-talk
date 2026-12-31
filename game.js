@@ -27,7 +27,7 @@ function light(e,i,t){unlit();t.forEach((s,k)=>kt.push(setTimeout(()=>document.q
 /* ---- 소리 ---- */
 let ac,src,sn=0;
 // 음성 파일은 스테이지마다 하나: 0 = voice(판정 외침 포함), k = v(k+1). 그 스테이지를 열 때 받는다
-const files={},bank=k=>files[k]=files[k]||(()=>{const n=typeof k==='string'?k:k?'v'+(k+1):'voice',g=x=>fetch('voice/'+n+x).then(r=>{if(!r.ok)throw 0;return x==='.json'?r.json():r.arrayBuffer()}),o={ix:g('.json'),raw:g('.mp3')};o.ix.catch(()=>{});o.raw.catch(()=>{delete files[k]});return o})();
+const files={},bank=k=>files[k]=files[k]||(()=>{const n=typeof k==='string'?k:k?'v'+(k+1):'voice',g=x=>fetch('voice/'+n+x+'?v=2').then(r=>{if(!r.ok)throw 0;return x==='.json'?r.json():r.arrayBuffer()}),o={ix:g('.json'),raw:g('.mp3')};o.ix.catch(()=>{});o.raw.catch(()=>{delete files[k]});return o})();
 const sound=async k=>{const o=bank(k);o.buf=o.buf||o.raw.then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n)));o.buf.catch(()=>{});return Promise.all([o.ix,o.buf])};bank(0);
 const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();sound(0).catch(()=>{})}catch{}};
 for(const e of['pointerup','keydown'])addEventListener(e,wake,true);
