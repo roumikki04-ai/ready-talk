@@ -237,8 +237,9 @@ const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)
 let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();shout(id,'room')},used=i=>i.k==='a'?rm().wall===i.id:i.k==='b'?rm().floor===i.id:i.id in rm().at;
 const purseUp=()=>$('rst').textContent=purse();
 function room(){reset();page('room');rsel=null;$('rtl').className='';purseUp();bank('room');
-  RV=W.room($('rsc'),hat(),rm(),{pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){rm().at[id]=p;save()}});tool();shop(rtab)}
-function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null;$('rtx').innerHTML=i?`<b lang="en">${i.s}</b><small>${i.n}</small>`:rsel==='me'?'<b>토니</b><small>끌어서 옮길 수 있어요</small>':'<small>물건을 누르거나 끌어서 옮겨 보세요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w'}
+  RV=W.room($('rsc'),hat(),rm(),{pick(id){rsel=id;tool()},tap(id){if(id==='me')ding();else saySt(id)},move(id,p){rm().at[id]=p;save()},rest(id,p){const r=rm();if(id)r.rest=id;else delete r.rest;r.at.me=p;save()}});tool();shop(rtab)}
+function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${i.s}</b><small>${i.n}</small>`:rsel==='me'?`<b>토니</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':'토니를 의자나 침대로 끌어 보세요'}</small>`:'<small>토니를 의자나 침대로 옮기면 앉거나 누워요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}}
+if($('ract'))$('ract').onclick=()=>{if(RV?.activate?.(rsel))ding()};
 $('rsy').onclick=()=>{RV.hop(rsel);saySt(rsel)};
 $('rtn').onclick=()=>{const p=RV.turn(rsel);if(p){rm().at[rsel]=p;save()}};
 $('rof').onclick=()=>{const id=rsel;delete rm().at[id];save();RV.take(id);shop(rtab)};

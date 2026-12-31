@@ -100,12 +100,12 @@ const DECO=[
  k=>{k.fillStyle='#fff';k.fillRect(0,86,256,20);k.fillRect(0,130,256,20);k.fillStyle='#2b6b48';k.fillRect(96,0,64,40)},
  k=>{k.fillStyle='#ff7a9c';k.beginPath();k.moveTo(128,170);k.bezierCurveTo(40,110,78,50,128,92);k.bezierCurveTo(178,50,216,110,128,170);k.fill()}];
 const LOOK=[{},{brow:'#8f3516'},{glass:'#6b4a23',brow:'#b9b9c6'},{tash:'#5a3a22'},{brow:'#1f1a2b'},{glass:'#39435a',brow:'#7c7f8c'},{},{glass:'#2b2340',brow:'#6b3f22'},{tash:'#8a5a2b'},{brow:'#1f1a2b'},{},{tash:'#5a2f14',brow:'#5a2f14'},{glass:'#2b2340'},{}];
-const fc={};function body(k,hat){const o=CAST[k],l=LOOK[k],g=new T.Group(),up=G(g,0,1.5);const leg=s=>{const q=G(g,s*.49,1.5);rb(q,0,-1.5,0,.92,1.5,.95,o.leg,.07);rb(q,0,-1.5,.06,.95,.42,1.08,o.shoe,.08);return q};const L=[leg(-1),leg(1)];
+const fc={};function body(k,hat,jointed=false){const o=CAST[k],l=LOOK[k],g=new T.Group(),up=G(g,0,1.5),K=[];const leg=s=>{const q=G(g,s*.49,1.5);if(jointed){rb(q,0,-.75,0,.92,.75,.95,o.leg,.05);const knee=G(q,0,-.75,0);rb(knee,0,-.75,0,.92,.75,.95,o.leg,.06);rb(knee,0,-.75,.06,.95,.42,1.08,o.shoe,.08);K.push(knee)}else{rb(q,0,-1.5,0,.92,1.5,.95,o.leg,.07);rb(q,0,-1.5,.06,.95,.42,1.08,o.shoe,.08)}return q};const L=[leg(-1),leg(1)];
   rb(up,0,0,0,1.92,1.8,.98,o.top,.08);card(up,0,.92,.5,1.6,1.6,pic(256,256,DECO[k]));
   const arm=s=>{const q=G(up,s*1.38,1.6);rb(q,0,-1.6,0,.82,1.8,.92,o.sk,.08);rb(q,0,-.72,0,.88,.95,.98,o.top===o.td?o.top:o.td,.08);return q};const A=[arm(-1),arm(1)];
   const h=G(up,0,1.8);rb(h,0,0,0,1.9,1.62,1.68,o.sk,.2);const F={};for(const m of'ntby')F[m]=fc[k+m]=fc[k+m]||face(l,m);const f=card(h,0,.78,.853,1.75,1.53,F.n);
   const eh=hat??o.hat;(eh!=null&&!BAND.includes(eh)&&o.hair!=='bob'?HAIR3.short:HAIR3[o.hair])(h,o.hc);if(eh!=null)HAT3[eh](h);
-  return{g,up,L,A,h,f,F,ph:k*1.7}}
+  return{g,up,L,K,A,h,f,F,ph:k*1.7}}
 /* ---- 무대 ---- */
 const cloud=(p,x,y,z,s=1)=>{const g=G(p,x,y,z);g.scale.setScalar(s);rb(g,0,0,0,3.4,.9,1.2,'#ffffff',.16);rb(g,-.3,.6,0,1.7,.9,1.1,'#ffffff',.16);return g};
 const tree=(p,x,z,s=1,c='#3fae4e')=>{const g=G(p,x,0,z);g.scale.setScalar(s);bx(g,0,0,0,.8,2.6,.8,'#8a5427');rb(g,0,2.3,0,3.2,1.7,3,c,.14);rb(g,.2,3.8,0,2.1,1.3,2,c,.14)};
@@ -507,9 +507,12 @@ const GROUND={
  grass:k=>{k.fillStyle='#7cc950';k.fillRect(0,0,...FL);rep(k,'#93d765',...FL,70,34,(x,y)=>{k.beginPath();k.moveTo(x-9,y+8);k.lineTo(x-3,y-9);k.lineTo(x+1,y+4);k.lineTo(x+7,y-7);k.lineTo(x+10,y+8);k.fill()});rep(k,'#ffffff',...FL,310,150,(x,y)=>{for(let i=0;i<5;i++)dot2(k,x+Math.cos(i*1.257)*8,y+Math.sin(i*1.257)*8,6)})},
  cloud:k=>{k.fillStyle='#a5dcff';k.fillRect(0,0,...FL);rep(k,'#ffffff',...FL,230,100,(x,y)=>{for(const[a,b,r]of[[-34,6,20],[0,-6,30],[34,6,22],[0,12,24]])dot2(k,x+a,y+b,r)})}};
 const IT=Object.fromEntries(ROOM.map(x=>[x.id,x])),piece=i=>{if(!FURN[i.id])return thing(i.id,i.size);const g=new T.Group();FURN[i.id](g);return g};
+// 가구의 로컬 좌표에서 토니의 발 원점과 자세를 정한다. 침대는 머리가 베개(-x)에 오도록 눕힌다.
+const REST={bean:{kind:'sit',x:0,y:.22,z:.35},sofa:{kind:'sit',x:.95,y:.76,z:.18},desk:{kind:'sit',x:0,y:.67,z:1.5},bed:{kind:'sleep',x:2.10,y:2.43,z:0},bunk:{kind:'sleep',x:2.10,y:5.43,z:0},carbed:{kind:'sleep',x:1.55,y:2.80,z:0}};
+const RESTUP=new T.Vector3(0,1,0),RESTLIE=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(-1,0,0),new T.Vector3(0,1,0)));
 // 방을 켠다. st = {at:{id:[x,z 또는 y,각도]},wall,floor}, me = 토니 자리. cb.pick(id|null), cb.move(id,[…])
 let RC=null;function shut(){if(!RC)return;const c=RC;RC=null;c.off();drop(c.s);c.pap.forEach(o=>o.material.dispose())}
-function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:new T.PerspectiveCamera(32,1,.5,90),pap:[]},now=()=>performance.now()/1000;let sel=null,drag=null,cheer=0,pt=0;
+function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:new T.PerspectiveCamera(32,1,.5,90),pap:[]},now=()=>performance.now()/1000;let sel=null,drag=null,cheer=0,pt=0,rest=null;
   s.background=new T.Color('#a9ccff').convertSRGBToLinear();lights(s);
   const wall=add(s,new T.PlaneGeometry(34,20),new T.MeshPhongMaterial({shininess:4}),0,10,-7,0),flo=add(s,new T.PlaneGeometry(34,16),new T.MeshPhongMaterial({shininess:4}),0,0,1,0);flo.rotation.x=-PI/2;c.pap=[wall,flo];rb(s,0,0,-6.9,34,.6,.3,'#ffffff',.05);
   const paper=(w,f)=>{for(const[o,z,g]of[[wall,WL,PAPER[w]],[flo,FL,GROUND[f]]]){if(o.k===g)continue;o.k=g;o.material.map?.dispose();o.material=new T.MeshPhongMaterial({shininess:4,map:pic(...z,g)})}};paper(st.wall,st.floor);
@@ -525,33 +528,48 @@ function openRoom(el,hat,st,cb){calmDown();const s=new T.Scene(),L={},c={s,cam:n
   const put=(id,at)=>{const i=IT[id];if(L[id]||!i)return;const g=piece(i),o=L[id]={id,k:i.k,g,r:at?at[2]:i.r,x:0,z:0,n:0};if(o.k!=='w')g.rotation.y=o.r;size(o);let[x,z]=at||fit(o,i.x,i.z);
     if(!at&&busy(o,x,z)){let best=1e9;for(let a=-7.5;a<=7.5;a+=.5)for(let b=o.k==='w'?2:-6;b<=(o.k==='w'?9:4);b+=.5){const[p,q]=fit(o,a,b),d=Math.hypot(p-i.x,q-i.z);if(d<best&&!busy(o,p,q)){best=d;x=p;z=q}}}
     set(o,x,z);s.add(g);return pos(o)};
-  const me=body(0,hat);me.g.scale.setScalar(.85);const mo=L.me={id:'me',k:'m',g:me.g,r:st.at.me?.[2]??.15,x:0,z:0};me.g.rotation.y=mo.r;size(mo);
+  const me=body(0,hat,true);me.g.scale.setScalar(.85);const mo=L.me={id:'me',k:'m',g:me.g,r:st.at.me?.[2]??.15,x:0,z:0};me.g.rotation.y=mo.r;size(mo);
   for(const id in st.at)if(id!=='me')put(id,st.at[id]);{let[x,z]=st.at.me||[.2,1.6];set(mo,x,z)}s.add(me.g);
+  const zzz=card(s,0,0,0,2.1,1.05,pic(256,128,k=>{k.font='bold 62px sans-serif';k.lineWidth=11;k.strokeStyle='#ffffff';k.fillStyle='#6554c0';k.strokeText('Zzz',38,90);k.fillText('Zzz',38,90)}));zzz.visible=false;zzz.material.depthWrite=false;
   const pick=id=>{sel=L[id]?id:null;mark.visible=!!sel;cb.pick(sel)};
+  const restoreJoints=()=>{me.up.position.y=1.5;me.up.rotation.set(0,0,0);me.h.rotation.set(0,0,0);me.L.forEach(q=>q.rotation.set(0,0,0));me.K.forEach(q=>q.rotation.set(0,0,0));me.A.forEach(q=>q.rotation.set(0,0,0));me.f.material.map=me.F.n;me.y0=0};
+  // 일어날 때 가구 옆의 빈 바닥을 찾는다. 가구를 옮기거나 회전해도 현재 자리에 맞춘다.
+  const standAt=q=>{const a=q.r||0,front=(q.b.max.z-q.b.min.z)/2+1.35,base=[q.x+Math.sin(a)*front,q.z+Math.cos(a)*front];let p=fit(mo,...base);if(!busy(mo,...p))return p;for(let d=2;d<=7;d+=.5)for(let i=0;i<8;i++){const t=a+i*PI/4,v=fit(mo,q.x+Math.sin(t)*d,q.z+Math.cos(t)*d);if(!busy(mo,...v))return v}return p};
+  const renderRest=t=>{const q=L[rest],p=REST[rest];if(!q||!p)return;q.g.updateMatrixWorld(true);const sleep=p.kind==='sleep',v=q.g.localToWorld(new T.Vector3(p.x,p.y,p.z));me.g.position.copy(v);me.g.quaternion.setFromAxisAngle(RESTUP,q.r||0);if(sleep)me.g.quaternion.multiply(RESTLIE);
+    me.up.position.y=1.5;me.up.rotation.set(0,0,0);me.h.rotation.set(sleep?0:.03,0,0);me.A.forEach((a,i)=>a.rotation.set(sleep?0:-.52,0,(i?1:-1)*(sleep?.08:.1)));me.L.forEach((l,i)=>{const sway=calm||sleep?0:Math.sin(t*3+i*1.3)*.08;l.rotation.set(sleep?0:-PI/2+sway,0,0);me.K[i].rotation.set(sleep?0:PI/2-sway*.4,0,0)});me.f.material.map=me.F[sleep?'b':(!calm&&t%3.7<.13?'b':'n')];me.y0=0;
+    me.g.updateMatrixWorld(true);zzz.visible=sleep;if(sleep){const h=me.g.localToWorld(new T.Vector3(0,4.1,.9));zzz.position.set(h.x+.2,h.y+.85+(calm?0:Math.sin(t*2)*.15),h.z);zzz.quaternion.copy(c.cam.quaternion)}};
+  const restOn=(id,silent=false)=>{const q=L[id];if(!q||!REST[id])return false;rest=id;cheer=0;mo.r=q.r||0;me.g.rotation.set(0,mo.r,0);restoreJoints();set(mo,...standAt(q));renderRest(now());if(!silent){cb.rest?.(id,pos(mo));pick('me')}return true};
+  const stand=(notify=true)=>{if(!rest)return false;const q=L[rest];rest=null;zzz.visible=false;cheer=0;restoreJoints();me.g.rotation.set(0,mo.r,0);set(mo,...(q?standAt(q):[mo.hx,mo.hz]));if(notify)cb.rest?.(null,pos(mo));return true};
+  const action=id=>id==='me'?(rest?'일어나기':''):L[id]&&REST[id]?(rest===id?'일어나기':REST[id].kind==='sleep'?'눕기':'앉기'):'';
+  const activate=id=>{if(!action(id))return false;if(id==='me'||rest===id){stand();pick('me');return true}return restOn(id)};
+  if(st.rest&&!restOn(st.rest,true))cb.rest?.(null,pos(mo));
   /* 끌어서 옮기기 */
   const ray=new T.Raycaster(),v2=new T.Vector2(),v3=new T.Vector3(),P0=new T.Plane(new T.Vector3(0,1,0),0),P1=new T.Plane(new T.Vector3(0,0,1),6.97);
   const aimAt=e=>{const r=el.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(v2,c.cam)},on2=o=>ray.ray.intersectPlane(o.k==='w'?P1:P0,v3)&&[v3.x,o.k==='w'?v3.y:v3.z];
   const find=()=>{const h=ray.intersectObjects(Object.values(L).map(o=>o.g),true)[0],at=h&&(()=>{let o=h.object;while(o.parent!==s)o=o.parent;return Object.values(L).find(q=>q.g===o)})();if(at&&at.k!=='r')return at;
     // 작은 물건은 살짝 빗나가도 잡힌다
     let b=null,d=1e9;for(const o of Object.values(L)){if(o.k==='r')continue;const q=o.b.clone().translate(o.g.position).expandByScalar(.3),p=ray.ray.intersectBox(q,v3);if(p&&Math.max(o.b.max.x-o.b.min.x,o.b.max.y-o.b.min.y)<2.6){const n=p.distanceTo(c.cam.position);if(n<d){d=n;b=o}}}return b||at};
-  const down=e=>{if(drag||e.button)return;aimAt(e);const o=find();if(!o)return pick(null);const p=on2(o)||[o.x,o.z];drag={o,dx:o.x-p[0],dz:o.z-p[1],x:e.clientX,y:e.clientY,id:e.pointerId,go:false};try{el.setPointerCapture(e.pointerId)}catch{}if(sel!==o.id)pick(o.id)};
-  const move=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.go&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.go=true;aimAt(e);const p=on2(drag.o);if(p)set(drag.o,p[0]+drag.dx,p[1]+drag.dz)};
-  const up=e=>{if(!drag||e.pointerId!==drag.id)return;const{o,go}=drag;drag=null;if(go)cb.move(o.id,pos(o));else{o.hop=now();if(o.k==='m')cheer=now()+1.1;cb.tap(o.id)}};
+  const down=e=>{if(drag||e.button)return;aimAt(e);const o=find();if(!o)return pick(null);const p=on2(o)||[o.x,o.z],x=o===mo&&rest?o.g.position.x:o.x,z=o===mo&&rest?o.g.position.z:o.z;drag={o,dx:x-p[0],dz:z-p[1],x:e.clientX,y:e.clientY,id:e.pointerId,go:false};try{el.setPointerCapture(e.pointerId)}catch{}if(sel!==o.id)pick(o.id)};
+  const move=e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.go&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;if(!drag.go&&drag.o===mo&&rest){stand();cb.pick('me')}drag.go=true;aimAt(e);const p=on2(drag.o);if(p)set(drag.o,p[0]+drag.dx,p[1]+drag.dz)};
+  // 손가락이 실제 가구 위에서 놓였는지 먼저 보고, 바닥 위치가 가구 중심에 겹치는 경우도 허용한다.
+  const restTarget=e=>{aimAt(e);const qs=Object.values(L).filter(q=>REST[q.id]),h=ray.intersectObjects(qs.map(q=>q.g),true)[0];if(h){let o=h.object;while(o.parent&&o.parent!==s)o=o.parent;const q=qs.find(q=>q.g===o);if(q)return q.id}let picked=null,best=Infinity;for(const q of qs){const v=q.g.worldToLocal(new T.Vector3(mo.x,0,mo.z)),p=REST[q.id],x=v.x-(p.kind==='sleep'?0:p.x),z=v.z-p.z,dx=p.kind==='sleep'?2.4:1.1,dz=p.kind==='sleep'?1.2:.85,dist=Math.hypot(x/dx,z/dz);if(Math.abs(x)<dx&&Math.abs(z)<dz&&dist<best){best=dist;picked=q.id}}return picked};
+  const up=e=>{if(!drag||e.pointerId!==drag.id)return;const{o,go}=drag;drag=null;if(go){if(o===mo&&e.type==='pointerup'){const id=restTarget(e);if(id&&restOn(id))return}cb.move(o.id,pos(o))}else if(e.type==='pointerup'){o.hop=now();if(o.k==='m'&&!rest)cheer=now()+1.1;cb.tap(o.id)}};
   const E={pointerdown:down,pointermove:move,pointerup:up,pointercancel:up};for(const k in E)el.addEventListener(k,E[k]);c.off=()=>{for(const k in E)el.removeEventListener(k,E[k])};
   c.tick=(t,w,h)=>{const dt=Math.min(.1,Math.max(0,t-pt));pt=t;const as=w/h,tn=Math.tan(16*PI/180),d=Math.max(21.5,8.1/(tn*as));c.cam.aspect=as;c.cam.position.set(0,5.2+d*.2,d-1);c.cam.lookAt(0,as<1.4?3.6:3.9,-1.5);c.cam.updateProjectionMatrix();
-    const m=drag?.o===mo&&drag.go?null:{contains:k=>k==='yay'&&t<cheer};pose(me,t,m,0);
+    if(!rest){const m=drag?.o===mo&&drag.go?null:{contains:k=>k==='yay'&&t<cheer};pose(me,t,m,0)}
     for(const o of Object.values(L)){if(o.k==='m')continue;const held=drag?.o===o;let y=o.k==='r'||o.k==='w'?0:held&&drag.go?.35:0;
       if(o.k==='p'&&!held&&!calm&&sel!==o.id){if(t>o.n){o.n=t+2.5+Math.random()*4;for(let i=0;i<5;i++){const a=Math.random()*7,q=fit(o,o.hx+Math.cos(a)*1.6,o.hz+Math.sin(a)*1.2);if(!busy(o,...q)){[o.tx,o.tz]=q;break}}}
         const x=o.tx-o.x,z=o.tz-o.z,l=Math.hypot(x,z);let r=o.r;if(l>.05){const k=Math.min(1,dt*1.3/l);o.x+=x*k;o.z+=z*k;r=Math.atan2(x,z);y=Math.abs(Math.sin(t*9))*.2}let q=r-o.g.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));o.g.rotation.y+=q*Math.min(1,dt*7);o.g.position.x=o.x;o.g.position.z=o.z}
       if(o.hop&&!calm){const p=(t-o.hop)/.7;if(p<1)y+=Math.abs(Math.sin(p*PI*2))*(o.k==='p'?.9:.25)*(1-p*.5);else o.hop=0}
       if(o.k!=='r')o.g.position.y=(o.k==='w'?o.z:0)+y}
-    if(sel){const o=L[sel];mark.position.set(o.g.position.x+(o.b.min.x+o.b.max.x)/2,Math.min(10.6,o.g.position.y+o.b.max.y+.6)+(calm?0:Math.sin(t*5)*.12),o.k==='w'?-6.3:o.g.position.z);mark.rotation.y=calm?0:t*2}};
+    if(rest)renderRest(t);
+    mark.visible=!!sel&&!(sel==='me'&&rest&&REST[rest]?.kind==='sleep');if(mark.visible){const o=L[sel];if(o===mo&&rest){const h=me.g.localToWorld(new T.Vector3(0,4.15,.9));mark.position.set(h.x,h.y+.5,h.z)}else mark.position.set(o.g.position.x+(o.b.min.x+o.b.max.x)/2,Math.min(10.6,o.g.position.y+o.b.max.y+.6)+(calm?0:Math.sin(t*5)*.12),o.k==='w'?-6.3:o.g.position.z);mark.rotation.y=calm?0:t*2}};
   RC=c;el.prepend(R.domElement);on={el,c,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame);
-  return{put,paper,pick,cheer(){cheer=now()+1.4},hop(id){if(L[id])L[id].hop=now()},
-    take(id){const o=L[id];if(!o||id==='me')return;s.remove(o.g);drop(o.g);delete L[id];pick(null)},
+  return{put,paper,pick,action,activate,cheer(){cheer=now()+1.4},hop(id){if(L[id])L[id].hop=now()},
+    take(id){const o=L[id];if(!o||id==='me')return;if(rest===id)stand();s.remove(o.g);drop(o.g);delete L[id];pick(null)},
     // 45도씩 돌린다. 벽 물건은 돌리지 않는다
-    turn(id){const o=L[id];if(!o||o.k==='w')return;o.r=(o.r+PI/4)%(PI*2);o.g.rotation.y=o.r;size(o);set(o,o.hx,o.hz);return pos(o)},
-    nudge(id,dx,dz){const o=L[id];if(!o)return;set(o,o.hx+dx,o.hz+(o.k==='w'?-dz:dz));return pos(o)}}}
+    turn(id){const o=L[id];if(!o||o.k==='w')return;if(o===mo&&rest){stand();cb.pick('me')}o.r=(o.r+PI/4)%(PI*2);o.g.rotation.y=o.r;size(o);set(o,o.hx,o.hz);return pos(o)},
+    nudge(id,dx,dz){const o=L[id];if(!o)return;if(o===mo&&rest){stand();cb.pick('me')}set(o,o.hx+dx,o.hz+(o.k==='w'?-dz:dz));return pos(o)}}}
 function itemPic(id){const key='r'+id;if(pc[key])return pc[key];const i=IT[id];if(i.k==='a'||i.k==='b'){const c=document.createElement('canvas');c.width=c.height=220;const k=c.getContext('2d'),q=document.createElement('canvas');[q.width,q.height]=i.k==='a'?WL:FL;(PAPER[id]||GROUND[id])(q.getContext('2d'));k.drawImage(q,140,60,360,360,0,0,220,220);return pc[key]=c.toDataURL()}
   const s=new T.Scene();lights(s,1.05);const g=G(s);g.add(piece(i));g.rotation.y=i.k==='w'?-.25:i.k==='r'?0:-.4;g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g),o=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),c=new T.PerspectiveCamera(24,1,1,80),d=Math.max(z.x,z.y,i.k==='r'?z.z*1.2:0)*.56/Math.tan(12*PI/180)+z.z/2;c.position.set(o.x,o.y+d*(i.k==='r'?1.1:.18),o.z+d*(i.k==='r'?.8:1));c.lookAt(o);const u=pc[key]=still(s,c,220,220);drop(s);return u}
 /* ---- 특별 스티커 ---- 오늘의 미션 선물. 목록은 mission.js 의 SPECIAL, 그림은 여기 SPEC[id] */
