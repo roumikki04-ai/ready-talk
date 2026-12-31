@@ -550,7 +550,7 @@ function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.las
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
 
 // 그림 단어 배틀. 단어별로 틀린 기록과 아직 만나지 않은 그림을 우선한다.
-const WORD_GOAL=7;
+const WORD_GOAL=7,WORD_HEARTS=7;
 const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolbag 📏ruler ✂️scissors 🌍globe 🕒clock 🔔bell 🏫school 📓notebook 📎paperclip 📌pin/pushpin 🖍️crayon 📐triangle/set_square 🔍magnifying_glass 🖌️paintbrush/brush 📝note 📅calendar 📄paper
 과일과 채소|1|🍎apple 🍌banana 🍇grapes/grape 🍓strawberry 🍊orange 🍉watermelon 🍋lemon 🍑peach 🍍pineapple 🥝kiwi/kiwifruit 🍒cherries/cherry 🥭mango 🍐pear 🍅tomato 🥕carrot 🌽corn 🥦broccoli 🥒cucumber 🍆eggplant 🥔potato
 동물 친구들|2|🐶dog/puppy 🐱cat/kitten 🐰rabbit/bunny 🐻bear 🐼panda 🦁lion 🐯tiger 🐵monkey 🐘elephant 🦒giraffe 🐮cow 🐷pig 🐴horse 🐑sheep 🐭mouse 🦊fox 🐸frog 🐔chicken 🦆duck 🐧penguin
@@ -590,7 +590,7 @@ function wordStart(i){
   reset();const t=topics[i],s=wbStats();
   const priority=w=>s.miss[w.key]?0:s.seen[w.key]?2:1;
   const deck=t.words.map(w=>[w,priority(w)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
-  const b=battle={i,deck,at:0,hp:5,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
+  const b=battle={i,deck,at:0,hp:WORD_HEARTS,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
   page('wordFight');
   $('wordFight').innerHTML=`<div class="wbTop"><button id="wbExit">나가기</button><h1>${t.name}</h1><b>★ ${purse()}</b></div>
   <div class="wbArena"><div class="wbHud"><b id="wbLife"></b><span id="wbCombo"></span><b id="wbHP"></b></div>
@@ -607,7 +607,7 @@ function wordStart(i){
 }
 const wordActive=b=>battle===b&&run===b.token&&screenId==='wordFight';
 function wordBars(b){
-  $('wbLife').textContent='♥'.repeat(b.hp)+'♡'.repeat(5-b.hp);
+  $('wbLife').textContent='♥'.repeat(b.hp)+'♡'.repeat(WORD_HEARTS-b.hp);
   $('wbHP').textContent='👾 HP '+(WORD_GOAL-b.n)+'/'+WORD_GOAL;
   $('wbCombo').textContent=b.combo?b.combo+' 콤보':b.n+'개 성공'
 }
