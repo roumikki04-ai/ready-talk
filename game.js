@@ -39,6 +39,30 @@ async function voice(e,i,slow){hush();const n=sn,L=EP[e].lines[i],p=$('p'+L[0]);
   light(e,i,at);p?.classList.add('talk');await sleep(d*1000+80);if(n===sn){p?.classList.remove('talk');await sleep(250);if(n===sn)unlit()}}
 function tone(f,t,d,v=.12,ty='triangle'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
 const ding=()=>[660,880,1320].forEach((f,i)=>tone(f,i*.09,.25)),clack=()=>{tone(1500,0,.05,.25,'square');tone(300,.01,.09,.25,'square')},soso=()=>{tone(440,0,.18);tone(392,.14,.25)},fan=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3));
+// 판정 전용 효과음: 짧고 부드러운 게임 UI 사운드. 각 등급 3종, 연속 같은 소리 방지.
+// [시작Hz, 끝Hz, 시작(초), 길이(초), 음량, 파형]. 기존 영어 외침(shout)과 분리한다.
+const RANKFX={
+ 'GREAT':[
+  [[500,690,0,.13,.075,'sine'],[790,980,.12,.18,.07,'triangle']],
+  [[620,520,0,.10,.065,'triangle'],[730,930,.10,.19,.075,'sine']],
+  [[440,690,0,.15,.08,'sine'],[1020,1130,.14,.14,.05,'sine']]],
+ 'EXCELLENT':[
+  [[650,730,0,.11,.07,'triangle'],[880,1020,.10,.13,.07,'triangle'],[1330,1510,.20,.21,.055,'sine']],
+  [[760,880,0,.12,.075,'sine'],[1120,1280,.11,.16,.07,'triangle'],[1600,1840,.24,.19,.04,'sine']],
+  [[590,770,0,.13,.08,'triangle'],[1050,1170,.11,.18,.065,'sine'],[1410,1640,.22,.21,.05,'triangle'],[2050,2180,.28,.12,.022,'sine']]],
+ 'PERFECT':[
+  [[330,480,0,.13,.065,'sine'],[780,1120,.045,.14,.085,'triangle'],[1280,1600,.12,.15,.07,'triangle'],[1760,2100,.21,.22,.055,'sine'],[2640,2320,.28,.17,.024,'sine']],
+  [[480,600,0,.12,.07,'triangle'],[965,1120,.06,.16,.075,'triangle'],[1450,1750,.14,.17,.062,'sine'],[1960,2450,.24,.20,.048,'triangle'],[2940,2610,.29,.17,.023,'sine']],
+  [[320,530,0,.16,.08,'sine'],[900,1040,.04,.15,.07,'triangle'],[1350,1630,.13,.17,.065,'triangle'],[1790,2210,.20,.25,.05,'sine'],[2570,2860,.27,.15,.028,'sine'],[3200,2900,.31,.13,.015,'sine']]],
+ 'TRY AGAIN':[
+  [[500,460,0,.16,.055,'sine'],[420,400,.15,.17,.04,'sine']],
+  [[480,420,0,.14,.05,'sine'],[390,430,.14,.19,.042,'sine']],
+  [[560,480,0,.15,.052,'sine'],[430,410,.14,.18,.04,'sine']]]
+};
+const rankFxLast={};
+function rankSfx(k){const variants=RANKFX[k];if(!ac||!variants)return;const old=rankFxLast[k],i=old==null?Math.random()*variants.length|0:(old+1+(Math.random()*(variants.length-1)|0))%variants.length;rankFxLast[k]=i;
+  // 어택/릴리즈와 작은 음량으로 갑작스런 클릭이나 과한 소리를 줄인다.
+  try{const base=ac.currentTime+.008;for(const[f0,f1,t,d,v,type]of variants[i]){const o=ac.createOscillator(),g=ac.createGain(),s=base+t;o.type=type;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+Math.min(.018,d*.18));g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(s);o.stop(s+d+.006)}}catch{}}
 /* ---- 채점 ---- 음성 인식이 받아쓴 말과 대사를 단어마다 견준다. 소리가 비슷한 받아쓰기(r/l, f/p, th/s)는 넉넉하게 봐준다 */
 const CON={"let's":'lets',"don't":'do not',"doesn't":'does not',"can't":'can not',cannot:'can not',"who's":'who is',"there's":'there is',"aren't":'are not',"i'm":'i am',"it's":'it is',"that's":'that is',"what's":'what is',"where's":'where is',"you're":'you are',"they're":'they are',"isn't":'is not',"i'd":'i would',ok:'okay',mr:'mister',dr:'doctor',"mum's":'moms',"he's":'he is',"she's":'she is',"we're":'we are',"i'll":'i will',"how's":'how is',"shouldn't":'should not',"mustn't":'must not',yoyo:'yo yo'};
 const ws=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean).flatMap(w=>(CON[w]||w.replace(/'/g,'')).split(' '));
@@ -149,14 +173,14 @@ const burst=n=>Array.from({length:n},(_,i)=>{const a=i/n*6.283+Math.random()*.4,
 // 무대 위에 판정과 점수를 크게 띄운다. 점수는 0에서부터 올라간다
 function pop(pt){const[,k,,col,n]=rank(pt),f=$('fx'),t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;bubble(null);
   f.innerHTML=`${burst(n)}<b style="color:${col}">${[...k].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}${n?'!':''}</b><strong></strong>${C.n>1&&n?`<em>콤보 ${C.n}!</em>`:''}`;
-  const o=f.querySelector('strong');(function up(){const q=calm?1:Math.min(1,(performance.now()-t0)/500);o.textContent=Math.round(pt*q)+'점';if(q<1&&o.isConnected)requestAnimationFrame(up)})();shout(k)}
+  const o=f.querySelector('strong');(function up(){const q=calm?1:Math.min(1,(performance.now()-t0)/500);o.textContent=Math.round(pt*q)+'점';if(q<1&&o.isConnected)requestAnimationFrame(up)})();rankSfx(k);shout(k)}
 function levelUp(v){fan();$('fx').innerHTML=burst(24)+`<b style="color:#fff">${[...'LEVEL UP'].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}!</b><strong style="color:#ffc928">Lv.${v.n}</strong><em>${v.job}</em>`}
 /* ---- 보스전 ---- S.f: hp 몬스터 체력, h 하트, q 남은 대사 차례. 대사 점수가 데미지, PERFECT면 1.5배 */
 const HP=500;
 function arena(){W?.fight(S.e);if(!W){$('p1').style.display='none';$('stage').insertAdjacentHTML('beforeend','<div class="flat">👾</div>')}if(!S.f){S.f={hp:HP,h:3,q:[]};turn()}$('bn').textContent=BOSSES[S.e].n;bars()}
 function turn(){const f=S.f;if(!f.q.length){f.q=EP[S.e].lines.map((l,i)=>i).filter(i=>!EP[S.e].lines[i][0]).sort(()=>Math.random()-.5);if(f.q[0]===S.i)f.q.push(f.q.shift())}S.i=f.q.shift()}
 function bars(){const f=S.f;$('hrt').innerHTML='♥\uFE0E'.repeat(f.h)+`<i>${'♥\uFE0E'.repeat(3-f.h)}</i>`;$('hrt').setAttribute('aria-label','내 하트 '+f.h+'개');$('hpb').style.width=100*f.hp/HP+'%';$('hpn').textContent=f.hp}
-const boom=k=>{tone(k?90:130,0,.4,.35,'square');tone(k?60:80,.05,.5,.3,'sawtooth')},whee=()=>[500,700,950].forEach((f,i)=>tone(f,i*.08,.14,.1,'sine'));
+const boom=k=>{tone(k?90:130,0,.4,.35,'square');tone(k?60:80,.05,.5,.3,'sawtooth')},whee=()=>[500,700,950].forEach((f,i)=>tone(f,.28+i*.065,.09,.045,'sine'));
 const big=(t,c,sub='',n=0)=>$('fx').innerHTML=burst(n)+`<b style="color:${c}">${[...t].map((x,i)=>`<span style="animation-delay:${i*28}ms">${x===' '?'&nbsp;':x}</span>`).join('')}</b>${sub?`<em>${sub}</em>`:''}`;
 async function roar(){const r=run;big('BOSS!','#ff7a9c',BOSSES[S.e].n);boom(1);shout('BOSS');await sleep(1500);if(r===run)$('fx').innerHTML=''}
 async function strike(pt,w,hot,up5){const r=run,f=S.f,p=$('p0'),over=()=>r!==run;
@@ -166,7 +190,7 @@ async function strike(pt,w,hot,up5){const r=run,f=S.f,p=$('p0'),over=()=>r!==run
     if(up){levelUp(up);await sleep(2300);if(over())return}
     if(up5&&f.hp){await feverUp();if(over())return}
     $('fx').innerHTML='';busy=false;if(!f.hp)return win();turn();step()}
-  else{soso();await sleep(1100);if(over())return;$('fx').innerHTML='';W?.act('smash');await sleep(500);if(over())return;f.h--;bars();boom();big('앗!','#fff','하트 -1');await sleep(1100);if(over())return;$('fx').innerHTML='';busy=false;
+  else{await sleep(1100);if(over())return;$('fx').innerHTML='';W?.act('smash');await sleep(500);if(over())return;f.h--;bars();boom();big('앗!','#fff','하트 -1');await sleep(1100);if(over())return;$('fx').innerHTML='';busy=false;
     if(!f.h)return card(`<h2>아깝다!</h2><p>${BOSSES[S.e].n}의 체력이 ${f.hp} 남았어요. 하트를 채우고 이어서 싸울 수 있어요.</p><button class="go" style="justify-content:center" data-a="c">이어서 싸우기</button><button class="alt" data-a="h">나가기</button>`,a=>{if(a==='h')return home();$('ov').hidden=true;f.h=3;turn();step()});
     show();$('msg').textContent='빨간 단어를 또박또박, 다시 공격!';if(w)$('tar').innerHTML=paint(EP[S.e].lines[S.i][1],w)}}
 /* ---- 스티커 ---- P.stk = 모은 종류, P.stkDup = 종류별 여분 수량, P.stkStars = 교환으로 받은 별. 예전 기록은 각 1장으로 유지한다. */
@@ -189,9 +213,9 @@ function book(g=stage,keep=false,notice='',focus=''){const own=stk(),in_=k=>own.
   a=>{if(a==='x')return $('ov').hidden=true;if(a==='sp')return spBook();if(a[0]==='t')return book(+a.slice(1));if(a[0]==='g')return book(lastOf(+a.slice(1)));if(a.startsWith('ex')){const k=+a.slice(2),v=swapSticker(k);if(!v)return;ding();$('rgn').textContent='★ '+purse();purseUp();return book(g,true,`별 +${v}!`,stkCount(k)>1?a:String(k))}const e=a>>2,n=a&3,s=BOSSES[e].stk[n];$('snm').innerHTML=`<b lang="en">${s[0]}</b>${s[1]} · ${stkCount(+a)}장`;sayName(e,n)},'wide');if(keep){$('ov').scrollTop=y;$('cin').querySelector(`[data-a="${focus}"]`)?.focus({preventScroll:true})}}
 async function scored(pt,w){const r=run,L=EP[S.e].lines[S.i],i=S.i;hush();S.sc[i]=Math.max(S.sc[i]||0,pt);tries++;busy=true;
   const hot=pt>=60&&C.f>0,up5=chain(pt>=60);combo(hot);ui(['tar','kor']);pop(pt);$('kor').textContent=L[2];words($('tar'),S.e,i);if(w)$('tar').innerHTML=paint(L[1],w);$('msg').textContent=rank(pt)[2];if(S.t===4)return strike(pt,w,hot,up5);
-  if(pt>=60){ding();count(pt);const xp=pt*(hot?2:1),up=gain(xp);$('fx').insertAdjacentHTML('beforeend',`<em class="xpg">${hot?'피버! ':''}경험치 +${xp}</em>`);const p=$('p'+S.me);p.classList.add('yay');await sleep(1500);if(r!==run)return;p.classList.remove('yay');if(up){levelUp(up);await sleep(2300);if(r!==run)return}if(up5){await feverUp();if(r!==run)return}$('fx').innerHTML='';bubble(i,true,false);
+  if(pt>=60){count(pt);const xp=pt*(hot?2:1),up=gain(xp);$('fx').insertAdjacentHTML('beforeend',`<em class="xpg">${hot?'피버! ':''}경험치 +${xp}</em>`);const p=$('p'+S.me);p.classList.add('yay');await sleep(1500);if(r!==run)return;p.classList.remove('yay');if(up){levelUp(up);await sleep(2300);if(r!==run)return}if(up5){await feverUp();if(r!==run)return}$('fx').innerHTML='';bubble(i,true,false);
     if(S.t>1)await voice(S.e,i);if(r!==run)return;await sleep(S.t>1?250:700);if(r!==run)return;busy=false;S.i++;step()}
-  else{soso();await sleep(1900);if(r!==run)return;$('fx').innerHTML='';busy=false;show();$('msg').textContent=S.t===3?'힌트를 봐도 괜찮아요. 한 번 더!':'빨간 단어를 또박또박, 한 번 더!';if(w&&S.t!==3)$('tar').innerHTML=paint(L[1],w)}}
+  else{await sleep(1900);if(r!==run)return;$('fx').innerHTML='';busy=false;show();$('msg').textContent=S.t===3?'힌트를 봐도 괜찮아요. 한 번 더!':'빨간 단어를 또박또박, 한 번 더!';if(w&&S.t!==3)$('tar').innerHTML=paint(L[1],w)}}
 $('mic').onclick=async()=>{if(busy)return;if(live){stopMic();return}hush();const r=run,L=EP[S.e].lines[S.i];put('readytalk-cur',{...S,C,at:Date.now()}); // 마이크를 허용하면 페이지가 새로 열릴 수 있어 자리를 적어 둔다
   $('heard').textContent='';const p=listen(t=>{if(r===run)$('heard').textContent=t});show();const a=await p;if(r!==run)return;
   if(a===null){if(srOK||dic){show();$('msg').textContent='말하기 단추를 한 번 더 눌러 주세요'}else{cardOnly=true;show();$('msg').textContent=APP?'이 앱에서는 마이크를 쓸 수 없어서 카드로 해요. 크롬이나 사파리로 열면 말로 할 수 있어요!':'마이크를 쓸 수 없어서 카드로 해요. 마이크를 허용했는지 확인하고 새로고침해 보세요'}return}
