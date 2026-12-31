@@ -1,0 +1,71 @@
+// 대본. 문장을 바꾸거나 에피소드를 늘리려면 여기를 고친다. 줄: [누가(0=토니, 1=상대), 영어, 한국어]
+// 이름(Tony)은 음성 인식이 잘못 알아듣기 쉬워서 채점에서 뺀다. 영어 문장을 바꾸면 voice.mp3 / voice.json 도 다시 만들어야 한다
+const EP=[
+{t:'새 친구를 만나요',place:'놀이터',who:'미아',key:'I am, Are you',lines:[
+ [1,"Hi! I am Mia.","안녕! 나는 미아야."],
+ [0,"Hi, Mia! I am Tony.","안녕, 미아! 나는 토니야."],
+ [1,"Are you happy today?","너 오늘 행복하니?"],
+ [0,"Yes, I am very happy.","응, 나는 아주 행복해."],
+ [1,"Is this your ball?","이거 네 공이야?"],
+ [0,"Yes, it is my ball.","응, 그건 내 공이야."],
+ [1,"Let's play together!","우리 같이 놀자!"],
+ [0,"Okay, let's go!","좋아, 가자!"]],
+ quiz:['공은 누구의 공인가요?','토니의 공','미아의 공']},
+{t:'고양이를 찾아요',place:'할머니 댁 거실',who:'할머니',key:'on, in, under',lines:[
+ [1,"Where is my cat?","내 고양이가 어디 있지?"],
+ [0,"Is it on the sofa?","소파 위에 있어요?"],
+ [1,"No, it is not.","아니, 거기 없어."],
+ [0,"Is it in the box?","상자 안에 있어요?"],
+ [1,"No, that is my hat.","아니, 그건 내 모자야."],
+ [0,"Look! It is under the table.","보세요! 탁자 아래에 있어요."],
+ [1,"Oh, thank you so much!","오, 정말 고맙구나!"],
+ [0,"You are welcome.","천만에요."]],
+ quiz:['고양이는 어디에 있었나요?','탁자 아래','소파 위']},
+{t:'햄버거를 주문해요',place:'햄버거 가게',who:'요리사 벤',key:'I want, please',lines:[
+ [1,"Hello! What do you want?","안녕! 무엇을 줄까?"],
+ [0,"I want a hamburger, please.","햄버거 하나 주세요."],
+ [1,"Do you want some milk?","우유도 줄까?"],
+ [0,"No, thank you. I want juice.","아니요, 괜찮아요. 주스 주세요."],
+ [1,"Are you very hungry?","배가 많이 고프니?"],
+ [0,"Yes, I am so hungry!","네, 너무 배고파요!"],
+ [1,"Here you are.","여기 있어."],
+ [0,"Thank you. It is so big!","고맙습니다. 정말 크네요!"]],
+ quiz:['토니는 무엇을 마시나요?','주스','우유']},
+{t:'동물원에 가요',place:'동물원',who:'사육사 수',key:'It has, They are',lines:[
+ [1,"Look! What is that?","저기 봐! 저건 뭘까?"],
+ [0,"It is a monkey.","원숭이예요."],
+ [1,"Does it have a tail?","꼬리가 있니?"],
+ [0,"Yes, it has a long tail.","네, 긴 꼬리가 있어요."],
+ [1,"Can it jump?","점프할 수 있니?"],
+ [0,"Yes, it can jump high.","네, 높이 점프할 수 있어요."],
+ [1,"And they are pandas.","그리고 저 친구들은 판다야."],
+ [0,"Wow, they are so cute!","와, 정말 귀여워요!"]],
+ quiz:['원숭이의 꼬리는 어떤가요?','길어요','짧아요']},
+{t:'병원에 가요',place:'병원',who:'의사 선생님',key:'I have, I am not',lines:[
+ [1,"How are you today?","오늘 좀 어떠니?"],
+ [0,"I am sick.","아파요."],
+ [1,"Do you have a cold?","감기에 걸렸니?"],
+ [0,"Yes, I have a cold.","네, 감기에 걸렸어요."],
+ [1,"Are you sleepy?","졸리니?"],
+ [0,"No, I am not sleepy.","아니요, 졸리지 않아요."],
+ [1,"Drink some warm water.","따뜻한 물을 마시렴."],
+ [0,"Okay. Thank you, doctor.","네. 고맙습니다, 선생님."]],
+ quiz:['토니는 왜 병원에 갔나요?','감기에 걸려서','졸려서']},
+{t:'생일 파티를 열어요',place:'토니네 집',who:'미아',key:'What is in, I love',lines:[
+ [1,"Happy birthday, my friend!","생일 축하해, 친구야!"],
+ [0,"Thank you! Come in, please.","고마워! 어서 들어와."],
+ [1,"This is for you.","이거 네 선물이야."],
+ [0,"What is in the box?","상자 안에 뭐가 있어?"],
+ [1,"Open it!","열어 봐!"],
+ [0,"Wow! It is a robot!","와! 로봇이다!"],
+ [1,"Do you like it?","마음에 들어?"],
+ [0,"Yes, I love it! You are my best friend.","응, 정말 좋아! 너는 내 최고의 친구야."]],
+ quiz:['상자 안에는 무엇이 있었나요?','로봇','공']}];
+// 보스전 상대와 스티커. stk: [영어, 한국어] 4장 = 등장인물, 소품, 몬스터, 황금 몬스터(드물게 나옴). 그림은 world.js 의 model()
+const BOSSES=[
+{n:'젤리 몬스터',stk:[['Mia','미아'],['a ball','공'],['Jelly Monster','젤리 몬스터'],['Golden Jelly Monster','황금 젤리 몬스터']]},
+{n:'먼지 대왕',stk:[['Grandma','할머니'],['a cat','고양이'],['Dust King','먼지 대왕'],['Golden Dust King','황금 먼지 대왕']]},
+{n:'몬스터 버거',stk:[['Chef Ben','요리사 벤'],['a hamburger','햄버거'],['Monster Burger','몬스터 버거'],['Golden Monster Burger','황금 몬스터 버거']]},
+{n:'바위 고릴라',stk:[['Zookeeper Sue','사육사 수'],['a monkey','원숭이'],['Rock Gorilla','바위 고릴라'],['Golden Rock Gorilla','황금 바위 고릴라']]},
+{n:'콜록 몬스터',stk:[['the doctor','의사 선생님'],['medicine','약'],['Cough Monster','콜록 몬스터'],['Golden Cough Monster','황금 콜록 몬스터']]},
+{n:'케이크 몬스터',stk:[['Birthday Star','생일 주인공'],['a robot','로봇'],['Cake Monster','케이크 몬스터'],['Golden Cake Monster','황금 케이크 몬스터']]}];
