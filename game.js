@@ -175,13 +175,12 @@ const spare=k=>Math.max(0,P.stkDup?.[k]||0),stkCount=k=>stk().includes(k)?1+spar
 function swapSticker(k){if(stkCount(k)<2)return 0;const dup=P.stkDup,rate=stkRate(k);if(dup[k]>1)dup[k]--;else delete dup[k];P.stkStars=(P.stkStars||0)+rate;save();return rate}
 const sticker=(e,n)=>W?`<img src="${W.sticker(e,n)}" alt="">`:`<span class="emo" aria-hidden="true">${n===3?'🌟':n===2?'👾':n?['⚽','🐱','🍔','🐵','💊','🤖'][e]||'🎁':'🙂'}</span>`;
 function draw(e){const all=has(e),no=all.filter(n=>!stk().includes(e*4+n)),pool=no.length?no:all;if(!pool.length)return null;
-  // 꽝(-1): 네 번에 한 번쯤. 첫 스티커는 꽝이 없고, 꽝 다음 상자에는 꼭 들어 있다(P.bust)
-  if(stk().length&&!P.bust&&Math.random()<1/3){P.bust=1;save();return-1}P.bust=0;
+  // 보스 승리 보상은 빈 상자 없이 항상 스티커를 지급한다.
   // 아직 없는 종류를 우선 지급하고, 모두 모은 보스는 중복 스티커를 계속 지급한다.
   const c=pool.filter(n=>n<3),n=!c.length||(pool.includes(3)&&Math.random()<.2)?3:c[Math.random()*c.length|0],k=e*4+n;if(stk().includes(k))(P.stkDup??={})[k]=spare(k)+1;else stk().push(k);save();return n}
 function win(){bump('boss');const{e}=S,n=draw(e),up=gain(100);hush();ui([]);$('msg').textContent='';$('tar').textContent='';
   const foot=msLine()+'<div class="row"><button class="alt" data-a="b">스티커북</button><button class="alt" data-a="r">다시 싸우기</button><button class="alt" data-a="h">나가기</button></div>',act=a=>a==='r'?begin(e,4):a==='o'?open():a==='s'?sayName(e,n):a==='m'?openBox():(home(),a==='b'&&book(e/6|0));
-  const open=()=>{if(n<0){soso();return card(`<h2>꽝!</h2><div class="bust" role="img" aria-label="빈 상자">꽝</div><p>상자가 비어 있어요! 다음 상자에는 스티커가 꼭 들어 있어요</p>${foot}`,act)}const s=BOSSES[e].stk[n],k=e*4+n,q=stkCount(k);ding();if(n===3)fan();card(`<h2>${n===3?'황금 스티커!':q>1?'스티커를 또 받았어요!':'새 스티커!'}</h2><button class="stk new${n===3?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${sticker(e,n)}<span class="stkqty">×${q}</span></button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p><p class="nst">${q>1?`보유 ${q}장 · 여분 1장당 별 ${stkRate(k)}개로 교환할 수 있어요!`:'스티커 1장 획득!'}</p>${foot}`,act);setTimeout(()=>sayName(e,n),500)};
+  const open=()=>{const s=BOSSES[e].stk[n],k=e*4+n,q=stkCount(k);ding();if(n===3)fan();card(`<h2>${n===3?'황금 스티커!':q>1?'스티커를 또 받았어요!':'새 스티커!'}</h2><button class="stk new${n===3?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${sticker(e,n)}<span class="stkqty">×${q}</span></button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p><p class="nst">${q>1?`보유 ${q}장 · 여분 1장당 별 ${stkRate(k)}개로 교환할 수 있어요!`:'스티커 1장 획득!'}</p>${foot}`,act);setTimeout(()=>sayName(e,n),500)};
   if(n===null)card(`<h2>또 이겼다!</h2><p>${up?'레벨 업! ':''}경험치 +100. 이 몬스터의 스티커는 다 모았어요. 다른 몬스터에게도 도전해 봐요!</p>${foot}`,act);
   else card(`<h2>몬스터를 물리쳤어요!</h2><p>${up?'레벨 업! ':''}경험치 +100. 상자를 눌러 보세요</p><button class="gift" data-a="o" aria-label="선물 상자 열기"><i></i></button>`,act)}
 function book(g=stage,keep=false,notice='',focus=''){const own=stk(),in_=k=>own.filter(x=>(x>>2)/6>>0===k).length,y=keep?$('ov').scrollTop:0;card(`<h2>스티커북</h2><p class="snm" id="snm" aria-live="polite"><b>${own.length} / ${ALL}</b>${notice||(own.length===ALL?'전부 모았어요!':own.length?'누르면 영어 이름이 들려요':'보스를 이기면 한 장씩 모여요')}</p>
