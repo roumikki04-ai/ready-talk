@@ -147,7 +147,7 @@ const msLine=()=>{const m=ms();return m.box?'<button class="tk sg" data-a="m"><s
 const spPic=k=>W?`<img src="${W.special(k>>1,k&1)}" alt="">`:`<span class="emo" aria-hidden="true">${k&1?'🌟':'⭐'}</span>`,spName=k=>[(k&1?'golden ':'')+SPECIAL[k>>1][1].replace(k&1?/^an? /:/^$/,''),(k&1?'황금 ':'')+SPECIAL[k>>1][2]],saySp=k=>{wake();hush();shout('s'+k,'special')};
 const shut=()=>{if(S)return home();if($('front').hidden)return $('ov').hidden=true;const y=scrollY;front();scrollTo(0,y)};
 function openBox(){const m=ms();if(!m.box)return shut();m.box--;const no=SPECIAL.flatMap((_,i)=>[i*2,i*2+1]).filter(k=>!sp().includes(k)),c=no.filter(k=>!(k&1)),au=no.filter(k=>k&1),foot='<div class="row"><button class="alt" data-a="b">특별 스티커 보기</button><button class="alt" data-a="x">닫기</button></div>',act=a=>{if(a==='s')return saySp(k);if(S)home();else shut();if(a==='b')spBook()};
-  let k;if(!no.length){const up=gain(300);fan();return card(`<h2>보너스!</h2><p>특별 스티커를 다 모았어요. ${levelNotice(up)}경험치 +300</p>${foot}`,act)}
+  let k;if(!no.length){const up=gain(300);if(!showPrize(up))fan();return card(`<h2>보너스!</h2><p>특별 스티커를 다 모았어요. ${levelNotice(up)}경험치 +300</p>${foot}`,act)}
   const from=au.length&&(!c.length||Math.random()<.2)?au:c;k=from[Math.random()*from.length|0];sp().push(k);save();bank('special');ding();fan();const s=spName(k);
   card(`<h2>${k&1?'황금 특별 스티커!':'특별 스티커!'}</h2><button class="stk new sp${k&1?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${spPic(k)}</button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p>${foot}`,act);setTimeout(()=>saySp(k),600)}
 function missions(){const m=ms(),all=m.ok.length===MISSION.length;card(`<h2>오늘의 미션</h2>${m.box?'<p>선물이 기다리고 있어요! 상자를 눌러 보세요</p><button class="gift" data-a="o" aria-label="특별 선물 열기"><i></i></button>':`<p>${all?'오늘은 다 했어요! 내일 새 미션이 와요':'세 개를 모두 하면 특별 스티커를 줘요'}</p>`}
@@ -197,7 +197,25 @@ const burst=n=>Array.from({length:n},(_,i)=>{const a=i/n*6.283+Math.random()*.4,
 function pop(pt){const[,k,,col,n]=rank(pt),f=$('fx'),t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;bubble(null);
   f.innerHTML=`${burst(n)}<b style="color:${col}">${[...k].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}${n?'!':''}</b><strong></strong>${C.n>1&&n?`<em>콤보 ${C.n}!</em>`:''}`;
   const o=f.querySelector('strong');(function up(){const q=calm?1:Math.min(1,(performance.now()-t0)/500);o.textContent=Math.round(pt*q)+'점';if(q<1&&o.isConnected)requestAnimationFrame(up)})();const token=sn,valid=()=>sn===token;rankSfx(k,valid).then(()=>{if(valid())shout(k)})}
-function levelUp(v){fan();$('fx').innerHTML=burst(24)+`<b style="color:#fff">${[...'LEVEL UP'].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}!</b><strong style="color:#ffc928">Lv.${v.n}</strong><em>${v.bonus?`레벨 보상 ★ +${v.bonus}`:v.job}</em>`}
+// 10레벨 보상 연출 전용. 실제 별은 levelStars에서만 계산한다.
+let prizeTimer;
+function hidePrize(){
+  clearTimeout(prizeTimer);
+  const box=$('tenPrize');if(!box||box.hidden)return;
+  box.hidden=true;box.innerHTML='';$('ov').inert=false;
+}
+function showPrize(v){
+  const box=$('tenPrize');if(!v?.bonus||!box)return false;
+  hidePrize();
+  const sparks=Array.from({length:24},(_,i)=>`<i style="--angle:${i*15}deg;--dist:${10+i%4*2}em;--delay:${.75+i%5*.09}s;background:${['#ffcf31','#54ebcb','#ff7194','#fff'][i%4]}"></i>`).join('');
+  const stars=Array.from({length:5},(_,i)=>`<span style="--wait:${.38+i*.16}s;--tilt:${(i-2)*9}deg;--lift:${Math.abs(i-2)*.13}em">★</span>`).join('');
+  box.innerHTML=`<div class="prizeArt"><div class="prizeDust" aria-hidden="true">${sparks}</div><b>LEVEL UP!</b><strong>Lv. ${v.n}</strong><div class="prizeRow" aria-hidden="true">${stars}</div><em>별 ${v.bonus}개 획득!</em></div>`;
+  box.hidden=false;$('ov').inert=true;
+  [784,988,1175,1568,1976].forEach((f,i)=>tone(f,.38+i*.16,.38,.18,'sine'));
+  tone(988,1.2,.65,.14);tone(1480,1.2,.65,.11);tone(1976,1.2,.65,.1);
+  prizeTimer=setTimeout(hidePrize,2750);return true
+}
+function levelUp(v){if(showPrize(v)){$('fx').innerHTML='';return}fan();$('fx').innerHTML=burst(24)+`<b style="color:#fff">${[...'LEVEL UP'].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}!</b><strong style="color:#ffc928">Lv.${v.n}</strong><em>${v.bonus?`레벨 보상 ★ +${v.bonus}`:v.job}</em>`}
 /* ---- 보스전 ---- S.f: hp 몬스터 체력, h 하트, q 남은 대사 차례. 대사 점수가 데미지, PERFECT면 1.5배 */
 const HP=500;
 function arena(){W?.fight(S.e);if(!W){$('p1').style.display='none';$('stage').insertAdjacentHTML('beforeend','<div class="flat">👾</div>')}if(!S.f){S.f={hp:HP,h:3,q:[]};turn()}$('bn').textContent=BOSSES[S.e].n;bars()}
@@ -210,7 +228,7 @@ async function strike(pt,w,hot,up5){const r=run,f=S.f,p=$('p0'),over=()=>r!==run
   if(pt>=60){const crit=pt>=90,d=Math.round(pt*(crit?1.5:1));count(pt);const up=gain(pt*(hot?2:1));W?.act('hit',crit);whee();p.classList.add('yay');await sleep(560);if(over())return;
     f.hp=Math.max(0,f.hp-d);bars();boom(crit);if(crit)shout('CRITICAL');$('fx').querySelector('em')?.remove();$('fx').insertAdjacentHTML('beforeend',`<em class="dmg">${crit?'크리티컬! ':''}데미지 ${d}</em>`);await sleep(crit?1300:1000);if(over())return;p.classList.remove('yay');
     if(!f.hp){W?.act('down');document.querySelector('.flat')?.remove();fan();big('YOU WIN!','#ffc928','',24);shout('YOU WIN');await sleep(2100);if(over())return}
-    if(up){levelUp(up);await sleep(2300);if(over())return}
+    if(up){levelUp(up);await sleep(up.bonus?2800:2300);if(over())return}
     if(up5&&f.hp){await feverUp();if(over())return}
     $('fx').innerHTML='';busy=false;if(!f.hp)return win();turn();step()}
   else{await sleep(1100);if(over())return;$('fx').innerHTML='';W?.act('smash');await sleep(500);if(over())return;f.h--;bars();boom();big('앗!','#fff','하트 -1');await sleep(1100);if(over())return;$('fx').innerHTML='';busy=false;
@@ -225,7 +243,7 @@ function draw(e){const all=has(e),no=all.filter(n=>!stk().includes(e*4+n)),pool=
   // 보스 승리 보상은 빈 상자 없이 항상 스티커를 지급한다.
   // 아직 없는 종류를 우선 지급하고, 모두 모은 보스는 중복 스티커를 계속 지급한다.
   const c=pool.filter(n=>n<3),n=!c.length||(pool.includes(3)&&Math.random()<.2)?3:c[Math.random()*c.length|0],k=e*4+n;if(stk().includes(k))(P.stkDup??={})[k]=spare(k)+1;else stk().push(k);save();return n}
-function win(){bump('boss');const{e}=S,n=draw(e),up=gain(100);hush();ui([]);$('msg').textContent='';$('tar').textContent='';
+function win(){bump('boss');const{e}=S,n=draw(e),up=gain(100);hush();showPrize(up);ui([]);$('msg').textContent='';$('tar').textContent='';
   const foot=msLine()+'<div class="row"><button class="alt" data-a="b">스티커북</button><button class="alt" data-a="r">다시 싸우기</button><button class="alt" data-a="h">나가기</button></div>',act=a=>a==='r'?begin(e,4):a==='o'?open():a==='s'?sayName(e,n):a==='m'?openBox():(home(),a==='b'&&book(e/6|0));
   const open=()=>{const s=BOSSES[e].stk[n],k=e*4+n,q=stkCount(k);ding();if(n===3)fan();card(`<h2>${n===3?'황금 스티커!':q>1?'스티커를 또 받았어요!':'새 스티커!'}</h2><button class="stk new${n===3?' gold':''}" data-a="s" aria-label="${s[0]} 듣기">${sticker(e,n)}<span class="stkqty">×${q}</span></button><p class="snm"><b lang="en">${s[0]}</b>${s[1]}</p><p class="nst">${q>1?`보유 ${q}장 · 여분 1장당 별 ${stkRate(k)}개로 교환할 수 있어요!`:'스티커 1장 획득!'}</p>${foot}`,act);setTimeout(()=>sayName(e,n),500)};
   if(n===null)card(`<h2>또 이겼다!</h2><p>${levelNotice(up)}경험치 +100. 이 몬스터의 스티커는 다 모았어요. 다른 몬스터에게도 도전해 봐요!</p>${foot}`,act);
@@ -236,7 +254,7 @@ function book(g=stage,keep=false,notice='',focus=''){const own=stk(),in_=k=>own.
   a=>{if(a==='x')return $('ov').hidden=true;if(a==='sp')return spBook();if(a[0]==='t')return book(+a.slice(1));if(a[0]==='g')return book(lastOf(+a.slice(1)));if(a.startsWith('ex')){const k=+a.slice(2),v=swapSticker(k);if(!v)return;ding();$('rgn').textContent='★ '+purse();purseUp();return book(g,true,`별 +${v}!`,stkCount(k)>1?a:String(k))}const e=a>>2,n=a&3,s=BOSSES[e].stk[n];$('snm').innerHTML=`<b lang="en">${s[0]}</b>${s[1]} · ${stkCount(+a)}장`;sayName(e,n)},'wide');if(keep){$('ov').scrollTop=y;$('cin').querySelector(`[data-a="${focus}"]`)?.focus({preventScroll:true})}}
 async function scored(pt,w){const r=run,L=EP[S.e].lines[S.i],i=S.i;hush();S.sc[i]=Math.max(S.sc[i]||0,pt);tries++;busy=true;
   const hot=pt>=60&&C.f>0,up5=chain(pt>=60);combo(hot);ui(['tar','kor']);pop(pt);$('kor').textContent=L[2];words($('tar'),S.e,i);if(w)$('tar').innerHTML=paint(L[1],w);$('msg').textContent=rank(pt)[2];if(S.t===4)return strike(pt,w,hot,up5);
-  if(pt>=60){count(pt);const xp=pt*(hot?2:1),up=gain(xp);$('fx').insertAdjacentHTML('beforeend',`<em class="xpg">${hot?'피버! ':''}경험치 +${xp}</em>`);const p=$('p'+S.me);p.classList.add('yay');await sleep(1500);if(r!==run)return;p.classList.remove('yay');if(up){levelUp(up);await sleep(2300);if(r!==run)return}if(up5){await feverUp();if(r!==run)return}$('fx').innerHTML='';bubble(i,true,false);
+  if(pt>=60){count(pt);const xp=pt*(hot?2:1),up=gain(xp);$('fx').insertAdjacentHTML('beforeend',`<em class="xpg">${hot?'피버! ':''}경험치 +${xp}</em>`);const p=$('p'+S.me);p.classList.add('yay');await sleep(1500);if(r!==run)return;p.classList.remove('yay');if(up){levelUp(up);await sleep(up.bonus?2800:2300);if(r!==run)return}if(up5){await feverUp();if(r!==run)return}$('fx').innerHTML='';bubble(i,true,false);
     if(S.t>1)await voice(S.e,i);if(r!==run)return;await sleep(S.t>1?250:700);if(r!==run)return;busy=false;S.i++;step()}
   else{await sleep(1900);if(r!==run)return;$('fx').innerHTML='';busy=false;show();$('msg').textContent=S.t===3?'힌트를 봐도 괜찮아요. 한 번 더!':'빨간 단어를 또박또박, 한 번 더!';if(w&&S.t!==3)$('tar').innerHTML=paint(L[1],w)}}
 $('mic').onclick=async()=>{if(busy)return;if(live){stopMic();return}hush();const r=run,L=EP[S.e].lines[S.i];put('readytalk-cur',{...S,C,at:Date.now()}); // 마이크를 허용하면 페이지가 새로 열릴 수 있어 자리를 적어 둔다
@@ -268,16 +286,16 @@ function reward(n){const{e,t}=S,s=sts(e),had=won(hatOf(e));const firstClear=!s[t
   if(firstClear&&stageDone(k)===stageTotal){const next=ids[frontier(gof(k))];if(stageDone(next)===stageTotal)S.allClear=true;else S.opened=next}
   const h=!had&&HATS[hatOf(e)]&&won(hatOf(e))?hatOf(e):null;if(h!=null)P.hat=h;save();return h}
 function finish(){const{e,t}=S;hush();bubble(null);ui([]);$('heard').textContent='';$('msg').textContent='컷!';
-  if(t===0){const q=EP[e].quiz;let miss=0;const o=Math.random()<.5?[1,2]:[2,1];return card(`<h2>${q[0]}</h2>${o.map(k=>`<button class="alt" data-a="${k}" style="font:400 22px Black Han Sans">${q[k]}</button>`).join('')}<p id="qm"></p>`,(a,x)=>{if(a==='2'){miss=1;soso();x.disabled=true;$('qm').textContent='다시 생각해 봐요!'}else{ding();gain(50);reward(miss?2:3);end(miss?2:3,[])}})}
+  if(t===0){const q=EP[e].quiz;let miss=0;const o=Math.random()<.5?[1,2]:[2,1];return card(`<h2>${q[0]}</h2>${o.map(k=>`<button class="alt" data-a="${k}" style="font:400 22px Black Han Sans">${q[k]}</button>`).join('')}<p id="qm"></p>`,(a,x)=>{if(a==='2'){miss=1;soso();x.disabled=true;$('qm').textContent='다시 생각해 봐요!'}else{const up=gain(50);if(!showPrize(up))ding();reward(miss?2:3);end(miss?2:3,[])}})}
   const v=EP[e].lines.map((l,i)=>[l,i]).filter(([l])=>l[0]===S.me).map(([l,i])=>[S.sc[i]||0,i]),avg=Math.round(v.reduce((a,x)=>a+x[0],0)/v.length),n=avg>=85?3:avg>=65?2:1;const q=(P.pts??={})[e]??=[];q[t]=Math.max(q[t]??0,avg);didEp(e,t);end(n,v,avg,reward(n))}
-function end(n,v,avg,gift){const{e,t,me}=S;fan();const more=t<3;setTimeout(hud);
+function end(n,v,avg,gift){const{e,t,me}=S;if(t!==0||!S.up?.bonus)fan();const more=t<3;setTimeout(hud);
   card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n)}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · 토니 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p>${levelNotice(S.up)}경험치 +${S.got||0}</p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:400 20px Black Han Sans">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
   ${v.length?`<ul>${v.map(([p,i])=>`<li><span lang="en" data-l="${e}-${i}">${EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')}</span><button data-a="v${i}" aria-label="다시 듣기">${p?rank(p)[1]+' ':''}${p}점 · 듣기</button></li>`).join('')}</ul>`:''}
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
   a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
 /* ---- 첫 화면과 스테이지 ---- front: 제목, 레벨, 스티커북, 분장실. home: 스테이지 1의 에피소드 목록 */
 const page=k=>{for(const x of['front','map','home','play','room'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
-const reset=()=>{run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
+const reset=()=>{hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button class="go" id="go${i+1}"><b lang="en">${x.name}</b><small>시작하기</small></button>`).join('')+(SOON?`<button class="go soon" disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
   GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>{G=i;map()});

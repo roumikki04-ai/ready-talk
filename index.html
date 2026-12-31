@@ -146,6 +146,23 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 #eps .epseal{left:8px;top:9px;border:2px solid white;outline:1px solid #154638;border-radius:7px;transform:rotate(-7deg);padding:4px 6px 3px;background:#00825c;color:white;font:400 clamp(11px,8cqi,19px)/1 "Black Han Sans",sans-serif;text-shadow:0 1px #00563d}
 #eps .avg{font-size:clamp(11px,8.7cqi,17px);padding:4px clamp(4px,3cqi,10px);border-width:2px}
 @container (max-width:145px){#eps .avg{font-size:10px;padding:3px;right:4px}#eps .epmarks{left:4px}#eps .epseal{left:5px;padding:3px}}
+#tenPrize{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at center,#5243acfa,#191036ed);animation:prizeScreen 2.7s both}
+#tenPrize .prizeArt{position:relative;isolation:isolate;display:grid;justify-items:center;text-align:center;font-size:min(4.2vw,5.4vh,24px);line-height:1;color:white;font-family:"Lilita One","Black Han Sans",sans-serif}
+.prizeArt:before{content:"";position:absolute;z-index:-2;inset:50% auto auto 50%;width:47em;height:47em;background:repeating-conic-gradient(#ffeaa42e 0deg 10deg,transparent 10deg 24deg);mask-image:radial-gradient(closest-side,black,transparent);animation:prizeRays 15s linear infinite;transform:translate(-50%,-50%)}
+.prizeArt b,.prizeArt strong,.prizeArt em{font-weight:400;font-style:normal;animation:prizeBounce .42s both;text-shadow:0 .085em #321957,0 .13em #251245}
+.prizeArt b{font-size:3.8em;color:#ffda39;-webkit-text-stroke:.035em #442059;paint-order:stroke fill}
+.prizeArt strong{font-size:2.35em;margin-top:.27em;animation-delay:.16s}
+.prizeRow{display:flex;align-items:center;margin:.65em 0 1.7em;gap:.12em}
+.prizeRow span{display:block;font:3.85em/1 Arial,sans-serif;color:#ffdb28;-webkit-text-stroke:.04em #fff9d9;paint-order:stroke fill;text-shadow:0 .08em #f28c00,0 .14em #73324d,0 0 .36em #ffc836aa;animation:prizeStar .48s var(--wait) both}
+.prizeArt em{font-size:1.85em;padding:.38em .89em .32em;background:#e74161;border:.09em solid white;border-radius:2em;box-shadow:0 .18em #881e53;animation-delay:1.18s;text-shadow:0 .08em #922048}
+.prizeDust{position:absolute;z-index:-1;width:32em;height:32em;left:50%;top:50%;transform:translate(-50%,-50%)}
+.prizeDust i{position:absolute;left:50%;top:50%;width:.35em;height:.7em;border-radius:.1em;opacity:0;animation:prizeSpark 1.15s var(--delay) ease-out both}
+@keyframes prizeScreen{0%,100%{opacity:0}7%,90%{opacity:1}}
+@keyframes prizeRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes prizeBounce{0%{opacity:0;transform:scale(.3)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes prizeStar{0%{opacity:0;transform:translateY(-1em) rotate(-75deg) scale(.1)}65%{transform:translateY(var(--lift)) rotate(var(--tilt)) scale(1.22)}100%{transform:translateY(var(--lift)) rotate(var(--tilt))}}
+@keyframes prizeSpark{0%{opacity:0;transform:rotate(var(--angle)) translateY(4em)}20%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(var(--dist)) rotate(270deg)}}
+@media(prefers-reduced-motion:reduce){#tenPrize .prizeArt:before,.prizeDust{display:none}}
 </style></head><body>
 <main id="front">
   <div class="clap"></div>
@@ -192,8 +209,9 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
   <div id="rtl"><p id="rtx" aria-live="polite"></p><button id="ract" hidden>앉기</button><button id="rsy">듣기</button><button id="rtn">돌리기</button><button id="rof">치우기</button></div>
   <section id="rpn" aria-label="가구와 펫"><div id="rtb"></div><div id="rit"></div></section></div>
 </main>
+<div id="tenPrize" role="status" aria-live="polite" hidden></div>
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=level-stars-20270101"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=room-pose-20261231"></script><script src="game.js?v=ten-prize-20270101"></script>
 </body></html>
