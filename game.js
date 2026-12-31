@@ -299,6 +299,7 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
+  if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words'});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i});
   if(screenId==='room')path.push({view:'room'});
@@ -394,6 +395,7 @@ function restoreNav(r){
     if(r.view==='map'&&GRAMMARS[r.group]){
       G=r.group;map(r.p);return
     }
+    if(r.view==='wordLevels')return wordLevels();
     if(r.view==='words')return wordMenu();
     if(r.view==='wordFight')return wordStart(r.topic);
     if(r.view==='room'&&W){
@@ -431,12 +433,12 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button class="go" id="go${i+1}"><b lang="en">${x.name}</b><small>시작하기</small></button>`).join('')+(SOON?`<button class="go soon" disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
   $('gos').insertAdjacentHTML('beforeend','<button class="go" id="wordGo"><b lang="en">Word Battle</b><small>🎙 단어 배틀</small></button>');
-  $('wordGo').onclick=wordMenu;
+  $('wordGo').onclick=wordLevels;
   GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>{G=i;map()});
   if(W)W.mount($('fsc'),0,hat());else $('fsc').innerHTML=stageSVG(0,hat());
   {const m=ms();$('mgo').className=m.box?'new':'';$('mgt').textContent=m.box?'특별 선물이 왔어요!':m.ok.length===MISSION.length?'오늘은 다 했어요!':'세 개를 하면 특별 스티커';$('mgk').innerHTML=plan().map(x=>`<i${m.ok.includes(x[0])?' class="ok"':''}>${m.ok.includes(x[0])?'✓':''}</i>`).join('');$('mgk').setAttribute('aria-label',`세 개 중 ${m.ok.length}개 끝냄`)}
@@ -576,13 +578,19 @@ const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolb
 });
 const wbStats=()=>P.words??={wins:{},miss:{},seen:{},stars:0};
 let battle=null;
+function wordLevels(){
+  reset();battle=null;W?.stop();page('wordLevels');
+  $('wbWallet').textContent='★ '+purse();
+  $('wbHome').onclick=front;
+  $('wbFirst').onclick=wordMenu
+}
 function wordMenu(){
   reset();battle=null;W?.stop();page('words');
   const s=wbStats();
-  $('words').innerHTML=`<div class="wbTop"><button id="wbBack">처음으로</button><h1>Word Battle</h1><b>★ ${purse()}</b></div>
+  $('words').innerHTML=`<div class="wbTop"><button id="wbBack">뒤로</button><h1>레벨 1</h1><b>★ ${purse()}</b></div>
   <section class="wbWrap"><div class="wbBanner"><b>그림을 보고 영어로 말해요!</b><p>${WORD_GOAL}개를 맞히면 ★ 3개와 경험치 100을 받아요</p></div>
   <div id="wbTopics">${topics.map((t,i)=>`<button><span class="wbPic">${t.words[0].pic}</span><b>${t.name}</b><small>${s.wins[i]?'🏆 '+s.wins[i]+'승 · ':''}${t.words.filter(w=>s.seen[w.key]).length}/20</small></button>`).join('')}</div></section>`;
-  $('wbBack').onclick=front;
+  $('wbBack').onclick=wordLevels;
   [...$('wbTopics').children].forEach((b,i)=>b.onclick=()=>wordStart(i))
 }
 function wordStart(i){

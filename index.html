@@ -205,7 +205,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #gos #wordGo{background:#5930a4;box-shadow:0 5px #341960;color:white}
 #gos #wordGo b{color:#ffde58;font-size:clamp(17px,15cqi,31px)}
 #gos #wordGo small{font-size:15px}
-#words,#wordFight{min-height:100dvh;background:#fff1c3;text-align:center}
+#wordLevels,#words,#wordFight{min-height:100dvh;background:#fff1c3;text-align:center}
 .wbTop,.wbHud{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:white;padding:8px 12px;gap:6px}
 .wbTop h1,#wbFx,#wbPanel h2{font:400 clamp(20px,5.8vw,30px)/1.2 "Black Han Sans",sans-serif}
 .wbTop button{background:#4a3f66;box-shadow:none;color:white;font-size:15px;padding:6px 12px}
@@ -235,6 +235,14 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #wbTalk{font-size:21px}
 #wbTalk.recording{background:#6038a8;box-shadow:0 5px #392266}
 @media(max-height:660px){#wbImage{font-size:64px}#wbPanel{padding-top:8px}#wbScene{height:26dvh}.wbTop button{min-height:36px}}
+#wordLevels h2{font:400 25px/1.2 "Black Han Sans",sans-serif;margin:6px 0 16px}
+#wbLevels{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 12px;padding-bottom:16px}
+#wbLevels button{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;min-height:clamp(76px,13dvh,108px);padding:8px 10px;gap:2px 6px;border-radius:19px;background:#f0edf5;color:#615975;box-shadow:0 5px #ccc4d8;opacity:1}
+#wbLevels span{grid-row:span 2;font-size:clamp(21px,7vw,34px)}
+#wbLevels b{font:400 clamp(20px,5.6vw,28px)/1.2 "Black Han Sans",sans-serif}
+#wbLevels small{font-size:15px}
+#wbLevels #wbFirst{background:#5930a4;color:white;box-shadow:0 5px #341960}
+#wbFirst b{color:#ffde58}
 </style></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
@@ -276,6 +284,23 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <button id="nxt" class="go">다음</button><button id="swi">카드로 하기</button></div>
   </section>
 </main>
+<main id="wordLevels" hidden>
+  <div class="wbTop"><button id="wbHome">처음으로</button><h1>Word Battle</h1><b id="wbWallet"></b></div>
+  <section class="wbWrap"><h2>레벨을 골라요!</h2>
+    <div id="wbLevels">
+      <button id="wbFirst"><span aria-hidden="true">⚔️</span><b>레벨 1</b><small>시작하기</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 2</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 3</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 4</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 5</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 6</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 7</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 8</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 9</b><small>준비 중</small></button>
+      <button disabled><span aria-hidden="true">🔒</span><b>레벨 10</b><small>준비 중</small></button>
+    </div>
+  </section>
+</main>
 <main id="words" hidden></main>
 <main id="wordFight" hidden></main>
 <main id="room" hidden>
@@ -290,5 +315,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=word-hearts-7"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=word-levels-10"></script>
 </body></html>
