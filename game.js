@@ -485,9 +485,24 @@ addEventListener('keydown',e=>{const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],Arro
 const lab=i=>!owned(i)?`<span class="pr${purse()<i.c?' no':''}">★ ${i.c}</span>`:used(i)?'<span class="in_">배치 중</span>':otherSpace(i)>=0?'<span class="ok_">옮기기</span>':'<span class="ok_">놓기</span>';
 $('defaultSpace').onclick=()=>{const r=spaceAt();r.wall=r.floor=spaceKeys[spaceNo];RV.paper(r.wall,r.floor);save();shop(rtab)};
 function shop(k){$('defaultSpace').hidden=!spaceNo||k!=='a';const same=rtab===k,y=$('rit').scrollTop;rtab=k;$('rtb').innerHTML=ROOMTAB.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===k}">${t[1]}</button>`).join('');for(const b of $('rtb').children)b.onclick=()=>{shop(b.dataset.k);$('rtb').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
-  const L=ROOM.filter(i=>ROOMTAB.find(t=>t[0]===k)[2].includes(i.k));$('rit').innerHTML=L.map(i=>`<button data-i="${i.id}"${used(i)?' class="on"':''}><img alt=""${RP[i.id]?` src="${RP[i.id]}"`:''}><b>${i.n}</b>${lab(i)}</button>`).join('');$('rit').scrollTop=same?y:0;
-  for(const b of $('rit').children)b.onclick=()=>tapItem(ITEM(b.dataset.i));const box=$('rit').firstChild;L.forEach((i,n)=>RP[i.id]||setTimeout(()=>{if(box.isConnected&&!$('room').hidden)$('rit').children[n].firstChild.src=RP[i.id]=W.item(i.id)},25*n))}
-const RP={};
+  const L=ROOM.filter(i=>ROOMTAB.find(t=>t[0]===k)[2].includes(i.k));
+  $('rit').innerHTML=L.map(i=>`<button data-i="${i.id}"${used(i)?' class="on"':''}>${roomImage(i)}<b>${i.n}</b>${lab(i)}</button>`).join('');
+  $('rit').scrollTop=same?y:0;
+  for(const b of $('rit').children)b.onclick=()=>tapItem(ITEM(b.dataset.i))
+}
+// 미리 렌더링한 그림을 목록과 구입 창에서 공유한다. 새 소품은 기존 3D 렌더러로 보완한다.
+const RP=window.ROOM_PREVIEWS||{};
+function roomImage(i){
+  let src=RP[i.id];
+  if(!src)try{src=RP[i.id]=W.item(i.id)}catch{}
+  return `<img data-room-pic="${i.id}" alt="${i.n}"${src?' src="'+src+'"':''}>`
+}
+$('room').ownerDocument?.addEventListener('error',e=>{
+  const img=e.target,id=img?.dataset?.roomPic;
+  if(!id||img.dataset.retried)return;
+  img.dataset.retried='1';
+  try{const src=W.item(id);if(src&&src!==img.src)img.src=src}catch{}
+},true);
 function place_(i){const r=spaceAt();if(i.k==='a')r.wall=i.id;else if(i.k==='b')r.floor=i.id;if(i.k==='a'||i.k==='b')RV.paper(r.wall,r.floor);else{r.at[i.id]=RV.put(i.id);RV.pick(i.id);RV.hop(i.id)}save();shop(rtab);saySt(i.id)}
 function tapItem(i){if(owned(i)){const from=otherSpace(i);
   if(!used(i)&&from>=0){
@@ -498,7 +513,7 @@ function tapItem(i){if(owned(i)){const from=otherSpace(i);
     })
   }
   if(!used(i))return place_(i);if(i.k!=='a'&&i.k!=='b'){RV.pick(i.id);RV.hop(i.id)}return saySt(i.id)}
-  const have=purse(),pet=i.k==='p',pic_=`<img src="${W.item(i.id)}" alt=""><p class="snm"><b lang="en">${i.s}</b></p>`;
+  const have=purse(),pet=i.k==='p',pic_=`${roomImage(i)}<p class="snm"><b lang="en">${i.s}</b></p>`;
   if(have<i.c)return card(`<h2>${i.n}</h2>${pic_}<p>별 ${i.c}개가 필요해요. ${i.c-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button><button class="alt" data-a="x">닫기</button>`,a=>a==='m'?map():$('ov').hidden=true);
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
 $('mgo').onclick=()=>{panelKind='missions';missions()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
