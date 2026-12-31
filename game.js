@@ -435,7 +435,7 @@ function front(){reset();page('front');hud();tally();
   if(W)W.mount($('fsc'),0,hat());else $('fsc').innerHTML=stageSVG(0,hat());
   {const m=ms();$('mgo').className=m.box?'new':'';$('mgt').textContent=m.box?'특별 선물이 왔어요!':m.ok.length===MISSION.length?'오늘은 다 했어요!':'세 개를 하면 특별 스티커';$('mgk').innerHTML=plan().map(x=>`<i${m.ok.includes(x[0])?' class="ok"':''}>${m.ok.includes(x[0])?'✓':''}</i>`).join('');$('mgk').setAttribute('aria-label',`세 개 중 ${m.ok.length}개 끝냄`)}
   $('rgo').hidden=!W;$('rgn').textContent='★ '+purse();
-  $('bkn').textContent=`${stk().length} / ${ALL}`;$('bki').innerHTML=stk().slice(-3).map(k=>sticker(k>>2,k&3)).join('')||'<span>?</span><span>?</span><span>?</span>';
+  $('bkn').textContent=`${stk().length} / ${ALL}`;$('bki').innerHTML=sticker(54,3);
   $('hats').innerHTML=HATS.map((h,i)=>i).sort((a,b)=>won(b)-won(a)||rank_(Math.max(0,a-5))-rank_(Math.max(0,b-5))||a-b).map(i=>{const h=HATS[i],g=won(i);return`<button data-h="${i}" ${g?'':'disabled'} aria-pressed="${P.hat===i}" aria-label="${h.n}${g?'':i<6?` (${full(0)}의 ${i+1}편을 끝내면 열려요)`:` (${full(i-5)}의 여섯 편을 모두 끝내면 열려요)`}">${hatIcon(i)}</button>`}).join('');
   [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h;P.hat=P.hat===i?-1:i;save();const y=scrollY;front();scrollTo(0,y);$('hats').children[j].focus({preventScroll:true})})}
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
