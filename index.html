@@ -37,11 +37,13 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #fst{position:relative;flex:1 0 clamp(350px,56vh,690px);overflow:hidden;background:#36a6f6}#fsc{position:absolute;inset:calc(var(--lw)*.33) 0 0}#fsc>*{position:absolute;inset:0;width:100%;height:100%}
 #front{--lw:min(86vw,46vh,520px)}#fst h1{position:absolute;z-index:1;inset:clamp(8px,1.6vh,18px) 0 auto;line-height:0;pointer-events:none}#fst h1 img{width:var(--lw);height:auto;margin:auto;display:block}
 #fin{width:100%;max-width:720px;display:grid;gap:14px;padding-block:16px 18px}#gos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}#gos .go{container-type:inline-size;display:grid;justify-items:center;align-content:center;gap:4px;min-height:76px;width:100%;padding:8px}#gos b{font:700 clamp(17px,16cqi,31px)/1.2 Paperlogy,sans-serif}#gos small{font-size:17px;line-height:1.1}#gos .soon{background:#fff3c4;color:#6b5a86;box-shadow:0 5px 0 #d9a100;opacity:1}.gtab{display:flex;flex-wrap:wrap;gap:8px}.gtab button{flex:1;padding:8px;background:#efeaf6;box-shadow:none;border-radius:12px;white-space:nowrap}.gtab [aria-pressed=true]{background:var(--red);color:#fff}#front #tally{padding-block:8px 4px}#front #book{margin:0}
-.lvbox{display:flex;align-items:center;gap:12px}.lvbox>div{flex:1}.lvn{font-weight:700;font-size:26px;line-height:1;background:var(--red);color:#fff;border-radius:14px;padding:9px 13px;flex:none;box-shadow:0 4px 0 var(--deep)}
-#fin .lvbox p,.top .lvbox p,#card .lvbox p{margin:0 0 5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;line-height:1.2}.job{font-size:19px}
-.xpb{height:16px;border-radius:9px;background:#fff;overflow:hidden;border:3px solid var(--ink)}.xpb i{display:block;height:100%;background:#2fae5f;transition:width .6s}
-#hud{background:var(--ink);color:#fff;padding:0 12px 9px;font-size:15px;line-height:1}#hud .lvn{font-size:18px;padding:5px 9px;border-radius:9px;box-shadow:none}#hud .xpb{border:0;height:12px;background:#5d5179}#hud .xpb i{background:#58d08a}#hud .job{font-size:15px}#hud .xpt{white-space:nowrap}@media(max-width:480px){#hud .job{display:none}}
-#card .lvbox{text-align:left;background:#fff0bd;border-radius:16px;padding:10px 14px}
+/* 레벨 칸: 레벨, 칭호, 경험치를 하얀 둥근 칸 하나로 묶는다. 모든 화면이 같은 모양이고 #hud만 작다 */
+.lvbox{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:22px;padding:11px 16px 11px 11px;text-align:left}.lvbox>div{flex:1}.lvn{font-weight:700;font-size:24px;line-height:1;background:#1f6fd6;color:#fff;border-radius:14px;padding:13px 12px;flex:none}
+.lvbox p{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap;line-height:1.2;font-size:16px}.job{font-weight:700;font-size:19px;white-space:nowrap}.xpt{white-space:nowrap}
+.xpb{height:14px;border-radius:7px;background:#dfe6f1;overflow:hidden}.xpb i{display:block;height:100%;border-radius:7px;background:#2fae5f;transition:width .6s}
+@media(max-width:400px){.lvn{font-size:22px;padding:13px 10px}.lvbox p{font-size:14px}.job{font-size:18px}}
+#play{background:var(--ink)}#pan{background:var(--sun)}#hud{flex:none;margin:0 12px 9px;padding:6px 12px 6px 6px;gap:10px;border-radius:15px}#hud .lvn{font-size:18px;padding:9px;border-radius:10px}#hud p{margin-bottom:4px;font-size:14px;line-height:1.1}#hud .job{font-size:16px}#hud .xpb{height:10px}
+#card .lvbox{border:3px solid #d5e4fa}
 #dress{background:var(--ink);color:#fff}#dress .in{max-width:720px;display:flex;gap:10px;align-items:center;overflow-x:auto;padding-block:12px}
 #dress b{font-weight:700;flex:none;margin-right:4px}
 #dress button{flex:none;width:66px;height:62px;padding:4px;box-shadow:none;background:#4a3f66;border-radius:14px}#dress button[aria-pressed=true]{background:var(--sun)}#dress button:disabled{opacity:1}#dress button:disabled :is(svg,img){filter:brightness(0);opacity:.35}#dress :is(svg,img){object-fit:contain;width:100%;height:100%;display:block}
@@ -225,7 +227,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 </main>
 <main id="play" hidden>
   <div id="bar"><button id="out">나가기</button><h2 id="ttl"></h2><div id="dots" aria-hidden="true"></div></div>
-  <div id="hud" class="lvbox"><b class="lvn"></b><span class="job"></span><div class="xpb"><i></i></div><span class="xpt"></span></div>
+  <div id="hud" class="lvbox"><b class="lvn"></b><div><p><span class="job"></span><span class="xpt"></span></p><div class="xpb"><i></i></div></div></div>
   <div id="cbo" hidden><b>콤보 <span id="cbn">0</span></b><div id="cbg" aria-hidden="true"></div><span id="cbt"></span></div>
   <div id="bt" hidden><span id="hrt" role="img"></span><b id="bn"></b><div><i id="hpb"></i></div><span id="hpn"></span></div>
   <div id="stage"></div>
@@ -250,5 +252,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=paper-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=level-1"></script>
 </body></html>
