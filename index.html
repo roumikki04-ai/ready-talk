@@ -166,9 +166,10 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 #roomTrack{position:relative;overflow:hidden;isolation:isolate;background:#a9ccff}
 #roomTrack #rsc,#roomTrack .roomGhost{position:absolute;inset:0;width:100%;height:100%}
 .roomGhost{pointer-events:none}
-#roomTrack .roomDir{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border-radius:16px;background:#32284ce8;border:3px solid white;box-shadow:0 4px 0 #241a38a6;display:grid;place-items:center;padding:0;z-index:2;touch-action:manipulation}
-#roomTrack .roomDir:before{content:"";width:13px;height:13px;border:solid #ffcf31;border-width:0 5px 5px 0;transform:rotate(135deg);margin-left:6px}
-#spacePrev{left:6px}#spaceNext{right:6px}#roomTrack #spaceNext:before{transform:rotate(-45deg);margin:0 6px 0 0}
+#roomTrack .roomDir{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;background:transparent;border:0;box-shadow:none;padding:0;z-index:2;touch-action:manipulation}
+#roomTrack .roomDir span{position:absolute;inset:0;transform:scale(.6);pointer-events:none;border-radius:16px;background:#32284ce8;border:3px solid white;box-shadow:0 4px 0 #241a38a6;display:grid;place-items:center;padding:0;z-index:2;touch-action:manipulation}
+#roomTrack .roomDir span:before{content:"";width:13px;height:13px;border:solid #ffcf31;border-width:0 5px 5px 0;transform:rotate(135deg);margin-left:6px}
+#spacePrev{left:6px}#spaceNext{right:6px}#roomTrack #spaceNext span:before{transform:rotate(-45deg);margin:0 6px 0 0}
 #roomTrack .roomDir:disabled{opacity:.32;pointer-events:none}
 #roomTrack .roomDir:active{transform:translateY(-46%)}
 #defaultSpace{min-height:32px;background:#eeeaf6;box-shadow:none;font-size:15px;padding:5px}
@@ -218,8 +219,8 @@ h1,h2,h3,p{margin:0;font-weight:400}h1,h2,h3{font-family:"Black Han Sans","Lilit
 <main id="room" hidden>
   <div id="rbar"><button id="rbk">처음으로</button><h1 id="spaceTitle" aria-live="polite">토니 방</h1><p aria-label="쓸 수 있는 별">★ <span id="rst"></span></p></div>
   <div id="rbody"><div id="roomTrack"><div id="rsc"></div>
-    <button id="spacePrev" class="roomDir" type="button" aria-label="이전 공간"></button>
-    <button id="spaceNext" class="roomDir" type="button" aria-label="다음 공간"></button></div>
+    <button id="spacePrev" class="roomDir" type="button" aria-label="이전 공간"><span aria-hidden="true"></span></button>
+    <button id="spaceNext" class="roomDir" type="button" aria-label="다음 공간"><span aria-hidden="true"></span></button></div>
   <div id="rtl"><p id="rtx" aria-live="polite"></p><button id="ract" hidden>앉기</button><button id="rsy">듣기</button><button id="rtn">돌리기</button><button id="rof">치우기</button></div>
   <section id="rpn" aria-label="가구와 펫"><div id="rtb"></div><button type="button" id="defaultSpace" hidden>기본 배경으로 되돌리기</button><div id="rit"></div></section></div>
 </main>
