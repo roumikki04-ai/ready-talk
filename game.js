@@ -29,15 +29,22 @@ let ac,src,sn=0;
 // 음성 파일은 스테이지마다 하나: 0 = voice(판정 외침 포함), k = v(k+1). 그 스테이지를 열 때 받는다
 const files={},bank=k=>files[k]=files[k]||(()=>{const n=typeof k==='string'?k:k?'v'+(k+1):'voice',g=x=>fetch('voice/'+n+x+'?v=2').then(r=>{if(!r.ok)throw 0;return x==='.json'?r.json():r.arrayBuffer()}),o={ix:g('.json'),raw:g('.mp3')};o.ix.catch(()=>{});o.raw.catch(()=>{delete files[k]});return o})();
 const sound=async k=>{const o=bank(k);o.buf=o.buf||o.raw.then(b=>new Promise((y,n)=>ac.decodeAudioData(b,y,n)));o.buf.catch(()=>{});return Promise.all([o.ix,o.buf])};bank(0);
-const wake=()=>{try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume();sound(0).catch(()=>{})}catch{}};
-for(const e of['pointerup','keydown'])addEventListener(e,wake,true);
+// 터치/키 입력과 마이크 종료 후 오디오를 다시 활성화한다.
+const audioContext=()=>{try{if(!ac||ac.state==='closed')ac=new(window.AudioContext||window.webkitAudioContext)();return ac}catch{return null}};
+let resuming=null;
+function resumeAudio(fresh=false){const c=audioContext();if(!c)return Promise.resolve(false);if(c.state==='running')return Promise.resolve(true);
+  if(!fresh&&resuming?.c===c)return resuming.p;
+  try{const p=Promise.race([Promise.resolve(c.resume()).then(()=>c.state==='running',()=>false),sleep(400).then(()=>c.state==='running')]).finally(()=>{if(resuming?.p===p)resuming=null});resuming={c,p};return p}catch{return Promise.resolve(false)}}
+const wake=()=>{const c=audioContext();if(c){resumeAudio(true);sound(0).catch(()=>{})}};
+for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)resumeAudio()});
 const hush=()=>{sn++;unlit();try{src&&src.stop()}catch{}src=null;try{speechSynthesis.cancel()}catch{}$('p0')?.classList.remove('talk');$('p1')?.classList.remove('talk')};
 // 대사 한 줄을 읽는다. 끝나면 돌아온다. 파일을 못 쓰면 기기 목소리, 그것도 없으면 읽을 시간만큼 기다린다
 async function voice(e,i,slow){hush();const n=sn,L=EP[e].lines[i],p=$('p'+L[0]);let d=1+L[1].length*.06,at=L[1].split(' ').map((w,k,a)=>d*.85*a.slice(0,k).join(' ').length/L[1].length);
   try{wake();const[ix,b]=await Promise.race([sound(e/6|0),sleep(6000).then(()=>{throw 0})]);if(n!==sn)return;const v=ix[`${e}-${i}${slow?'s':''}`];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,v[0],v[1]);d=v[1];at=v[2]||at}
   catch{if(n!==sn)return;try{const u=new SpeechSynthesisUtterance(L[1]);u.lang='en-US';u.rate=slow?.6:.85;speechSynthesis.speak(u)}catch{}}
   light(e,i,at);p?.classList.add('talk');await sleep(d*1000+80);if(n===sn){p?.classList.remove('talk');await sleep(250);if(n===sn)unlit()}}
-function tone(f,t,d,v=.12,ty='triangle'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}
+function tone(f,t,d,v=.12,ty='triangle'){const c=audioContext();if(!c)return;resumeAudio();try{const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(s);o.stop(s+d)}catch{}}
 const ding=()=>[660,880,1320].forEach((f,i)=>tone(f,i*.09,.25)),clack=()=>{tone(1500,0,.05,.25,'square');tone(300,.01,.09,.25,'square')},soso=()=>{tone(440,0,.18);tone(392,.14,.25)},fan=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3));
 // 판정 전용 효과음: 짧고 부드러운 게임 UI 사운드. 각 등급 3종, 연속 같은 소리 방지.
 // [시작Hz, 끝Hz, 시작(초), 길이(초), 음량, 파형]. 기존 영어 외침(shout)과 분리한다.
@@ -59,10 +66,23 @@ const RANKFX={
   [[480,420,0,.14,.05,'sine'],[390,430,.14,.19,.042,'sine']],
   [[560,480,0,.15,.052,'sine'],[430,410,.14,.18,.04,'sine']]]
 };
-const rankFxLast={};
-function rankSfx(k){const variants=RANKFX[k];if(!ac||!variants)return;const old=rankFxLast[k],i=old==null?Math.random()*variants.length|0:(old+1+(Math.random()*(variants.length-1)|0))%variants.length;rankFxLast[k]=i;
-  // 어택/릴리즈와 작은 음량으로 갑작스런 클릭이나 과한 소리를 줄인다.
-  try{const base=ac.currentTime+.008;for(const[f0,f1,t,d,v,type]of variants[i]){const o=ac.createOscillator(),g=ac.createGain(),s=base+t;o.type=type;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+Math.min(.018,d*.18));g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(ac.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(s);o.stop(s+d+.006)}}catch{}}
+const rankFxLast={},rankFxCache={};
+const FXRATE=24000,FXPEAK={'GREAT':.43,'EXCELLENT':.49,'PERFECT':.55,'TRY AGAIN':.30};
+// 음성에 묻히지 않도록 짧은 효과음을 PCM으로 렌더링하고, 등급별 목표 음량으로 정규화한다.
+function rankClip(k,i){const id=k+i;if(rankFxCache[id])return rankFxCache[id];const notes=RANKFX[k][i],len=Math.ceil((Math.max(...notes.map(n=>n[2]+n[3]))+.012)*FXRATE),pcm=new Float32Array(len);
+  for(const[f0,f1,t,d,v,type]of notes){let phase=0;const from=Math.round(t*FXRATE),n=Math.round(d*FXRATE),attack=Math.max(1,Math.round(Math.min(.018,d*.18)*FXRATE));for(let j=0;j<n&&from+j<len;j++){const q=j/n,f=f0*Math.pow(f1/f0,q);phase+=Math.PI*2*f/FXRATE;const wave=Math.sin(phase),env=j<attack?j/attack:Math.pow(Math.max(0,1-(j-attack)/Math.max(1,n-attack)),2);pcm[from+j]+=v*env*(type==='triangle'?2*Math.asin(wave)/Math.PI:wave)}}
+  let peak=0;for(const x of pcm)peak=Math.max(peak,Math.abs(x));for(let j=0;j<len;j++)pcm[j]*=FXPEAK[k]/Math.max(.0001,peak);
+  return rankFxCache[id]={pcm,d:len/FXRATE}}
+function waveUrl(clip){if(clip.url)return clip.url;const n=clip.pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const word=(p,s)=>{for(let j=0;j<s.length;j++)v.setUint8(p+j,s.charCodeAt(j))};
+  word(0,'RIFF');v.setUint32(4,b.byteLength-8,true);word(8,'WAVE');word(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,FXRATE,true);v.setUint32(28,FXRATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);word(36,'data');v.setUint32(40,n*2,true);
+  for(let j=0;j<n;j++)v.setInt16(44+j*2,Math.round(clip.pcm[j]*32767),true);
+  let s='';const bytes=new Uint8Array(b);for(let p=0;p<bytes.length;p+=8192)s+=String.fromCharCode(...bytes.subarray(p,p+8192));return clip.url='data:audio/wav;base64,'+btoa(s)}
+// Web Audio가 마이크 사용 뒤 멈췄으면 먼저 다시 시작한다. 재개가 안 되면 일반 오디오로 재생한다.
+async function rankSfx(k,valid=()=>true){const variants=RANKFX[k];if(!variants)return false;const old=rankFxLast[k],i=old==null?Math.random()*variants.length|0:(old+1+(Math.random()*(variants.length-1)|0))%variants.length;rankFxLast[k]=i;const clip=rankClip(k,i);
+  const c=audioContext();let played=false;
+  if(c){const ready=await Promise.race([resumeAudio(),sleep(350).then(()=>false)]);if(!valid())return false;if(ready&&c.state==='running')try{const buf=c.createBuffer(1,clip.pcm.length,FXRATE);buf.copyToChannel(clip.pcm,0);const a=c.createBufferSource();a.buffer=buf;a.connect(c.destination);a.onended=()=>a.disconnect();a.start();played=true}catch{}}
+  if(!played&&valid())try{const a=new Audio(waveUrl(clip));let ok=false;try{ok=await Promise.race([a.play().then(()=>true,()=>false),sleep(450).then(()=>false)])}catch{}if(!ok||!valid())a.pause();else played=true}catch{}
+  if(played)await sleep(clip.d*1000+35);return played}
 /* ---- 채점 ---- 음성 인식이 받아쓴 말과 대사를 단어마다 견준다. 소리가 비슷한 받아쓰기(r/l, f/p, th/s)는 넉넉하게 봐준다 */
 const CON={"let's":'lets',"don't":'do not',"doesn't":'does not',"can't":'can not',cannot:'can not',"who's":'who is',"there's":'there is',"aren't":'are not',"i'm":'i am',"it's":'it is',"that's":'that is',"what's":'what is',"where's":'where is',"you're":'you are',"they're":'they are',"isn't":'is not',"i'd":'i would',ok:'okay',mr:'mister',dr:'doctor',"mum's":'moms',"he's":'he is',"she's":'she is',"we're":'we are',"i'll":'i will',"how's":'how is',"shouldn't":'should not',"mustn't":'must not',yoyo:'yo yo'};
 const ws=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean).flatMap(w=>(CON[w]||w.replace(/'/g,'')).split(' '));
@@ -98,11 +118,11 @@ if(APP){const u=location.href.split('#')[0],a=document.createElement('a');a.id='
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOK=!!SR,dic=null,rec=null,live=null,cardOnly=false;
 (async()=>{try{dic=await window.claude?.use?.('dictation')||null}catch{}if(!dic)return;
   let last='';dic.onPartial(({text})=>{last=text;live?.part(text)});dic.onFinal(({text})=>{last='';live?.done([text]);try{dic.stop()?.catch?.(()=>{})}catch{}});dic.onState(({state})=>{if(state==='idle'){const t=last;last='';live?.done(t?[t]:[])}});if(S&&cardOnly&&!srOK){cardOnly=false;show()}})();
-function listen(part){return new Promise(res=>{let part_='',fin=false;const done=a=>{if(fin)return;fin=true;live=null;clearTimeout(to);res(a)};
+function listen(part){return new Promise(res=>{let part_='',fin=false,finalWords=null,endWait;const done=a=>{if(fin)return;fin=true;live=null;clearTimeout(to);clearTimeout(endWait);res(a)};
   const to=setTimeout(()=>{stopMic();setTimeout(()=>done(part_?[part_]:[]),900)},12000);live={part:t=>{part_=t;part(t)},done};
-  if(srOK){try{rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=5;const mine=live;
-      rec.onresult=e=>{const r=e.results[e.results.length-1];if(r.isFinal){const all=[...e.results],pre=all.slice(0,-1).map(x=>x[0].transcript).join(' ');done([...r].map(x=>pre+' '+x.transcript))}else mine.part([...e.results].map(x=>x[0].transcript).join(' '))};
-      rec.onerror=e=>{if(/not-allowed|service|audio-capture|language/.test(e.error)){srOK=false;done(null)}};rec.onend=()=>done(part_?[part_]:[]);rec.start();return}catch{srOK=false}}
+  if(srOK){try{const sr=rec=new SR();sr.lang='en-US';sr.interimResults=true;sr.maxAlternatives=5;const mine=live;
+      sr.onresult=e=>{if(fin)return;const r=e.results[e.results.length-1];if(r.isFinal){const all=[...e.results],pre=all.slice(0,-1).map(x=>x[0].transcript).join(' ');finalWords=[...r].map(x=>pre+' '+x.transcript);clearTimeout(endWait);endWait=setTimeout(()=>done(finalWords),500);try{sr.stop()}catch{}}else mine.part([...e.results].map(x=>x[0].transcript).join(' '))};
+      sr.onerror=e=>{if(fin)return;if(finalWords)return done(finalWords);if(/not-allowed|service|audio-capture|language/.test(e.error)){srOK=false;done(null)}};sr.onend=()=>done(finalWords||(part_?[part_]:[]));sr.start();return}catch{srOK=false}}
   if(dic){try{dic.start().catch(e=>{if((e?.code||e?.name||e?.message||'')+''!=='dismissed')dic=null;done(null)});return}catch{dic=null}}
   done(null)})}
 function stopMic(){try{rec?.stop()}catch{}try{dic?.stop()?.catch?.(()=>{})}catch{}}
@@ -168,12 +188,12 @@ const rank=n=>RANK.find(x=>n>=x[0]);
 let fresh=[0,0,0];const cnt=()=>P.cnt??=[0,0,0];
 const count=pt=>{const k=RANK.indexOf(rank(pt));if(k<3){cnt()[k]++;fresh[k]++;bump('say');if(!k)bump('perf')}};
 const tally=()=>{$('tally').innerHTML=RANK.slice(0,3).map((x,k)=>`<div style="background:${x[3]}"><b>${x[1]}</b><strong>${cnt()[k]}<small>개</small></strong>${fresh[k]?`<em>+${fresh[k]}</em>`:''}</div>`).join('');fresh=[0,0,0]};
-async function shout(k,g=0){try{const[ix,b]=await sound(g),v=ix[k],a=ac.createBufferSource();a.buffer=b;a.connect(ac.destination);a.start(0,v[0],v[1])}catch{}}
+async function shout(k,g=0){try{const c=audioContext();if(!c)return;resumeAudio();const[ix,b]=await sound(g),v=ix[k],a=c.createBufferSource();a.buffer=b;a.connect(c.destination);a.start(0,v[0],v[1])}catch{}}
 const burst=n=>Array.from({length:n},(_,i)=>{const a=i/n*6.283+Math.random()*.4,d=120+Math.random()*190;return`<i style="--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d*.62|0}px;--s:${(.6+Math.random()).toFixed(2)};color:${['#ffc928','#e8402c','#fff','#4fd1c5'][i%4]}">★</i>`}).join('');
 // 무대 위에 판정과 점수를 크게 띄운다. 점수는 0에서부터 올라간다
 function pop(pt){const[,k,,col,n]=rank(pt),f=$('fx'),t0=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;bubble(null);
   f.innerHTML=`${burst(n)}<b style="color:${col}">${[...k].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}${n?'!':''}</b><strong></strong>${C.n>1&&n?`<em>콤보 ${C.n}!</em>`:''}`;
-  const o=f.querySelector('strong');(function up(){const q=calm?1:Math.min(1,(performance.now()-t0)/500);o.textContent=Math.round(pt*q)+'점';if(q<1&&o.isConnected)requestAnimationFrame(up)})();rankSfx(k);shout(k)}
+  const o=f.querySelector('strong');(function up(){const q=calm?1:Math.min(1,(performance.now()-t0)/500);o.textContent=Math.round(pt*q)+'점';if(q<1&&o.isConnected)requestAnimationFrame(up)})();const token=sn,valid=()=>sn===token;rankSfx(k,valid).then(()=>{if(valid())shout(k)})}
 function levelUp(v){fan();$('fx').innerHTML=burst(24)+`<b style="color:#fff">${[...'LEVEL UP'].map((c,i)=>`<span style="animation-delay:${i*28}ms">${c===' '?'&nbsp;':c}</span>`).join('')}!</b><strong style="color:#ffc928">Lv.${v.n}</strong><em>${v.job}</em>`}
 /* ---- 보스전 ---- S.f: hp 몬스터 체력, h 하트, q 남은 대사 차례. 대사 점수가 데미지, PERFECT면 1.5배 */
 const HP=500;
@@ -218,6 +238,8 @@ async function scored(pt,w){const r=run,L=EP[S.e].lines[S.i],i=S.i;hush();S.sc[i
   else{await sleep(1900);if(r!==run)return;$('fx').innerHTML='';busy=false;show();$('msg').textContent=S.t===3?'힌트를 봐도 괜찮아요. 한 번 더!':'빨간 단어를 또박또박, 한 번 더!';if(w&&S.t!==3)$('tar').innerHTML=paint(L[1],w)}}
 $('mic').onclick=async()=>{if(busy)return;if(live){stopMic();return}hush();const r=run,L=EP[S.e].lines[S.i];put('readytalk-cur',{...S,C,at:Date.now()}); // 마이크를 허용하면 페이지가 새로 열릴 수 있어 자리를 적어 둔다
   $('heard').textContent='';const p=listen(t=>{if(r===run)$('heard').textContent=t});show();const a=await p;if(r!==run)return;
+  // 녹음이 끝나고 미디어 재생 경로가 돌아올 시간을 준다.
+  if(a?.some(x=>x.trim())){busy=true;await sleep(140);if(r!==run)return;busy=false;resumeAudio()}
   if(a===null){if(srOK||dic){show();$('msg').textContent='말하기 단추를 한 번 더 눌러 주세요'}else{cardOnly=true;show();$('msg').textContent=APP?'이 앱에서는 마이크를 쓸 수 없어서 카드로 해요. 크롬이나 사파리로 열면 말로 할 수 있어요!':'마이크를 쓸 수 없어서 카드로 해요. 마이크를 허용했는지 확인하고 새로고침해 보세요'}return}
   show();if(!a.some(x=>x.trim())){$('msg').textContent='잘 안 들렸어요. 조금 더 크게 말해 주세요';return}
   const g=a.map(x=>[grade(x,L[1]),x]).sort((x,y)=>y[0].pt-x[0].pt)[0];$('heard').textContent='들린 말: '+g[1].trim();scored(hinted?Math.min(89,g[0].pt):g[0].pt,g[0].w)};
@@ -280,6 +302,7 @@ function tapItem(i){if(owned(i)){if(!used(i))return place_(i);if(i.k!=='a'&&i.k!
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
 $('mgo').onclick=()=>missions();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
 $('book').onclick=()=>book();$('bk').onclick=()=>map();$('bk2').onclick=()=>front();
+let fxPreview=0;if($('fxcheck'))$('fxcheck').onclick=async()=>{const b=$('fxcheck'),k=['GREAT','EXCELLENT','PERFECT','TRY AGAIN'][fxPreview];b.disabled=true;b.textContent='🔊 '+k;let ok=false;try{ok=await rankSfx(k,()=>!$('front').hidden)}catch{}if(ok)fxPreview=(fxPreview+1)%4;b.disabled=false;b.textContent=ok?'🔊 효과음 다시 듣기':'🔊 재생 제한 · 다시 눌러보기'};
 // 스테이지 고르기
 const TH={},lazy=(box,es)=>{if(!W)return;W.stop();const im=box.querySelectorAll('img');es.forEach((e,i)=>setTimeout(()=>{if(im[i].isConnected&&!S&&!box.closest('main').hidden)im[i].src=TH[e]=TH[e]||W.thumb(e)},TH[e]?0:30*i))};
 // 한 화면에 여섯 개. 양옆 화살표, 키보드 좌우, 손가락 밀기로 넘긴다
