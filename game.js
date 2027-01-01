@@ -22,11 +22,11 @@ const sts=e=>P.st[e]=P.st[e]||[0,0,0,0],hat=()=>P.hat<0?null:P.hat;
 // 평균 점수. P.pts[에피소드][테이크 1~3] = 그 테이크를 끝까지 한 평균 중 가장 높은 것. 에피소드 평균 = 해 본 테이크의 평균, 스테이지 평균 = 해 본 에피소드의 평균
 const mean=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null},epAvg=e=>mean(P.pts?.[e]||[]),stAvg=k=>mean([0,1,2,3,4,5].map(i=>epAvg(k*6+i)));
 const avgTag=v=>v==null?'<span class="avg no">평균 –</span>':`<span class="avg" style="background:${rank(Math.round(v))[3]}">평균 ${Math.round(v)}점</span>`;
-// 테이크마다 받을 수 있는 별: 구경하기 1, 따라 하기 2, 연기하기 2, 안 보고 하기 4. grade 1~3 을 그 테이크의 별로 바꾼다
-const STARS=[1,2,2,4],starFor=(t,g)=>Math.max(1,Math.round(STARS[t]*g/3));
+// 테이크마다 받을 수 있는 별: 구경하기 1, 따라 하기 2, 연기하기 2, 안 보고 하기 3. grade 1~3 을 그 테이크의 별로 바꾼다
+const STARS=[1,2,2,3],starFor=(t,g)=>Math.max(1,Math.round(STARS[t]*g/3));
 const star=(n,m=3)=>{n=Math.min(n,m);return`<span class="st" role="img" aria-label="별 ${m}개 중 ${n}개">${'★'.repeat(n)}<i>${'★'.repeat(m-n)}</i></span>`};
 // 에피소드 카드의 별 세 개: 네 테이크에서 모은 별의 비율
-const epStar=e=>star(Math.round(3*sts(e).reduce((a,s,t)=>a+Math.min(s,STARS[t]),0)/STARS.reduce((a,b)=>a+b)));
+const epStar=e=>star(Math.floor(3*sts(e).reduce((a,s,t)=>a+Math.min(s,STARS[t]),0)/STARS.reduce((a,b)=>a+b)));
 /* ---- 노래방처럼 읽는 단어에 색 입히기 ---- data-l="에피소드-줄" 이 붙은 문장은 그 줄을 읽을 때 단어마다 색이 바뀐다 */
 const words=(el,e,i)=>{el.dataset.l=e+'-'+i;el.innerHTML=EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')};
 let kt=[];const unlit=()=>{kt.forEach(clearTimeout);kt=[];document.querySelectorAll('.now,.was').forEach(x=>x.classList.remove('now','was'))};
