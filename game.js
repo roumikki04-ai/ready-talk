@@ -612,6 +612,46 @@ function mindPool(k){
   }
   return result
 }
+// 짧은 종이 마찰음과 카드 모서리가 차례로 튀는 소리
+let shuffleClip;
+function makeShuffleClip(){
+  const pcm=new Float32Array(Math.round(FXRATE*.46));
+  let low=0,mid=0;
+  for(let j=0;j<pcm.length;j++){
+    const t=j/FXRATE,x=Math.random()*2-1;
+    low+=.17*(x-low);mid+=.73*(x-mid);
+    pcm[j]=(mid-low)*.14*Math.sin(Math.PI*t/.46)**2
+  }
+  const times=[0,.04,.074,.105,.132,.155,.177,.197,.219,.244,.274,.31,.37];
+  times.forEach((start,k)=>{
+    let last=0;
+    const f=k===12?330:670+115*Math.sin(k*.64);
+    for(let j=0;j<FXRATE*.075;j++){
+      const t=j/FXRATE,x=Math.random()*2-1;
+      const flick=.31*(x-last)*Math.exp(-175*t);
+      const tap=.24*Math.sin(2*Math.PI*f*t)*Math.exp(-106*t);
+      pcm[Math.round(start*FXRATE)+j]+=(flick+tap)*Math.min(1,t*1800);
+      last=x
+    }
+  });
+  return {pcm}
+}
+async function shuffleSound(){
+  const token=sn,c=audioContext(),clip=shuffleClip??=makeShuffleClip();
+  if(c&&await resumeAudio()&&token===sn)try{
+    const buf=c.createBuffer(1,clip.pcm.length,FXRATE);
+    buf.copyToChannel(clip.pcm,0);
+    const player=c.createBufferSource();player.buffer=buf;player.connect(c.destination);
+    player.onended=()=>{player.disconnect();if(src===player)src=null};
+    player.start();src=player;return
+  }catch{}
+  if(token!==sn)return;
+  try{
+    const player=new Audio(waveUrl(clip));
+    src={stop:()=>player.pause()};
+    await player.play()
+  }catch{}
+}
 function mindShuffle(items){
   const a=items.slice();
   for(let j=a.length-1;j>0;j--){const i=Math.floor(Math.random()*(j+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -645,7 +685,7 @@ function mindStart(source){
   page('mind');
   $('mindSel').innerHTML=groups.map((a,i)=>`<optgroup label="${GRAMMARS[i]?.name||'단어 배틀 · 레벨 1'}">${a.filter(x=>x.words.length>=8).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</optgroup>`).join('');
   $('mindSel').value=m.source;$('mindSel').onchange=e=>mindStart(e.target.value);
-  $('mindBack').onclick=miniList;$('mindAgain').onclick=()=>mindStart(m.source);
+  $('mindBack').onclick=miniList;$('mindAgain').onclick=()=>{mindStart(m.source);shuffleSound()};
   $('mindMsg').textContent='카드를 눌러 발음을 듣고 짝을 찾아요!';
   $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
   m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
@@ -656,12 +696,12 @@ function mindClose(c){
   const el=c.button;el.className='mindCard';el.textContent='?';el.setAttribute('aria-label',c.back)
 }
 function mindSay(m,word){
+  hush();
   const seq=m.voice=(m.voice||0)+1;
   const unavailable=()=>{
     if(m===mind&&m.token===run&&m.voice===seq)toast('기기의 영어 음성 설정을 확인해 주세요')
   };
   try{
-    speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(word);
     u.lang='en-US';u.rate=.85;
     u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))unavailable()};
