@@ -710,12 +710,18 @@ function mindStart(source){
   const m=mind={source:current.id,first:null,pairs:0,turns:0,locked:false,token:run};
   page('mind');
   $('mindName').textContent=(current.pic?current.pic+' ':'')+current.name;
-  $('mindBack').onclick=mindPick;$('mindAgain').onclick=()=>{mindStart(m.source);shuffleSound()};
+  $('mindBack').onclick=mindPick;$('mindAgain').onclick=mindAgain;
   $('mindMsg').textContent='카드를 눌러 발음을 듣고 짝을 찾아요!';
   $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
   m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
   $('mindBoard').innerHTML=m.cards.map((_,i)=>`<button aria-label="${i+1}번 카드" class="mindCard">?</button>`).join('');
   [...$('mindBoard').children].forEach((button,i)=>{m.cards[i].button=button;button.onclick=()=>mindFlip(m,m.cards[i],i)})
+}
+function mindAgain(){mindStart(mindLast);shuffleSound()}
+// 클리어 창: 별은 rewardMini에서 이미 저장했고, 여기서는 얻은 별과 모은 별을 크게 보여 준다
+function mindClear(m,stars){
+  card(`<div class="mcStar" aria-hidden="true">★</div><h2>별 ${stars}개 획득!</h2><p>${m.turns}번 만에 8쌍을 모두 찾았어요</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">다른 그림 고르기</button>`,
+    a=>a==='again'?mindAgain():mindPick(),'mc')
 }
 function mindClose(c){
   const el=c.button;el.className='mindCard';el.textContent='?';el.setAttribute('aria-label',c.back)
@@ -754,7 +760,8 @@ async function mindFlip(m,c,i){
     if(m.pairs===8){
       const stars=rewardMini(m);
       $('mindMsg').textContent='🎉 '+m.turns+'번 만에 8쌍 완성!  ★ +'+stars;
-      fan();$('mindAgain').textContent='한 판 더'
+      fan();$('mindAgain').textContent='한 판 더';
+      await sleep(800);if(m===mind&&run===m.token)mindClear(m,stars)
     }else{ding();$('mindMsg').textContent='정답! '+c.word}
   }else{
     m.locked=true;$('mindMsg').textContent='위치를 기억해 봐요!';tone(290,0,.15);
