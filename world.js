@@ -33,6 +33,7 @@ function face(o,mode){return pic(256,224,k=>{k.fillStyle='#1d1626';const eye=x=>
 const HAIR3={
  boy(h,c){rb(h,0,1.36,-.05,2.06,.46,1.86,c,.14);rb(h,0,.5,-.72,2.06,1.1,.5,c,.12);for(const s of[-1,1])rb(h,s*.96,.92,-.12,.2,.62,1.3,c,.07);[[-.7,.34],[-.24,.24],[.22,.3],[.7,.44]].forEach(([x,l])=>rb(h,x,1.5-l,.84,.5,l+.12,.2,c,.07));rb(h,-.45,1.74,.1,.7,.26,.9,c,.1).rotation.z=.12;rb(h,.35,1.74,-.1,.9,.3,1,c,.1).rotation.z=-.1},
  pony(h,c){rb(h,0,1.36,-.05,2.06,.44,1.86,c,.14);rb(h,0,.3,-.72,2.06,1.3,.5,c,.12);for(const s of[-1,1])rb(h,s*.96,.5,.2,.2,1,.7,c,.07);rb(h,-.35,1.16,.84,1.3,.44,.2,c,.08);rb(h,.68,1.28,.84,.6,.3,.2,c,.08);for(const s of[-1,1]){rb(h,s*1.2,1.1,-.35,.34,.34,.34,'#ffc928',.08);rb(h,s*1.5,.1,-.4,.52,1.2,.52,c,.16).rotation.z=s*.22}},
+ tails(h,c){HAIR3.short(h,c);for(const s of[-1,1]){rb(h,s*1.2,1.02,-.35,.34,.34,.34,'#ffc928',.08);rb(h,s*1.5,.02,-.4,.52,1.2,.52,c,.16).rotation.z=s*.22}},
  bun(h,c){rb(h,0,1.36,-.05,2.06,.44,1.86,c,.14);rb(h,0,.4,-.72,2.06,1.2,.5,c,.12);for(const s of[-1,1]){rb(h,s*.96,.7,.1,.2,.9,.9,c,.07);rb(h,s*.56,1.2,.84,.9,.42,.2,c,.08)}rb(h,0,1.76,-.2,.95,.75,.95,c,.24)},
  short(h,c){rb(h,0,1.36,-.05,2.04,.38,1.84,c,.14);rb(h,0,.55,-.72,2.04,1,.5,c,.12);for(const s of[-1,1])rb(h,s*.96,.85,-.1,.2,.7,1.2,c,.07);rb(h,-.1,1.3,.84,1.8,.26,.2,c,.08)},
  bob(h,c){rb(h,0,1.36,-.05,2.1,.44,1.9,c,.14);rb(h,0,-.15,-.72,2.1,1.8,.55,c,.14);for(const s of[-1,1])rb(h,s*1,-.1,.12,.26,1.6,1.2,c,.1);rb(h,0,1.18,.85,1.9,.4,.2,c,.08)}};
@@ -99,12 +100,13 @@ const DECO=[
  k=>{k.fillStyle='#fff';k.beginPath();k.moveTo(84,0);k.lineTo(172,0);k.lineTo(128,130);k.fill();k.fillStyle='#1d1626';k.fillRect(0,190,256,34);k.fillStyle='#ffc928';k.fillRect(104,184,48,46)},
  k=>{k.fillStyle='#fff';k.fillRect(0,86,256,20);k.fillRect(0,130,256,20);k.fillStyle='#2b6b48';k.fillRect(96,0,64,40)},
  k=>{k.fillStyle='#ff7a9c';k.beginPath();k.moveTo(128,170);k.bezierCurveTo(40,110,78,50,128,92);k.bezierCurveTo(178,50,216,110,128,170);k.fill()}];
+// me 1 이면 미아가 주인공: 0번(주인공)과 1번(친구)의 모습을 서로 바꿔 그린다
 const LOOK=[{},{brow:'#8f3516'},{glass:'#6b4a23',brow:'#b9b9c6'},{tash:'#5a3a22'},{brow:'#1f1a2b'},{glass:'#39435a',brow:'#7c7f8c'},{},{glass:'#2b2340',brow:'#6b3f22'},{tash:'#8a5a2b'},{brow:'#1f1a2b'},{},{tash:'#5a2f14',brow:'#5a2f14'},{glass:'#2b2340'},{}];
-const fc={};function body(k,hat,jointed=false){const o=CAST[k],l=LOOK[k],g=new T.Group(),up=G(g,0,1.5),K=[];const leg=s=>{const q=G(g,s*.49,1.5);if(jointed){rb(q,0,-.75,0,.92,.75,.95,o.leg,.05);const knee=G(q,0,-.75,0);rb(knee,0,-.75,0,.92,.75,.95,o.leg,.06);rb(knee,0,-.75,.06,.95,.42,1.08,o.shoe,.08);K.push(knee)}else{rb(q,0,-1.5,0,.92,1.5,.95,o.leg,.07);rb(q,0,-1.5,.06,.95,.42,1.08,o.shoe,.08)}return q};const L=[leg(-1),leg(1)];
+const fc={};let me=0;function body(k,hat,jointed=false){if(me&&k<2)k=1-k;const o=CAST[k],l=LOOK[k],g=new T.Group(),up=G(g,0,1.5),K=[];const leg=s=>{const q=G(g,s*.49,1.5);if(jointed){rb(q,0,-.75,0,.92,.75,.95,o.leg,.05);const knee=G(q,0,-.75,0);rb(knee,0,-.75,0,.92,.75,.95,o.leg,.06);rb(knee,0,-.75,.06,.95,.42,1.08,o.shoe,.08);K.push(knee)}else{rb(q,0,-1.5,0,.92,1.5,.95,o.leg,.07);rb(q,0,-1.5,.06,.95,.42,1.08,o.shoe,.08)}return q};const L=[leg(-1),leg(1)];
   rb(up,0,0,0,1.92,1.8,.98,o.top,.08);card(up,0,.92,.5,1.6,1.6,pic(256,256,DECO[k]));
   const arm=s=>{const q=G(up,s*1.38,1.6);rb(q,0,-1.6,0,.82,1.8,.92,o.sk,.08);rb(q,0,-.72,0,.88,.95,.98,o.top===o.td?o.top:o.td,.08);return q};const A=[arm(-1),arm(1)];
   const h=G(up,0,1.8);rb(h,0,0,0,1.9,1.62,1.68,o.sk,.2);const F={};for(const m of'ntby')F[m]=fc[k+m]=fc[k+m]||face(l,m);const f=card(h,0,.78,.853,1.75,1.53,F.n);
-  const eh=hat??o.hat;(eh!=null&&!BAND.includes(eh)&&o.hair!=='bob'?HAIR3.short:HAIR3[o.hair])(h,o.hc);if(eh!=null)HAT3[eh](h);
+  const eh=hat??o.hat;(eh!=null&&!BAND.includes(eh)&&o.hair!=='bob'?o.hair==='pony'?HAIR3.tails:HAIR3.short:HAIR3[o.hair])(h,o.hc);if(eh!=null)HAT3[eh](h);
   return{g,up,L,K,A,h,f,F,ph:k*1.7}}
 /* ---- 무대 ---- */
 const cloud=(p,x,y,z,s=1)=>{const g=G(p,x,y,z);g.scale.setScalar(s);rb(g,0,0,0,3.4,.9,1.2,'#ffffff',.16);rb(g,-.3,.6,0,1.7,.9,1.1,'#ffffff',.16);return g};
@@ -459,7 +461,7 @@ function brawl(c,t){const f=c.f,m=f.m,q=t-f.t0,k=calm?0:1,x0=2.65;let x=x0,y=0,r
   m.g.position.set(x,y,.3);m.u.rotation.z=rz;m.u.scale.set(2-sq,sq,2-sq);m.A.forEach((a,i)=>a.rotation.x=arm*(i&&f.act!=='smash'?-1:1));m.f.material.map=m.F[mode];c.p[0].g.rotation.z=lean}
 function calmDown(){shut();for(const k in cache){const c=cache[k];if(c.f){c.s.remove(c.f.m.g);c.f.st.forEach(o=>c.s.remove(o));c.f=null;c.p[1].g.visible=true;c.p[0].g.rotation.z=0}}}
 // 스티커 그림의 모델. n: 0 등장인물, 1 소품, 2 몬스터, 3 황금 몬스터
-function model(e,n){if(n>1)return monster(e,n===3).g;if(e>5)return thing(EP[e].prop,3);if(!n){const b=e===5?body(0,5):body(WHO[e],null);b.f.material.map=b.F.y;b.A[1].rotation.z=2.5;return b.g}
+function model(e,n){if(n>1)return monster(e,n===3).g;if(e>5)return thing(EP[e].prop,3);if(!n){const b=e===5?body(0,5):body(e===0?me?0:1:WHO[e],null);b.f.material.map=b.F.y;b.A[1].rotation.z=2.5;return b.g}
   const g=new T.Group(),a=build(e,null).a;if(e===0)g.add(a.ball.clone());if(e===1)cat3(g,0,0,0).g.rotation.y=0;if(e===2)burger(g,0,0,0);if(e===3){const m=a.mk.m.clone();m.position.set(0,0,0);g.add(m)}
   if(e===4){cy(g,0,0,0,1,2,'#ff8a3c');cy(g,0,.5,0,1.04,1,'#ffffff');cy(g,0,2,0,.75,.3,'#ff8a3c');cy(g,0,2.2,0,.95,.6,'#ffffff');rb(g,0,.62,1,.22,.76,.12,'#e8402c',.03);rb(g,0,.89,1,.76,.22,.12,'#e8402c',.03)}
   if(e===5){const m=a.gift.r.clone();m.visible=true;m.position.set(0,0,0);g.add(m)}return g}
@@ -467,9 +469,9 @@ const SKY=['#7fd3fb','#ffd49a','#e8402c','#a5e6f5','#bfe8ee','#8a5fd0','#d6efd0'
 const lights=(s,k=1)=>{s.add(new T.HemisphereLight(0xffffff,0xb8a890,.78*k));const d=new T.DirectionalLight(0xfff4e0,.82*k);d.position.set(-6,14,12);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-14,right:14,top:14,bottom:-8,near:1,far:45});d.shadow.bias=-.0008;d.shadow.normalBias=.03;s.add(d)};
 const cache={};let use=0,on=null;const drop=s=>s.traverse(o=>{o.geometry?.dispose();o.shadow?.map?.dispose();if(o.material?.map&&!Object.values(fc).includes(o.material.map))o.material.map.dispose()});
 // 무대는 네 곳까지만 들고 있는다
-function build(e,hat){const ks=Object.keys(cache);if(!cache[e]&&ks.length>3){const k=ks.filter(k=>on?.c!==cache[k]).sort((a,b)=>cache[a].u-cache[b].u)[0];drop(cache[k].s);delete cache[k]}
+function build(e,hat,flip){const ks=Object.keys(cache);if(!cache[e]&&ks.length>3){const k=ks.filter(k=>on?.c!==cache[k]).sort((a,b)=>cache[a].u-cache[b].u)[0];drop(cache[k].s);delete cache[k]}
   const si=EP[e].set??e,c=cache[e]=cache[e]||(()=>{const s=new T.Scene(),a={};s.background=new T.Color(SKY[si]).convertSRGBToLinear();lights(s);SET[si](s,a);if(EP[e].prop)place(s,a,EP[e].prop);const b=body(WHO[e],null);b.g.position.set(2.75,0,1.2);b.g.rotation.y=-.42;s.add(b.g);return{s,a,p:[null,b],hat:-2}})();
-  c.u=++use;if(c.hat!==hat){if(c.p[0])c.s.remove(c.p[0].g);const b=c.p[0]=body(0,hat);b.g.position.set(-2.75,0,1.2);b.g.rotation.y=.42;c.s.add(b.g);c.hat=hat}return c}
+  c.u=++use;if(c.hat!==hat){if(c.p[0])c.s.remove(c.p[0].g);const b=c.p[0]=body(0,hat);b.g.position.set(-2.75,0,1.2);b.g.rotation.y=.42;c.s.add(b.g);c.hat=hat}c.p.forEach((b,k)=>{const s=!k===!flip?-1:1;b.g.position.x=s*2.75;b.g.rotation.y=-s*.42});return c}
 const cam=new T.PerspectiveCamera(32,1,.5,80);
 // low: 아래쪽을 메뉴가 가리는 높이. 인물을 그 위에 세우고 땅만 아래로 더 그린다. 낮은 휴대폰에서는 양옆 메뉴에 얼굴이 가리지 않게 조금 멀리서 본다
 function aim(w,h,low=0){const t=Math.tan(16*PI/180),as=w/(h-low),d=Math.max(16.5,(!low?4.75:w>600?5.3:Math.min(7,Math.max(5.3,5.3+(1.3-1/as)*6.3)))/(t*as));cam.fov=32;cam.aspect=as;const vis=2*d*t;cam.position.set(0,4.6,d+1.2);cam.lookAt(0,Math.max(3.4,vis*.5-.9),1.2);if(low)cam.setViewOffset(w,h-low,0,0,w,h);else cam.clearViewOffset()}
@@ -817,12 +819,14 @@ function live(a,t){if(calm)return;if(a.pr){a.pr.children[0].rotation.z=Math.sin(
 let raf=0,open=false,last=0;
 function frame(ms){raf=0;if(!on||!on.el.isConnected)return;raf=requestAnimationFrame(frame);if(document.hidden||R.soft&&ms-last<Math.max(40,R.cost*1.6))return;last=ms;const t=ms/1000,{c,el}=on,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(w!==on.w||h!==on.h){on.w=w;on.h=h;on.low=parseFloat(getComputedStyle(el).paddingBottom)||0;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h)}
   if(c.tick){c.tick(t,w,h);return R.render(c.s,c.cam)}
-  aim(w,h,on.low);c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
+  aim(w,h,on.low);if(on.spots&&on.at!==w+'x'+h){on.at=w+'x'+h;cam.updateMatrixWorld();const at=(x,y)=>{const v=new T.Vector3(x,y,1.2).project(cam);return[(v.x+1)*w/2,(1-v.y)*h/2]};on.spots(c.p.map(({g})=>{const[a,b]=at(g.position.x-2,5.7),[q,r]=at(g.position.x+2,-.1);return[a,b,q-a,r-b]}))}c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
 function still(s,k,w,h,jpg){R.setPixelRatio(1);R.setSize(w,h,false);R.setClearColor(0,0);R.render(s,k);const u=R.domElement.toDataURL(jpg?'image/jpeg':'image/png',.86);if(on)on.w=0;return u}
 const pc={};
 return{
  // 무대를 켠다. el 안에 캔버스를 넣고 움직이기 시작한다
- mount(el,e,hat){calmDown();open=false;el.prepend(R.domElement);on={el,c:build(e,hat),w:0,h:0};if(!raf)raf=requestAnimationFrame(frame)},
+ mount(el,e,hat,spots){calmDown();open=false;el.prepend(R.domElement);on={el,c:build(e,hat,spots&&me),spots,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame)},
+ // 주인공을 바꾼다. 사람이 나오는 그림은 다시 그린다 (미아 스티커는 누가 주인공이어도 미아)
+ hero(k){if(me===k)return;me=k;calmDown();on=null;for(const e in cache){drop(cache[e].s);delete cache[e]}for(const e in pc)if(e[0]!=='s'||e==='s50')delete pc[e]},
  stop(){calmDown();on=null},
  // 토니 방. 자세한 것은 openRoom
  room:openRoom,item:itemPic,special,

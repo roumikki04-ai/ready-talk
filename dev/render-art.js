@@ -12,5 +12,5 @@ const r=await p.evaluate(async()=>{await document.fonts.load('40px "Black Han Sa
   // 섬마다 칸의 가운데, 바닥은 같은 높이에 맞춘다
   const L=[],N=1152;for(let i=0;i<9;i++){const u=A.land(i,N),c=document.createElement('canvas');c.width=c.height=N;const k=c.getContext('2d');k.drawImage(await img(u),0,0);const d=k.getImageData(0,0,N,N).data;let x0=N,x1=0,y0=N,y1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
     if(!y0||!x0||x1===N-1||y1===N-1)throw Error('섬이 칸을 넘어요: '+i);const s=Math.min(1,372*3/(y1-y0))/3;L.push([u,i%3*384+192-(x0+x1)/2*s,(i/3|0)*384+379-y1*s,N*s,N*s])}
-  return{'sky-islands':await sheet(1152,1152,L),'word-quest':await sheet(1650,550,[[A.banner(3300,1100),0,0,1650,550]]),'mind-cards':await sheet(720,468,[[A.cards(2160,1404),0,0,720,468]])}});
+  return{'sky-islands':await sheet(1152,1152,L),'word-quest':await sheet(1650,550,[[A.banner(3300,1100),0,0,1650,550]]),'word-quest-mia':await(async()=>{W.hero(1);const u=A.banner(3300,1100);W.hero(0);return sheet(1650,550,[[u,0,0,1650,550]])})(),'mind-cards':await sheet(720,468,[[A.cards(2160,1404),0,0,720,468]])}});
 for(const k in r){const f=path.join(out,k+'.webp');fs.writeFileSync(f,Buffer.from(r[k].split(',')[1],'base64'));console.log(f,fs.statSync(f).size)}await b.close()})();

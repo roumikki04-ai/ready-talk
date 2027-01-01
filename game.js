@@ -1,6 +1,6 @@
 {
 // 그림: 3D(world.js)가 되면 그것을, 안 되면 평면 그림(art.js)을 쓴다
-const portrait=(k,h,bust)=>W?`<img src="${W.who(k,h,bust)}" alt="">`:`<svg viewBox="${bust?'-84 -290 168 210':'-90 -285 180 295'}" class="still" aria-hidden="true">${person(CAST[k],h,0)}</svg>`;
+const portrait=(k,h,bust)=>W?`<img src="${W.who(k,h,bust)}" alt="">`:`<svg viewBox="${bust?'-84 -290 168 210':'-90 -285 180 295'}" class="still" aria-hidden="true">${person(castOf(k),h,0)}</svg>`;
 const hud=()=>{const v=level(P.xp);for(const e of document.querySelectorAll('.lvn'))e.textContent='Lv.'+v.n;for(const e of document.querySelectorAll('.xpb i'))e.style.width=v.pct+'%';for(const e of document.querySelectorAll('.xpt'))e.innerHTML=`<span class="xpw">경험치 </span>${v.now} / ${v.need.toLocaleString()}`;for(const e of document.querySelectorAll('.job'))e.textContent=v.job;return v};
 // 경험치를 더한다. 레벨이 올랐으면 새 레벨 정보를, 아니면 null을 돌려준다
 // 레벨 기록으로 누적 보상을 계산해 과거 달성분도 한 번씩만 반영한다.
@@ -44,7 +44,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac)resume
 const hush=()=>{sn++;unlit();try{src&&src.stop()}catch{}src=null;try{speechSynthesis.cancel()}catch{}$('p0')?.classList.remove('talk');$('p1')?.classList.remove('talk')};
 // 대사 한 줄을 읽는다. 끝나면 돌아온다. 파일을 못 쓰면 기기 목소리, 그것도 없으면 읽을 시간만큼 기다린다
 async function voice(e,i,slow){hush();const n=sn,L=EP[e].lines[i],p=$('p'+L[0]);let d=1+L[1].length*.06,at=L[1].split(' ').map((w,k,a)=>d*.85*a.slice(0,k).join(' ').length/L[1].length);
-  try{wake();const[ix,b]=await Promise.race([sound(e/6|0),sleep(6000).then(()=>{throw 0})]);if(n!==sn)return;const v=ix[`${e}-${i}${slow?'s':''}`];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,v[0],v[1]);d=v[1];at=v[2]||at}
+  try{if(ME&&voiceOff.has(e+'-'+i))throw 0;wake();const[ix,b]=await Promise.race([sound(e/6|0),sleep(6000).then(()=>{throw 0})]);if(n!==sn)return;const v=ix[`${e}-${i}${slow?'s':''}`];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,v[0],v[1]);d=v[1];at=v[2]||at}
   catch{if(n!==sn)return;try{const u=new SpeechSynthesisUtterance(L[1]);u.lang='en-US';u.rate=slow?.6:.85;speechSynthesis.speak(u)}catch{}}
   light(e,i,at);p?.classList.add('talk');await sleep(d*1000+80);if(n===sn){p?.classList.remove('talk');await sleep(250);if(n===sn)unlit()}}
 function tone(f,t,d,v=.12,ty='triangle'){const c=audioContext();if(!c)return;resumeAudio();try{const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(c.destination);o.onended=()=>{o.disconnect();g.disconnect()};o.start(s);o.stop(s+d)}catch{}}
@@ -96,12 +96,12 @@ const FAR=['in on under','is are am','has have','this that these those','what ho
 const FAR2=[...FAR,...['their my your her his our','can should must may','many much','some any','under behind between above','mouse mice','child children','tooth teeth','foot feet',
   ...'bee flower cherry/cherries peach/peaches potato/potatoes tomato/tomatoes box/boxes shell arm leg marble pancake dish/dishes seed carrot bucket block baby/babies coin book tree sandwich/sandwiches apple ant egg slipper bag boot friend towel paint wave ring line taco onion card eat play swim walk read ride wash/washes help give drink run teach/teaches kick clap jump sleep like work live bite'.split(' ').map(w=>w.includes('/')?w.replace('/',' '):w+' '+w+'s'),
   ...'cook drink wash burn/burning dig/digging come/coming get/getting move/moving walk sing dance/dancing jump clap/clapping run/running play clean sweep hide/hiding work fly shine/shining follow take/taking close/closing smile/smiling eat win/winning help stand dream bite/biting talk go make/making blink push hold sit/sitting rest ski laugh stop/stopping wait look spin/spinning blow speak call draw carry feed wear sleep fall do'.split(' ').map(w=>w.includes('/')?w.replace('/',' '):w+' '+w+'ing'),
-  ...'big/bigger fast slow tall loud red/redder sweet heavy/heavier short strong bright hot/hotter cold long small funny/funnier'.split(' ').map(w=>w.includes('/')?w.replace('/',' '):w+' '+w+'er')].map(s=>s.split(' '))],NEW=new Set(EP.slice(120).flatMap(e=>e.lines.map(l=>l[1])));
+  ...'big/bigger fast slow tall loud red/redder sweet heavy/heavier short strong bright hot/hotter cold long small funny/funnier'.split(' ').map(w=>w.includes('/')?w.replace('/',' '):w+' '+w+'er')].map(s=>s.split(' '))],NEW=new Set([0,1].flatMap(k=>{setHero(k);return EP.slice(120).flatMap(e=>e.lines.map(l=>l[1]))}));setHero(P.me);
 const sim=(a,b,far=FAR)=>{if(a===b)return 1;if(far.some(g=>g.includes(a)&&g.includes(b)))return 0;const x=snd(a),y=snd(b),s=1-lev(x,y)/Math.max(x.length,y.length);return s>=.99?.95:s>=.5?s*.9:0};
 const SMALL=new Set('a an the so very oh wow hmm yum yuck ahoy'.split(' '));
 // 문법의 핵심 단어는 무겁게: not 이나 my/your/her/his 를 틀리면 통과하지 못한다
 // 받아쓰기가 자주 놓치는 이름은 채점하지 않는다
-const NAME=new Set('tony somi popo lala toto'.split(' '));
+const NAME=new Set('tony somi emma popo lala toto'.split(' '));
 const HEAVY={can:2,how:3,this:2,that:2,these:2,those:2,what:3,not:3,my:3,your:3,her:3,his:3,do:2,does:2,have:2,has:2},HEAVY2={...HEAVY,their:2,should:2,must:2,may:2,than:2};
 for(const w of'bigger faster slower taller louder redder sweeter heavier shorter stronger brighter hotter colder longer smaller funnier cooking drinking washing burning digging coming getting moving walking singing dancing jumping clapping running playing cleaning sweeping hiding working flying shining following taking closing smiling eating winning helping standing dreaming biting talking going making blinking pushing holding sitting resting skiing laughing stopping waiting looking spinning blowing speaking calling drawing carrying feeding wearing sleeping falling doing'.split(' '))HEAVY2[w]=2;
 function grade(text,line){const g2=NEW.has(line),far=g2?FAR2:FAR,hv=g2?HEAVY2:HEAVY,T=ws(line),H=ws(text),n=T.length,m=H.length,D=Array.from({length:n+1},()=>Array(m+1).fill(0));
@@ -271,7 +271,7 @@ $('out').onclick=()=>home();
 /* ---- 카드 창 ---- */
 function card(h,b,k=''){picker=null;syncNav();$('card').className=k;$('cin').innerHTML=h;$('ov').hidden=false;$('ov').scrollTop=0;for(const x of $('cin').querySelectorAll('[data-a]'))x.onclick=()=>{b(x.dataset.a,x);syncNav()};$('cin').querySelector('button')?.focus({preventScroll:true})}
 function menu(e){if(!stageOpen(Math.floor(e/6)))return;const s=sts(e),nx=s.findIndex(x=>!x);card(`<h2>${EP[e].t}</h2><p>오늘의 표현: ${EP[e].key}</p>${TAKE.map((t,i)=>`<button class="tk${i===nx?' nx':''}" data-a="${i}"><span><b>${i+1}. ${t[0]}</b><small>${t[1]}</small></span>${star(s[i])}</button>`).join('')}<button class="tk bs" data-a="4" ${s[1]?'':'disabled'}><span><b>보스전: ${BOSSES[e].n}</b><small>${s[1]?'스티커 '+has(e).filter(n=>stk().includes(e*4+n)).length+' / '+has(e).length:"'따라 하기'를 끝내면 나타나요"}</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button><button class="alt" data-a="x">닫기</button>`,a=>a==='x'?dismissPanel():+a===2?role(e):begin(e,+a));picker={e}}
-function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Paperlogy,sans-serif;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:'토니'}</button>`).join('')}</div>`,a=>begin(e,2,+a));if(!S)picker={e,role:true}}
+function role(e){card(`<h2>어떤 역할을 할까요?</h2><div class="row">${[0,1].map(k=>`<button class="alt" data-a="${k}" style="flex:1 1 130px;font-family:Paperlogy,sans-serif;font-size:20px">${portrait(k?WHO[e]:0,k?null:hat())}${k?EP[e].who:heroName()}</button>`).join('')}</div>`,a=>begin(e,2,+a));if(!S)picker={e,role:true}}
 // 그래머 묶음(grammars.js): gof = 스테이지가 속한 그래머, no = 그 안에서 화면에 보이는 번호
 const gof=k=>Math.max(0,GRAMMARS.findIndex(g=>g.ids.includes(k))),no=k=>GRAMMARS[gof(k)].ids.indexOf(k)+1,many=GRAMMARS.length>1,full=k=>(many?GRAMMARS[gof(k)].name+' ':'')+'스테이지 '+no(k),rank_=k=>gof(k)*1e3+no(k);
 // 저장 번호와 화면 순서가 다르므로 그래머별 표시 순서로 첫 미완료 스테이지를 찾는다.
@@ -289,7 +289,7 @@ function finish(){const{e,t}=S;hush();bubble(null);ui([]);$('heard').textContent
   if(t===0){const q=EP[e].quiz;let miss=0;const o=Math.random()<.5?[1,2]:[2,1];return card(`<h2>${q[0]}</h2>${o.map(k=>`<button class="alt" data-a="${k}" style="font:700 22px Paperlogy,sans-serif">${q[k]}</button>`).join('')}<p id="qm"></p>`,(a,x)=>{if(a==='2'){miss=1;soso();x.disabled=true;$('qm').textContent='다시 생각해 봐요!'}else{const up=gain(50);if(!showPrize(up))ding();reward(miss?2:3);end(miss?2:3,[])}})}
   const v=EP[e].lines.map((l,i)=>[l,i]).filter(([l])=>l[0]===S.me).map(([l,i])=>[S.sc[i]||0,i]),avg=Math.round(v.reduce((a,x)=>a+x[0],0)/v.length),n=avg>=85?3:avg>=65?2:1;const q=(P.pts??={})[e]??=[];q[t]=Math.max(q[t]??0,avg);didEp(e,t);end(n,v,avg,reward(n))}
 function end(n,v,avg,gift){const{e,t,me}=S;if(t!==0||!S.up?.bonus)fan();const more=t<3;setTimeout(hud);
-  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n)}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · 토니 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p><span>${levelNotice(S.up).replace(' · ','')}</span><span style="white-space:nowrap">경험치 +${S.got||0}</span></p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:500 20px Paperlogy,sans-serif">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
+  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n)}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · ${heroName()} 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p><span>${levelNotice(S.up).replace(' · ','')}</span><span style="white-space:nowrap">경험치 +${S.got||0}</span></p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:500 20px Paperlogy,sans-serif">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
   ${v.length?`<ul>${v.map(([p,i])=>`<li><span lang="en" data-l="${e}-${i}">${EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')}</span><button data-a="v${i}" aria-label="다시 듣기">${p?rank(p)[1]+' ':''}${p}점 · 듣기</button></li>`).join('')}</ul>`:''}
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
   a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
@@ -447,13 +447,23 @@ function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
   const pick=i=>{G=i;$('plg').textContent=GRAMMARS[i].name;GRAMMARS.forEach((_,k)=>$('go'+(k+1)).setAttribute('aria-pressed',k===i))};
   pick(G);GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>pick(i));
-  if(W)W.mount($('fsc'),0,hat());else $('fsc').innerHTML=stageSVG(0,hat());
+  stand();
   {const m=ms();$('mgo').className='tile'+(m.box?' new':'');$('mgt').textContent=m.box?'선물 왔어요':`미션 ${m.ok.length}/${MISSION.length}`;$('mgo').setAttribute('aria-label',m.box?'오늘의 미션, 특별 선물이 왔어요':`오늘의 미션, 세 개 중 ${m.ok.length}개 끝냄`)}
-  $('rgo').hidden=!W;$('stgo').disabled=!W;$('rgn').textContent=purse().toLocaleString();$('stgo').setAttribute('aria-label',`모은 별 ${purse()}개, 토니 방 가기`);
+  $('rgo').hidden=!W;$('stgo').disabled=!W;$('rgn').textContent=purse().toLocaleString();$('stgo').setAttribute('aria-label',`모은 별 ${purse()}개, ${heroName()} 방 가기`);
   $('book').setAttribute('aria-label',`스티커북, ${ALL}장 중 ${stk().length}장`);$('bki').innerHTML=sticker(54,3);
   $('miniGo').onclick=miniList;
   $('hgo').querySelector('.pic').innerHTML=portrait(0,hat(),1);$('wordGo').querySelector('.pic').innerHTML=sticker(0,2);
   if(W)$('rgo').querySelector('.pic').innerHTML=roomImage(ROOM.find(i=>i.id==='bed'))}
+/* ---- 주인공 고르기 ---- 첫 화면에 선 토니나 미아를 누르면 그 아이가 주인공이 된다. 두 아이의 자리는 그대로이고 모자와 이름표의 별만 옮겨 간다 */
+function stand(){$('fsc').innerHTML='<i id="p0" hidden></i><i id="p1" hidden></i>';
+  if(W)W.mount($('fsc'),0,hat(),L=>L.forEach(([x,y,w,h],k)=>Object.assign($('hero'+(ME?1-k:k)).style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})));
+  else{$('fsc').innerHTML=stageSVG(0,hat(),0,1);$('hero0').style.cssText='left:22%;top:30%;width:26%;height:36%';$('hero1').style.cssText='left:52%;top:30%;width:26%;height:36%'}
+  for(const k of[0,1]){$('hero'+k).setAttribute('aria-pressed',k===ME);$('hero'+k).setAttribute('aria-label',`${k?'미아':'토니'}${k===ME?', 지금 주인공':', 눌러서 주인공으로 고르기'}`)}}
+const heroText=()=>{$('rgo').querySelector('b').textContent=heroName()+' 방';$('gmr').querySelector('small').textContent=heroName()+'가 묻고 선생님이 알려 줘요';document.body.classList.toggle('mia',!!ME)};
+let cheerEnd;
+function chooseHero(k){if(k!==ME){P.me=k;save();setHero(k);W?.hero(k);heroText();for(const e in TH)delete TH[e];front()}
+  ding();const p=$('p0');if(W&&p){p.classList.add('yay');clearTimeout(cheerEnd);cheerEnd=setTimeout(()=>p.classList.remove('yay'),1300)}}
+for(const k of[0,1])$('hero'+k).onclick=()=>chooseHero(k);W?.hero(ME);heroText();
 /* ---- 분장실 ---- 모자를 누르면 바로 쓰고, 다시 누르면 벗는다 */
 function dress(){card(`<h2>분장실</h2><div style="height:150px">${portrait(0,hat(),1).replace('<img','<img style="height:150px"')}</div><div id="hats">${HATS.map((h,i)=>i).sort((a,b)=>won(b)-won(a)||rank_(Math.max(0,a-5))-rank_(Math.max(0,b-5))||a-b).map(i=>{const h=HATS[i],g=won(i);return`<button data-h="${i}" ${g?'':'disabled'} aria-pressed="${P.hat===i}" aria-label="${h.n}${g?'':i<6?` (${full(0)}의 ${i+1}편을 끝내면 열려요)`:` (${full(i-5)}의 여섯 편을 모두 끝내면 열려요)`}">${hatIcon(i)}</button>`}).join('')}</div><button class="alt" data-a="x">닫기</button>`,shut);
   [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h,y=$('ov').scrollTop;P.hat=P.hat===i?-1:i;save();front();panelKind='hats';dress();$('ov').scrollTop=y;$('hats').children[j].focus({preventScroll:true})})}
@@ -464,7 +474,7 @@ const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)
 const petStage=id=>PETEVO[id]?Math.min(5,Math.max(1,rm().evo?.[id]|0)):1,petForm=(i,n=petStage(i.id))=>n>1?PETEVO[i.id][n-2]:[i.n,i.s];
 let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();const i=ITEM(id);if(i?.k==='k'||i?.k==='y'||petStage(id)>1){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(petForm(i)[1]);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}return}shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
 const purseUp=()=>$('rst').textContent=purse();
-const spaceNames=['토니 방','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
+const spaceNames=['','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
 let spaceNo=0,slideBusy=false;
 function spaceAt(n=spaceNo){
   const root=rm();if(!n)return root;
@@ -474,7 +484,7 @@ function otherSpace(i){
   if(i.k==='a'||i.k==='b')return -1;
   return spaceNames.findIndex((_,n)=>n!==spaceNo&&i.id in spaceAt(n).at)
 }
-function room(){reset();page('room');spaceNo=0;purseUp();bank('room');mountSpace()}
+function room(){spaceNames[0]=heroName()+' 방';reset();page('room');spaceNo=0;purseUp();bank('room');mountSpace()}
 function mountSpace(){
   const area=spaceAt();rsel=null;$('rtl').className='';
   $('spaceTitle').textContent=spaceNames[spaceNo];
@@ -497,7 +507,7 @@ function shiftSpace(dir){
   const done=()=>{prev.remove();slideBusy=false};a.onfinish=done;a.oncancel=done
 }
 $('spacePrev').onclick=()=>shiftSpace(-1);$('spaceNext').onclick=()=>shiftSpace(1);
-function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${petForm(i)[1]}</b><small>${i.k==='p'?petStage(i.id)+'단계 · ':''}${petForm(i)[0]}</small>`:rsel==='me'?`<b>토니</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':'토니를 의자나 침대로 끌어 보세요'}</small>`:'<small>빈 곳을 좌우로 밀면 다른 공간으로 이동해요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}const v=$('revo');v.hidden=i?.k!=='p';if(!v.hidden)v.innerHTML=petStage(i.id)<5?`진화 <span>★ ${EVOCOST}</span>`:'진화 완성'}
+function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${petForm(i)[1]}</b><small>${i.k==='p'?petStage(i.id)+'단계 · ':''}${petForm(i)[0]}</small>`:rsel==='me'?`<b>${heroName()}</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':heroName()+'를 의자나 침대로 끌어 보세요'}</small>`:'<small>빈 곳을 좌우로 밀면 다른 공간으로 이동해요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}const v=$('revo');v.hidden=i?.k!=='p';if(!v.hidden)v.innerHTML=petStage(i.id)<5?`진화 <span>★ ${EVOCOST}</span>`:'진화 완성'}
 $('revo').onclick=()=>evolve(ITEM(rsel));
 if($('ract'))$('ract').onclick=()=>{if(RV?.activate?.(rsel))ding()};
 $('rsy').onclick=()=>{RV.hop(rsel);saySt(rsel)};
@@ -573,7 +583,7 @@ function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.las
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
 /* ---- 문법 설명 ---- 토니가 묻고 선생님이 답하는 대화(grammar-talk.js). '다음'을 누를 때마다 물음과 답이 하나씩 나온다. 예문을 누르면 그 대사의 목소리가 나온다 */
 function talk(k=stage){const T=TALK[k];if(!T)return;let n=0;const face=[portrait(0,hat(),1),portrait(7,null,1)],mark=t=>t.replace(/\*(.+?)\*/g,(_,w)=>`<b lang="en">${w.length<15?w.replace(/ /g,'\u00a0'):w}</b>`);
-  const say=(who,t,x='')=>`<div class="gtm${who?'':' me'}"><div class="gtf" aria-hidden="true">${face[who]}</div><div><p class="gtn">${who?'선생님':'토니'}</p><p class="gtb">${mark(t)}</p>${x}</div></div>`;
+  const say=(who,t,x='')=>`<div class="gtm${who?'':' me'}"><div class="gtf" aria-hidden="true">${face[who]}</div><div><p class="gtn">${who?'선생님':heroName()}</p><p class="gtb">${mark(t)}</p>${x}</div></div>`;
   const find=s=>{for(let e=k*6;e<k*6+6;e++){const i=EP[e].lines.findIndex(l=>l[1]===s);if(i>=0)return[e,i]}};
   const more=()=>{const L=$('gtl'),[q,a,...xs]=T[n++],end=n===T.length,at=xs.map(find).filter(Boolean);
     L.insertAdjacentHTML('beforeend',say(0,q)+say(1,a,at.map(([e,i])=>`<button class="gtx" data-x="${e}-${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12-1.5v9a5 5 0 0 0 0-9zm0-4.3v2.2a7 7 0 0 1 0 13.2v2.2a9 9 0 0 0 0-17.6z"/></svg><span><span lang="en"></span><small>${EP[e].lines[i][2]}</small></span></button>`).join('')));
