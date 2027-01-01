@@ -257,15 +257,34 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #wbTalk{font-size:21px}
 #wbTalk.recording{background:#6038a8;box-shadow:0 5px #392266}
 @media(max-height:660px){#wbImage{font-size:64px}#wbPanel{padding-top:8px}#wbScene{height:26dvh}.wbTop button{min-height:36px}}
-#wordLevels h2{font:400 25px/1.2 "Black Han Sans",sans-serif;margin:6px 0 16px}
-#wbLevels{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 12px;padding-bottom:16px}
-#wbLevels button{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;min-height:clamp(76px,13dvh,108px);padding:8px 10px;gap:2px 6px;border-radius:19px;background:#f0edf5;color:#615975;box-shadow:0 5px #ccc4d8;opacity:1}
-#wbLevels span{grid-row:span 2;font-size:clamp(21px,7vw,34px)}
-#wbLevels b{font:400 clamp(20px,5.6vw,28px)/1.2 "Black Han Sans",sans-serif}
-#wbLevels small{font-size:15px}
-#wbLevels #wbFirst{background:#5930a4;color:white;box-shadow:0 5px #341960}
-#wbFirst b{color:#ffde58}
-
+/* 단어 배틀 · 하늘섬 */
+#wordLevels{background:radial-gradient(ellipse at 50% 28%,#e1fbff88,transparent 65%),linear-gradient(#63c8ff,#a3edff 57%,#7dd9fa);position:relative;isolation:isolate;overflow:hidden}
+#wordLevels .wbTop{display:grid;grid-template-columns:1fr auto 1fr;padding:10px clamp(10px,3vw,28px);box-shadow:0 4px 0 #39327433}
+#wordLevels .wbTop h1{color:white;font-size:clamp(23px,5.8vw,34px);text-shadow:0 3px #100e2c}
+#wbHome{justify-self:start;padding:6px 10px;font-size:clamp(13px,3.5vw,16px)}
+#wbWallet{justify-self:end;border-radius:24px;background:#1e1834;padding:6px 11px;font-size:clamp(15px,4vw,21px)}
+#wordLevels .wbWrap{max-width:780px;position:relative;padding:clamp(12px,3vw,22px) clamp(10px,3vw,24px) 28px;container-type:inline-size}
+.wbCloud{position:absolute;width:26%;height:5%;background:white;border-radius:80px;left:-11%;top:38%;z-index:-1;opacity:.62;box-shadow:0 8px #e4faff}
+.wbCloud:before,.wbCloud:after{content:"";position:absolute;background:white;border-radius:50%;bottom:0;width:46%;aspect-ratio:1;left:13%}
+.wbCloud:after{left:48%;width:35%}
+.wbCloud.right{top:63%;right:-14%;left:auto;transform:scale(.86)}
+.wbCloud.low{top:91%;left:-8%;transform:scale(.65)}
+#wbFirst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi;width:100%;aspect-ratio:2.65;position:relative;isolation:isolate;background:#9cefff url("word-quest.webp") center right/cover no-repeat;border:clamp(3px,.75cqi,6px) solid white;border-radius:6cqi;box-shadow:0 1.1cqi #338acb,0 2cqi 3cqi #26477935;padding:0 56% 0 0}
+#wbFirst:active{transform:translateY(3px);box-shadow:0 2px #338acb}
+#wbFirst b{font:400 8.4cqi/1 "Black Han Sans",sans-serif;color:#37236a;-webkit-text-stroke:1.45cqi white;paint-order:stroke fill;text-shadow:0 1cqi #93bbe8;white-space:nowrap}
+#wbFirst small{background:linear-gradient(#ff6650,#ea3321);border:.65cqi solid #fff;border-radius:20cqi;color:white;box-shadow:0 .8cqi #a72e32,0 1.1cqi 1cqi #44205044;font:400 4.2cqi/1 "Black Han Sans",sans-serif;padding:2.3cqi 3.6cqi 1.9cqi;white-space:nowrap}
+#wbFirst small:after{content:"";display:inline-block;margin-left:1.7cqi;border:1.45cqi solid transparent;border-right:0;border-left:2.25cqi solid #ffea72}
+#wordLevels h2{display:flex;align-items:center;justify-content:center;gap:3cqi;margin:5cqi 0 1.4cqi;color:#28346b;font:400 clamp(18px,4.3cqi,27px)/1.2 "Black Han Sans",sans-serif}
+#wordLevels h2:before,#wordLevels h2:after{content:"";width:15%;height:4px;background:radial-gradient(circle,#fff 2px,transparent 2.2px) center/10px 4px}
+#wbLevels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;row-gap:3.3cqi}
+#wbLevels .route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wbLevels button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;background:none;padding:0;box-shadow:none;opacity:1;transform:none;color:#302752}
+#wbLevels button:disabled{cursor:default}
+#wbLevels .isle{display:block;width:26cqi;aspect-ratio:1;background:url("sky-islands.webp") var(--land) / 300% 300% no-repeat;filter:drop-shadow(0 1.1cqi .65cqi #2167a73b)}
+#wbLevels b{margin-top:-1.9cqi;position:relative;display:flex;align-items:center;justify-content:center;gap:1cqi;font:400 clamp(15px,4.1cqi,26px)/1.1 "Black Han Sans",sans-serif;white-space:nowrap;background:#fff;border-radius:20cqi;padding:.95cqi 2.5cqi .8cqi;box-shadow:0 .65cqi #549dc9}
+#wbLevels b:before{content:"🔒";font-size:.74em}
+#wbLevels small{color:#254265;font:700 clamp(12px,3cqi,17px)/1.2 Paperlogy,sans-serif;margin-top:1.55cqi}
+@media(prefers-reduced-motion:no-preference){#wbFirst small{animation:questBounce 3.4s ease-in-out infinite}@keyframes questBounce{0%,80%,100%{transform:none}88%{transform:translateY(-.8cqi)}94%{transform:translateY(-.2cqi)}}}
 #miniGo{background:#24bfa2}
 #mini,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
 #mindBoard{display:grid}
@@ -367,18 +386,21 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 </main>
 <main id="wordLevels" hidden>
   <div class="wbTop"><button id="wbHome">처음으로</button><h1>Word Battle</h1><b id="wbWallet"></b></div>
-  <section class="wbWrap"><h2>레벨을 골라요!</h2>
+  <section class="wbWrap">
+    <i class="wbCloud" aria-hidden="true"></i><i class="wbCloud right" aria-hidden="true"></i><i class="wbCloud low" aria-hidden="true"></i>
+    <button id="wbFirst"><b>레벨 1</b><small>시작하기</small></button>
+    <h2>하늘섬 탐험 지도</h2>
     <div id="wbLevels">
-      <button id="wbFirst"><span aria-hidden="true">⚔️</span><b>레벨 1</b><small>시작하기</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 2</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 3</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 4</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 5</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 6</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 7</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 8</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 9</b><small>준비 중</small></button>
-      <button disabled><span aria-hidden="true">🔒</span><b>레벨 10</b><small>준비 중</small></button>
+      <svg class="route" aria-hidden="true" viewBox="0 0 300 340" preserveAspectRatio="none"><path d="M50 38 Q100 6 150 38 T250 38 C304 43 303 138 250 151 Q200 117 150 151 T50 151 C-3 165 -3 253 50 266 Q100 232 150 266 T250 266" stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="1 7" fill="none"/></svg>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:0% 0%"></span><b>레벨 2</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:50% 0%"></span><b>레벨 3</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:100% 0%"></span><b>레벨 4</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:0% 50%"></span><b>레벨 7</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:50% 50%"></span><b>레벨 6</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:100% 50%"></span><b>레벨 5</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:0% 100%"></span><b>레벨 8</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:50% 100%"></span><b>레벨 9</b><small>준비 중</small></button>
+      <button disabled><span class="isle" aria-hidden="true" style="--land:100% 100%"></span><b>레벨 10</b><small>준비 중</small></button>
     </div>
   </section>
 </main>
