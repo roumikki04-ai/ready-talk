@@ -910,6 +910,114 @@ function fishing(el,{hat=null,land=0,turn=0,at}){calmDown();
     grab:i=>new Promise(res=>{const f=F[i];if(!f)return res();f.state='still';act={f,res,from:hp.clone()}}),
     flee(i){const f=F[i];if(!f)return;f.no=pt;f.state='still';setTimeout(()=>{if(F.includes(f)){f.state='flee';f.dir=f.x>0?1:-1}},600)},
     goal:()=>new Promise(res=>{F.filter(f=>f.state==='swim').forEach(f=>{f.state='flee'});cheer=pt+2.4;for(let i=0;i<3;i++)setTimeout(()=>on?.c===c&&pop(x0+(i-1)*1.6,3.6,12,['#ffe93d','#ff8ad0','#7ee0ff','#ffffff'],.22),i*350);setTimeout(res,1500)})}}
+/* ---- 차곡차곡 ---- 책장에서 영어 나무토막을 뽑아 하늘섬 위의 탑에 올린다. 규칙과 글자는 game.js 의 towerStart
+   ask(문장들) 책장에 새 토막을 꽂는다 / hover(i) 손댄 토막이 살짝 나온다 / pull(i) 뽑아서 탑에 올린다 / miss(i,실수) 도로 꽂고 탑이 더 기운다 / fall() 무너진다 / win() 별과 만세
+   pull, miss, fall, win 은 끝나면 풀리는 약속을 돌려준다. 누르는 칸은 토막 위에 얹은 버튼이라서 at(i, 가운데x, 가운데y, 너비, 높이) 로 자리를 알려 준다
+   room(옆으로 나누는지) 은 위쪽 문제 칸이 가리는 높이(px), knock(세기) 는 나무가 부딪칠 때마다 부른다 */
+const PW=4.8,PH=.92,PD=2.6,PLANKC=['#ffb432','#ff8069','#3fd0c6'];
+// 나무토막. 가운데가 (0,0,0). 글자가 있으면 앞면에 새긴다
+const grain=(w,h,f)=>pic(w,h,k=>{k.lineWidth=3;for(let y=-h*.2,i=0;y<h*1.2;y+=h*.085,i++){k.strokeStyle=`rgba(92,44,16,${.1+i*7%5*.035})`;k.beginPath();k.moveTo(0,y);for(let x=0;x<=w;x+=w/16)k.lineTo(x,y+Math.sin(x/w*7+i*.6)*h*.035+Math.sin(x/w*17+i*1.9)*h*.014);k.stroke()}f?.(k)});
+function plank(p,w,h,d,c,text,tx){const g=G(p);rb(g,0,-h/2,0,w,h,d,c,.07);
+  const face=(tex,w,h,x,y,z,rx,ry)=>{const m=card(g,x,y,z,w,h,tex);m.rotation.set(rx,ry,0);return m};
+  face(text?grain(1060,190,k=>{k.fillStyle='#2b1a33';k.textAlign='center';k.textBaseline='middle';const f=z=>k.font='900 '+z+'px PaperlogyBlack,Paperlogy,"Arial Black",sans-serif',ws=text.split(' ');let z=104,ls=[text];f(z);
+    // 한 줄로 작아지면 두 줄로 나눈다
+    const one=k.measureText(text).width;if(one>1000&&one<1260)f(z=104*1000/one);else if(one>1260){let best=1e9;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(k.measureText(a).width,k.measureText(b).width);if(m<best){best=m;ls=[a,b]}}z=Math.min(86,104*1000/best);if(ls.length<2)z=104*1000/one;f(z)}
+    ls.forEach((s,i)=>k.fillText(s,530,97+(i-(ls.length-1)/2)*z*.98))}):tx,w-.12,h-.12,0,0,d/2+.006,0,0);
+  if(tx){face(tx,w-.12,d-.12,0,h/2+.006,0,-PI/2,0);for(const s of[-1,1])face(tx,d-.12,h-.12,s*(w/2+.006),0,0,0,s*PI/2)}
+  return g}
+function tower(el,{hat=null,land=0,at,room:pad,knock}){calmDown();
+  const s=new T.Scene(),L=LANDS[land%LANDS.length],few=!!R.soft,c={s,cam:new T.PerspectiveCamera(28,1,1,160),pap:[],off(){}},V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mix=(a,b,p)=>a+(b-a)*p,smooth=p=>p*p*(3-2*p),cl=p=>Math.max(0,Math.min(1,p));
+  s.background=new T.Color(L.sky).convertSRGBToLinear();lights(s);s.traverse(o=>{if(o.isDirectionalLight)o.shadow.camera.bottom=-12});
+  const sky=new T.Mesh(new T.PlaneGeometry(260,110),new T.MeshBasicMaterial({map:pic(8,256,k=>{const g=k.createLinearGradient(0,0,0,256);g.addColorStop(.2,'#4aa8f0');g.addColorStop(.5,L.sky);g.addColorStop(.68,'#f2fbff');k.fillStyle=g;k.fillRect(0,0,8,256)}),depthWrite:false}));sky.renderOrder=-1;s.add(sky);
+  // 하늘섬: 잔디, 흙, 밑으로 갈수록 좁은 바위
+  const isle=(x,y,z,w,d,k)=>{const g=G(s,x,y,z);rb(g,0,-.7,0,w,.7,d,L.grass,.16);rb(g,0,-1.1,0,w-.15,.6,d-.15,L.edge,.14);rb(g,0,-2.6*k,0,w*.88,2.6*k-.6,d*.86,'#b07a4a',.3);rb(g,w*.05,-4.3*k,0,w*.6,2.2*k,d*.6,'#96623a',.3);rb(g,-w*.06,-5.6*k,0,w*.3,1.6*k,d*.34,'#7d4f2e',.25);return g};
+  const E={x:7.6,f:4.1,b:-7.5,y:-.5},I=isle(0,E.y,(E.f+E.b)/2,E.x*2,E.f-E.b,1);
+  for(const[x,z,i]of few?[[-5.6,-3,0],[5.9,-4.6,1]]:[[-5.6,-3,0],[5.9,-4.6,1],[-2.4,-6.1,2],[3,-6.4,3],[-6.4,.6,5]])L.deco(G(I,x,0,z-(E.f+E.b)/2),i);
+  if(!few){for(const[x,y,z,w]of[[-13,-1,-20,6],[15,3,-26,7],[-16,9,-30,6]]){const g=isle(x,y,z,w,4,.7);L.deco(G(g,-.6,0,0),w>6?1:0)}
+    for(let i=0;i<7;i++){const g=G(I,-4.6+i*1.5,0,5.15+i%2*.25);for(let k=0;k<5;k++)ball(g,Math.cos(k*1.257)*.14,.34+Math.sin(k*1.257)*.14,0,.1,['#ffffff','#ff8fb8','#ffe27a'][i%3]);ball(g,0,.34,.07,.08,'#ff9a2e');cy(g,0,0,0,.03,.3,'#3f9d4a')}}
+  const clouds=Array.from({length:few?4:9},(_,i)=>({g:cloud(s,0,-3+i*2.3,-13-i%3*5,.9+i%3*.4),x:(i*17)%44-22,v:.12+i%3*.08}));
+  // 탑: 돌 받침 위에 나무토막. Y 는 살짝 돌려서 옆면도 보이게 한다
+  const Y=G(s,-.5,0,0,.3),wood=grain(512,128),WOOD=['#dca469','#cf9358','#e6b47c','#d69c60'];cy(Y,0,E.y,0,3.3,.3,'#8e9bb0',3.2,40);cy(Y,0,E.y+.28,0,3.05,.22,'#b9c4d4',2.95,40);
+  const lay=[],put=(ps,o={})=>{const i=lay.length,r=Math.sin(i*12.9+land)*.5+.5;const l={ps,g:G(Y),r:i?r*2-1:0,y:0,...o};for(const q of ps)l.g.add(q.g);lay.push(l);return l};
+  const piece=(w,d,c,g,x=0,z=0)=>{g.position.set(x,0,z);return{g,h:[w/2,PH/2,d/2],x,z}};
+  for(let i=0;i<3;i++){const ps=[];if(i%2)for(let k=-1;k<2;k++)ps.push(piece(1.5,PD,0,plank(Y,1.5,PH,PD,WOOD[(k+2+i)%4],'',wood),k*1.56+Math.sin(k*5+i)*.03,Math.sin(k*9)*.07));else for(const k of[-.5,.5])ps.push(piece(PW,1.24,0,plank(Y,PW,PH,1.24,WOOD[(i+k+.5)%4],'',wood),Math.sin(k*7+i)*.07,k*1.32));put(ps,{y:calm?0:5+i*3.2,v:0})}
+  // 책장
+  const S=G(s),SW=5.5,DY=1.13,SHC='#a8683a';for(const e of[-1,1])rb(S,e*(SW/2-.15),-1.86,-1.42,.3,3.84,2.84,SHC,.08);for(let i=0;i<4;i++)rb(S,0,-1.78+i*DY,-1.42,SW-.3,.16,2.74,i%3?'#bd7d49':'#c98a54',.04);rb(S,0,-1.8,-2.8,SW-.2,3.6,.14,'#6e3f22',.04);S.traverse(o=>{if(o.isMesh)o.castShadow=false});
+  if(!few)for(const e of[-1,1]){const m=card(S,e*(SW/2-.15),.06,.006,.26,3.7,wood);m.scale.x=1}
+  const slot=i=>-1.62+(2-i)*DY+PH/2;
+  // 주인공이 탄 노란 승강기. 탑 꼭대기를 따라 올라간다
+  const LX=3.35,Lf=G(s,LX,0,.35),b=body(0,hat),cab=G(Lf);rb(Lf,0,E.y,0,1.7,.32,1.5,'#4b4366',.08);const pole=cy(Lf,0,0,0,.2,1,'#aab4c6');cy(Lf,0,E.y+.3,0,.34,.5,'#6d6590');
+  rb(cab,0,-.2,0,1.75,.22,1.5,'#ffc928',.06);for(const e of[-1,1]){rb(cab,e*.8,0,.66,.1,.72,.1,'#ff9a2e',.03);rb(cab,e*.8,0,-.66,.1,.72,.1,'#ff9a2e',.03)}rb(cab,0,.64,.66,1.75,.12,.14,'#ffc928',.04);rb(cab,0,.3,.66,1.7,.09,.09,'#ffc928',.03);const man=G(cab,0,0,0,-.5);b.g.scale.setScalar(.47);man.add(b.g);
+  // 먼지와 색종이
+  const HAZE=new T.MeshPhongMaterial({color:new T.Color('#fff1d8').convertSRGBToLinear(),transparent:true,opacity:.55,depthWrite:false}),bits=[],pop=(x,y,z,n,cs,sz,up,sp,d=.7)=>{if(calm)return;for(let i=0;i<(few?n>>1:n);i++){const a=i*PI*2/n+.3,m=rb(s,x,y,z,sz,sz,sz,cs[i%cs.length],sz*.35);m.castShadow=false;bits.push({m,x:Math.cos(a)*sp*(.7+i%3*.25),y:up*(.6+i%4*.25),z:Math.sin(a)*sp*.6,t:0,d:d*(.8+i%3*.2),s:0})}},
+    dust=(p,w=2.3)=>{if(calm)return;for(let i=0;i<(few?5:12);i++){const e=i%2?1:-1,m=ball(s,p.x+e*w*(.5+i%5*.11),p.y,p.z+.6+i%3*.4,.11+i%3*.05,HAZE);m.castShadow=false;bits.push({m,x:e*(1+i%4*.5),y:.5+i%3*.3,z:.6,t:0,d:.55,s:1})}},CONF=['#ffe93d','#ff8ad0','#7ee0ff','#ffffff','#8ef08a'];
+  let cards=[],pt=0,A=0,Av=0,slip=0,misses=0,q=0,qv=0,fy=2.6,zoom=7.3,cheer=0,fly=null,bodies=null,topple=null,won=null,star=null,size='',ready=false,lift=0,Z={},acc=0,bodyEnd=null;
+  const v=V(),v2=V(),tn=Math.tan(14*PI/180),PITCH=.17,LEAN=[0,.07,.15,.25];
+  // n번째 층의 자리: 아래층부터 조금씩 더 기울여 쌓는다
+  const spot=n=>{let x=0,y=0,a=0;const N=Math.max(lay.length,1),H=PH*(1-q);for(let i=0;i<=n;i++){const l=lay[i],r=l?l.r:0;a=A*Math.pow(i/N,.8);x-=Math.sin(a)*H;y+=Math.cos(a)*H;if(i===n)return{x:x+Math.sin(a)*H/2-(i?slip*(.07*i/N+r*.13):0)+r*.05,y:y-Math.cos(a)*H/2,a:a+(i?slip*r*.012:0),yaw:r*(.05+slip*.035)}}};
+  const topY=()=>lay.length*PH;
+  function layout(w,h){const side=w>h*1.25,top=pad?.(side)||0,x0=side?w/2:0,rw=side?w/2:w,sh=.69,sw=Math.max(150,Math.min(rw-(side?rw*.08:10),600,(side?h-top-14:h*.37)/sh)),sy=side?top+(h-top)/2:h-sw*sh/2-6,
+      r=side?{x:0,y:6,w:w/2-sw*.13,h:h-12}:{x:0,y:top,w,h:h-top-sw*(sh+.06)-6};Z={sc:Z.sc,w,h,side,sw,sx:x0+rw/2,sy,r,ds:SW*h/(2*tn*sw)}}
+  /* 무너질 때의 물리: 토막마다 따로 떨어지고 구르며, 바닥과 다른 토막에 부딪친다 */
+  const floor=(x,z)=>Math.hypot(x,z)<3?0:Math.abs(x-.5)<E.x&&z<E.f&&z>E.b?E.y:-99;
+  function free(){const w0=topple.w;bodies=[];for(const l of lay)for(const p of l.ps){Y.attach(p.g);const[a,h,d]=p.h,m=a*h*d/2.9+.35,I=[h*h+d*d,a*a+d*d,a*a+h*h].map(z=>3/(m*z)),y=p.g.position.y,n=lay.indexOf(l)/lay.length,B={g:p.g,p:p.g.position,q:p.g.quaternion,v:V(-w0*y*n,-w0*n*1.1,(l.r)*1.1*n),w:V(l.r*.8*n,l.r*n,w0*(.5+n)),m,I,c:[],s:[],r:Math.hypot(a,h,d)};
+      for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1])B.c.push(V(i*a,j*h,k*d));
+      const na=Math.max(1,Math.round(a/.6)),nd=Math.max(1,Math.round(d/.6));for(let i=0;i<na;i++)for(let k=0;k<nd;k++)B.s.push({o:V(na>1?mix(-a+.46,a-.46,i/(na-1)):0,0,nd>1?mix(-d+.46,d-.46,k/(nd-1)):0),w:V()});bodies.push(B)}}
+  const qi=new T.Quaternion(),u=V(),n3=V(),rv=V(),tt=V(),inv=(B,x,o)=>{qi.copy(B.q).conjugate();o.copy(x).applyQuaternion(qi);o.x*=B.I[0];o.y*=B.I[1];o.z*=B.I[2];return o.applyQuaternion(B.q)},velAt=(B,r,o)=>o.copy(B.w).cross(r).add(B.v),
+    give=(B,r,j,n)=>{B.v.addScaledVector(n,j/B.m);B.w.add(inv(B,u.copy(r).cross(n),u).multiplyScalar(j))},eff=(B,r,n)=>{const k=inv(B,u.copy(r).cross(n),u).cross(r).dot(n);return 1/B.m+k},rb1=V(),UP=V(0,1,0),ra=V(),rc=V();
+  let hush0=0;const bang=f=>{if(f>1.6&&pt-hush0>.045){hush0=pt;knock?.(Math.min(1,f/9))}};
+  function step(dt,age){const damp=age>1.6?Math.exp(-dt*3.5):Math.exp(-dt*.25);
+    for(const B of bodies){B.v.y-=17*dt;B.v.multiplyScalar(damp);B.w.multiplyScalar(damp);B.p.addScaledVector(B.v,dt);const w=B.w.length();if(w>1e-4){qi.setFromAxisAngle(tt.copy(B.w).divideScalar(w),w*dt);B.q.premultiply(qi).normalize()}
+      let deep=0;for(const o of B.c){ra.copy(o).applyQuaternion(B.q);const x=B.p.x+ra.x,z=B.p.z+ra.z,pen=floor(x,z)-B.p.y-ra.y;if(pen<=0||pen>1.1)continue;deep=Math.max(deep,pen);velAt(B,ra,rv);if(rv.y<0){bang(-rv.y);const j=-(rv.y<-1.2?1.28:1)*rv.y/eff(B,ra,UP);give(B,ra,j,UP);velAt(B,ra,rv);rv.y=0;const sl=rv.length();if(sl>.001){tt.copy(rv).divideScalar(-sl);give(B,ra,Math.min(.55*j,sl/eff(B,ra,tt)),tt)}}}
+      B.p.y+=deep*.6;for(const o of B.s)o.w.copy(o.o).applyQuaternion(B.q).add(B.p)}
+    for(let i=0;i<bodies.length;i++)for(let k=i+1;k<bodies.length;k++){const P=bodies[i],Q=bodies[k];if(P.p.distanceTo(Q.p)>P.r+Q.r)continue;
+      for(const a of P.s)for(const e of Q.s){n3.subVectors(e.w,a.w);const d2=n3.lengthSq();if(d2>=.8464||d2<1e-6)continue;const d=Math.sqrt(d2);n3.divideScalar(d);ra.subVectors(a.w,P.p).addScaledVector(n3,.46);rc.subVectors(e.w,Q.p).addScaledVector(n3,-.46);
+        velAt(Q,rc,rv).sub(velAt(P,ra,rb1));const vn=rv.dot(n3);if(vn<0){bang(-vn*.8);const j=-1.1*vn/(eff(P,ra,n3)+eff(Q,rc,n3));give(P,ra,-j,n3);give(Q,rc,j,n3);tt.copy(rv).addScaledVector(n3,-vn);const sl=tt.length();if(sl>.01){tt.divideScalar(-sl);const f=Math.min(.35*j,sl/(eff(P,ra,tt)+eff(Q,rc,tt)));give(P,ra,-f,tt);give(Q,rc,f,tt)}}
+        const fix=(.92-d)*.12;P.p.addScaledVector(n3,-fix);Q.p.addScaledVector(n3,fix)}}}
+  c.tick=(t,w,h)=>{const dt=Math.min(.05,Math.max(0,t-(pt||t)));pt=t;if(size!==w+'x'+h){size=w+'x'+h;layout(w,h)}
+    // 탑의 흔들림은 용수철처럼. 많이 틀릴수록 더 기울고 더 크게 흔들린다
+    const goal=LEAN[misses]+(calm?0:Math.sin(t*1.7)*(.004+misses*.007));
+    if(topple&&!bodies){topple.w+=(1.2+topple.w*4.2)*dt;A+=topple.w*dt;if(A>.62||calm){free();topple.t=t;if(calm)for(let i=0;i<420;i++)step(1/120,i/120)}}
+    else if(calm){A=goal;q=0;slip=misses}else{const k=Math.max(1,Math.ceil(dt*60));for(let i=0;i<k;i++){const e=dt/k;Av+=((goal-A)*70-Av*4.2)*e;A+=Av*e;qv+=(-q*420-qv*15)*e;q+=qv*e}slip+=(misses-slip)*Math.min(1,dt*7)}
+    if(!bodies)lay.forEach((l,i)=>{if(l.y>0){l.v-=42*dt;l.y=Math.max(0,l.y+l.v*dt);if(!l.y){qv+=.5;Y.localToWorld(v.set(0,i*PH,0));dust(v);knock?.(.5)}}const o=spot(i);l.g.position.set(o.x,o.y+l.y,slip*l.r*.05);l.g.rotation.set(0,o.yaw,o.a)});
+    else if(!calm){acc+=dt;for(let i=0;acc>=1/120&&i<8;i++){acc-=1/120;step(1/120,t-topple.t)}if(acc>.1)acc=0}
+    if(bodies&&bodyEnd&&(calm||t-topple.t>2.3)){bodyEnd();bodyEnd=null}
+    // 카메라: 꼭대기를 따라 올라가고, 무너지면 내려오고, 다 쌓으면 물러나 탑 전체를 본다
+    const ty=topY(),k=ready&&!calm?Math.min(1,dt*2.6):1;fy+=((bodies?1.5:won?ty/2+.6:Math.max(2.2,ty-.75))-fy)*(bodies?k*1.3:k);zoom+=((won?ty+4.2:topple?8.2:7.3)-zoom)*k;ready=true;
+    const r=Z.r,sc=Math.min(r.h/zoom,r.w/(topple?10.5:9.1),Z.sw/SW*.7),sc2=Z.sc=Z.sc&&!calm?Z.sc+(sc-Z.sc)*Math.min(1,dt*4):sc,d=h/(2*tn*sc2),C=c.cam,cx=r.x+r.w/2,cy0=r.y+r.h/2;
+    C.aspect=w/h;C.position.set(-.05,fy+d*Math.sin(PITCH),d*Math.cos(PITCH));C.lookAt(-.05,fy,0);C.setViewOffset(w,h,w/2-cx,h/2-cy0,w,h);C.updateMatrixWorld();
+    sky.position.set(0,fy-6,-46);
+    const e=2*tn*Z.ds/h;S.position.copy(C.localToWorld(v.set((Z.sx-cx)*e,-(Z.sy-cy0)*e,-Z.ds)));if(Z.side)S.quaternion.copy(C.quaternion);else S.quaternion.identity();S.updateMatrixWorld();
+    for(const o of clouds){if(!calm)o.x+=dt*o.v;if(o.x>24)o.x-=48;o.g.position.x=o.x}
+    // 책장의 토막
+    for(const o of cards){if(o.gone)continue;const a=o.t0==null?o.t0=t:0,p=calm?1:cl((t-o.t0-o.i*.09)/.42);let z=mix(-2.9,.1,1-Math.pow(1-p,3)),x=0,rz=0;o.out+=((o.hot&&!o.off&&!fly?.45:0)-o.out)*Math.min(1,dt*14);z+=o.out-(o.off?.3*cl((t-o.no-.55)*4):0);
+      if(o.no>0&&!calm){const q=(t-o.no)/.55;if(q<1){z+=Math.sin(q*PI)*.9;x=Math.sin(q*PI*6)*.1*(1-q);rz=Math.sin(q*PI*5)*.03}}
+      o.g.visible=p>0;o.g.position.set(x,slot(o.i),z-PD/2);o.g.rotation.set(0,0,rz);S.localToWorld(v.set(0,slot(o.i),.15));v2.copy(v).project(C);const pz=h/(2*tn*-C.worldToLocal(v).z);at(o.i,(v2.x+1)*w/2,(1-v2.y)*h/2,PW*pz,PH*pz)}
+    // 뽑힌 토막: 책장에서 나와 탑 위로 날아가 툭 떨어진다
+    if(fly){const f=fly,g=f.g,p=t-(f.t??=t),n=lay.length,o=spot(n),T1=.24,T2=.92,T3=1.12;
+      if(!f.a){Y.attach(g);f.a=g.position.clone();f.q=g.quaternion.clone();Y.updateMatrixWorld();f.b=f.a.clone().add(V(0,.25,2.1).applyAxisAngle(UP,-.3))}
+      const e1=qi.setFromEuler(new T.Euler(0,0,o.a)),H=1.25;
+      if(calm)g.position.set(o.x,o.y,0);
+      else if(p<T1)g.position.lerpVectors(f.a,f.b,smooth(p/T1));
+      else if(p<T2){const q=smooth((p-T1)/(T2-T1));g.position.set(mix(f.b.x,o.x,q),mix(f.b.y,o.y+H,q)+Math.sin(q*PI)*.9,mix(f.b.z,0,q*q));g.quaternion.copy(f.q).slerp(e1,q);g.rotateZ(Math.sin(q*PI)*-.22);g.rotateX(Math.sin(q*PI)*.3)}
+      else{const q=cl((p-T2)/(T3-T2));g.position.set(o.x,o.y+H*(1-q*q),0);g.quaternion.copy(e1)}
+      if(calm||p>=T3){fly=null;g.position.set(0,0,0);g.quaternion.identity();put([{g,h:[PW/2,PH/2,PD/2]}]);q=0;qv+=1.15;Av+=(n%2?-1:1)*(.16+misses*.1);Y.localToWorld(v.set(o.x,o.y-PH/2,0));dust(v);cheer=t+.95;const g1=lay[n].g;g1.position.set(o.x,o.y,0);g1.rotation.set(0,o.yaw,o.a);knock?.(1);f.res()}}
+    // 주인공
+    const ly=bodies||topple?lift:Math.max(.1,ty-1.9);lift+=((ready&&lift?ly:ly)-lift)*(lift&&!calm?Math.min(1,dt*3):1);cab.position.y=lift;pole.scale.y=Math.max(.05,lift-E.y-.2);pole.position.y=(lift+E.y-.2)/2;
+    const yay=t<cheer||won,fear=!yay&&(topple||misses>1);pose(b,t,{contains:n=>n==='yay'&&!!yay},0);if(fear){const z=calm?0:Math.sin(t*(topple?26:13))*(topple?.16:.07);b.A[0].rotation.z=-2.2+z;b.A[1].rotation.z=2.2+z;b.h.rotation.z=z*.7;b.f.material.map=b.F.t}man.rotation.y=yay?-.15:fear?-.75:-.5;cab.rotation.z=calm||bodies?0:Math.sin(t*1.3)*.008;
+    if(star){const p=cl((t-star.t)/.7),q=p<1?1-Math.pow(1-p,3):1;star.g.position.y=mix(ty+6,ty+1.05,q)+(p<1||calm?0:Math.sin(t*3)*.1);star.g.rotation.y=calm?0:t*2.2;star.g.scale.setScalar(calm?1:mix(.2,1,q))}
+    for(const o of bits){o.t+=dt;const p=o.t/o.d;if(!o.s)o.y-=7*dt;else o.x*=1-dt*3;o.m.position.x+=o.x*dt;o.m.position.y+=o.y*dt;o.m.position.z+=o.z*dt;if(!o.s){o.m.rotation.x+=dt*7;o.m.rotation.z+=dt*5}o.m.scale.setScalar(Math.max(.01,o.s?Math.sin(Math.min(1,p*.85+.15)*PI)*1.3:1-p*p))}
+    for(let i=bits.length;i--;)if(bits[i].t>=bits[i].d){s.remove(bits[i].m);bits[i].m.geometry.dispose();bits.splice(i,1)}};
+  RC=c;el.prepend(R.domElement);on={el,c,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame);
+  return{
+    ask(list){for(const o of cards)if(!o.gone){S.remove(o.g);o.g.traverse(m=>{m.geometry?.dispose();if(m.material?.map&&m.material.map!==wood)m.material.map.dispose()})}size='';
+      cards=list.map((x,i)=>({g:plank(S,PW,PH,PD,PLANKC[i%3],x,few?null:wood),i,out:0,no:0,off:false,hot:false,t0:null}));cards.forEach(o=>o.g.visible=false)},
+    hover(i){cards.forEach(o=>o.hot=o.i===i)},
+    pull:i=>new Promise(res=>{const o=cards[i];o.gone=true;fly={g:o.g,res}}),
+    miss:(i,m)=>new Promise(res=>{const o=cards[i];o.no=pt;misses=m;Av+=.55+m*.18;setTimeout(()=>{o.off=true;o.g.children[0].material=M(o.i===0?'#b9a98e':o.i===1?'#b39a98':'#93aaae')},300);setTimeout(res,calm?150:700)}),
+    fall:i=>new Promise(res=>{const o=cards[i];o.no=pt;misses=3;topple={w:.12,t:pt};bodyEnd=res}),
+    win:()=>new Promise(res=>{won=true;star={t:pt+.25,g:G(Y,0,99,0)};const m=add(star.g,new T.ExtrudeGeometry(starS(.85),{depth:.26,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:3}),'#ffc928',0,0,-.13);m.castShadow=false;
+      for(let i=0;i<4;i++)setTimeout(()=>on?.c===c&&pop((i%2?2:-2.6),topY()+.5,1,16,CONF,.24,5.5,3,1.3),350+i*300);setTimeout(res,calm?300:2100)})}}
 function itemPic(id,n=1){const key='r'+id+(n>1?'@'+n:'');if(pc[key])return pc[key];const i=IT[id];if(i.k==='a'||i.k==='b'){const c=document.createElement('canvas');c.width=c.height=220;const k=c.getContext('2d'),q=document.createElement('canvas');[q.width,q.height]=i.k==='a'?WL:FL;(PAPER[id]||GROUND[id])(q.getContext('2d'));k.drawImage(q,140,60,360,360,0,0,220,220);return pc[key]=c.toDataURL()}
   const s=new T.Scene();lights(s,1.05);const g=G(s);g.add(piece(i,n));g.rotation.y=i.k==='w'?-.25:i.k==='r'?0:-.4;g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g.children[0].userData.core||g),o=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),c=new T.PerspectiveCamera(24,1,1,80),d=Math.max(z.x,z.y,i.k==='r'?z.z*1.2:0)*.56/Math.tan(12*PI/180)+z.z/2;c.position.set(o.x,o.y+d*(i.k==='r'?1.1:.18),o.z+d*(i.k==='r'?.8:1));c.lookAt(o);const u=pc[key]=still(s,c,220,220);drop(s);return u}
 /* ---- 특별 스티커 ---- 오늘의 미션 선물. 목록은 mission.js 의 SPECIAL, 그림은 여기 SPEC[id] */
@@ -1006,7 +1114,7 @@ return{
  hero(k){if(me===k)return;me=k;calmDown();on=null;for(const e in cache){drop(cache[e].s);delete cache[e]}for(const e in pc)if(e[0]!=='s'||e==='s50')delete pc[e]},
  stop(){calmDown();on=null},
  // 토니 방. 자세한 것은 openRoom
- room:openRoom,item:itemPic,special,petRun,fishing,
+ room:openRoom,item:itemPic,special,petRun,fishing,tower,
  // 보스전: 상대를 몬스터로 바꾼다. act('hit',크리티컬) / act('smash') / act('down')
  fight(e){const c=on.c,m=monster(e);m.g.rotation.y=-.38;m.g.position.set(2.65,0,.3);c.s.add(m.g);c.p[1].g.visible=false;c.f={m,act:'',t0:null,st:shots(c.s,6)}},
  act(k,crit){const f=on?.c.f;if(f){f.act=k;f.crit=crit;f.t0=null}},
