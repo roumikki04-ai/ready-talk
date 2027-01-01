@@ -316,6 +316,7 @@ function navPath(){
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
   if(screenId==='room')path.push({view:'room'});
+  if(screenId==='phonics'){path.push({view:'phonics',g:phAt.g});if(phAt.l)path.push({view:'phonics',g:phAt.g,l:phAt.l});if(phAt.w!=null)path.push({view:'phonics',g:phAt.g,l:phAt.l,w:phAt.w})}
   if(['map','home','play'].includes(screenId)){
     const group=screenId==='map'?G:gof(stage);
     path.push({view:'map',group,p:screenId==='map'?pg:Math.floor(GRAMMARS[group].ids.indexOf(stage)/PER)});
@@ -410,6 +411,7 @@ function restoreNav(r){
       G=r.group;map(r.p);return
     }
     if(r.view==='mini')return miniList();
+    if(r.view==='phonics')return phonics({g:r.g,l:r.l,w:r.w});
     if(r.view==='mindPick')return mindPick();
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='petPick')return petPick();
@@ -457,7 +459,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','fishPick','fishRun','towerPick','towerRun','wordLevels','words','wordFight'])if($(x))$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','fishPick','fishRun','towerPick','towerRun','phonics','wordLevels','words','wordFight'])if($(x))$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -467,7 +469,7 @@ function front(){reset();page('front');hud();tally();
   {const m=ms();$('mgo').className='tile'+(m.box?' new':'');$('mgt').textContent=m.box?'선물 왔어요':`미션 ${m.ok.length}/${MISSION.length}`;$('mgo').setAttribute('aria-label',m.box?'오늘의 미션, 특별 선물이 왔어요':`오늘의 미션, 세 개 중 ${m.ok.length}개 끝냄`)}
   $('rgo').hidden=!W;$('stgo').disabled=!W;$('rgn').textContent=purse().toLocaleString();$('stgo').setAttribute('aria-label',`모은 별 ${purse()}개, ${heroName()} 방 가기`);
   $('book').setAttribute('aria-label',`스티커북, ${ALL}장 중 ${stk().length}장`);$('bki').innerHTML=sticker(54,3);
-  $('miniGo').onclick=miniList;
+  $('miniGo').onclick=miniList;$('phGo').onclick=()=>phonics();$('phGo').querySelector('.pic').innerHTML=W?`<img src="${W.word('abc')}" alt="">`:'<span class="emo" aria-hidden="true">🔤</span>';
   $('hgo').querySelector('.pic').innerHTML=portrait(0,hat(),1);$('wordGo').querySelector('.pic').innerHTML=sticker(0,2);
   if(W)$('rgo').querySelector('.pic').innerHTML=roomImage(ROOM.find(i=>i.id==='bed'))}
 /* ---- 주인공 고르기 ---- 첫 화면에 선 토니나 미아를 누르면 그 아이가 주인공이 된다. 두 아이의 자리는 그대로이고 모자와 이름표의 별만 옮겨 간다 */
@@ -1157,6 +1159,19 @@ async function petGoal(r){
 
 /* ---- 미니게임 3. 빈칸 낚시 ---- 빈칸이 있는 대사를 보고, 알맞은 말이 적힌 물고기를 눌러 낚는다. 문제는 fishing.js, 그림은 world.js 의 fishing
    틀린 물고기는 도망가고 규칙을 한 줄 알려 준다. 틀린 문제는 이번 판 뒤쪽에 한 번 더 나온다. FISH_GOAL 마리를 낚으면 끝 */
+/* ---- 파닉스 소리책 ---- 내용과 화면은 phonics.js. 여기서는 그림, 소리, 화면 옮기기만 이어 준다 */
+// 소리 하나를 내고 길이(초)를 돌려준다. 낱소리는 기기 목소리가 글자 이름으로 읽어 버리므로, 파일을 못 쓰면 낱말만 기기 목소리로 읽는다
+async function phPlay(k){hush();const n=sn;wake();
+  try{const[ix,b]=await Promise.race([sound('phonics'),sleep(6000).then(()=>{throw 0})]);if(n!==sn)return 0;const v=ix[k];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,v[0],v[1]);return v[1]}
+  catch{if(n===sn&&/^[wz]-/.test(k))try{const u=new SpeechSynthesisUtterance(k.slice(2));u.lang='en-US';u.rate=k[0]==='z'?.4:.8;speechSynthesis.speak(u)}catch{}return .8}}
+let phAt={},phNow=null;
+function phonics(at={}){
+  phNow?.stop();reset();W?.stop();const L=PHONICS[at.l],g=phGroup(at)[0];
+  phAt=L?{g,l:at.l,w:L.words[at.w]?at.w:null}:{g};page('phonics');bank('phonics');
+  $('phBack').onclick=()=>phAt.w!=null?phonics({g:phAt.g,l:phAt.l}):phAt.l?phonics({g:phAt.g}):front();
+  phNow=phonicsView($('phBody'),phAt,{play:phPlay,stop:hush,go:phonics,pic:id=>W?`<img src="${W.word(id)}" alt="">`:`<span class="emo" aria-hidden="true">🔤</span>`});
+  if(!restoring)phNow.hello()
+}
 const FISH_GOAL=8;
 let angle=null,fishLast='';
 function fishPick(){
