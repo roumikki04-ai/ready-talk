@@ -922,6 +922,7 @@ function plank(p,w,h,d,c,text,tx){const g=G(p);rb(g,0,-h/2,0,w,h,d,c,.07);
   face(text?grain(1060,190,k=>{k.fillStyle='#2b1a33';k.textAlign='center';k.textBaseline='middle';const f=z=>k.font='900 '+z+'px PaperlogyBlack,Paperlogy,"Arial Black",sans-serif',ws=text.split(' ');let z=104,ls=[text];f(z);
     // 한 줄로 작아지면 두 줄로 나눈다
     const one=k.measureText(text).width;if(one>1000&&one<1260)f(z=104*1000/one);else if(one>1260){let best=1e9;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(k.measureText(a).width,k.measureText(b).width);if(m<best){best=m;ls=[a,b]}}z=Math.min(86,104*1000/best);if(ls.length<2)z=104*1000/one;f(z)}
+    f(z*=.9); // 글자 둘레에 여백을 남긴다
     ls.forEach((s,i)=>k.fillText(s,530,97+(i-(ls.length-1)/2)*z*.98))}):tx,w-.12,h-.12,0,0,d/2+.006,0,0);
   if(tx){face(tx,w-.12,d-.12,0,h/2+.006,0,-PI/2,0);for(const s of[-1,1])face(tx,d-.12,h-.12,s*(w/2+.006),0,0,0,s*PI/2)}
   return g}
@@ -956,7 +957,7 @@ function tower(el,{hat=null,land=0,at,room:pad,knock}){calmDown();
   // n번째 층의 자리: 아래층부터 조금씩 더 기울여 쌓는다
   const spot=n=>{let x=0,y=0,a=0;const N=Math.max(lay.length,1),H=PH*(1-q);for(let i=0;i<=n;i++){const l=lay[i],r=l?l.r:0;a=A*Math.pow(i/N,.8);x-=Math.sin(a)*H;y+=Math.cos(a)*H;if(i===n)return{x:x+Math.sin(a)*H/2-(i?slip*(.07*i/N+r*.13):0)+r*.05,y:y-Math.cos(a)*H/2,a:a+(i?slip*r*.012:0),yaw:r*(.05+slip*.035)}}};
   const topY=()=>lay.length*PH;
-  function layout(w,h){const side=w>h*1.25,top=pad?.(side)||0,x0=side?w/2:0,rw=side?w/2:w,sh=.69,sw=Math.max(150,Math.min(rw-(side?rw*.08:10),600,(side?h-top-14:h*.37)/sh)),sy=side?top+(h-top)/2:h-sw*sh/2-6,
+  function layout(w,h){const side=w>h*1.25,top=pad?.(side)||0,x0=side?w/2:0,rw=side?w/2:w,sh=.69,sw=.9*Math.max(150,Math.min(rw-(side?rw*.08:10),600,(side?h-top-14:h*.37)/sh)),sy=side?top+(h-top)/2:h-sw*sh/2-6,
       r=side?{x:0,y:6,w:w/2-sw*.13,h:h-12}:{x:0,y:top,w,h:h-top-sw*(sh+.06)-6};Z={sc:Z.sc,w,h,side,sw,sx:x0+rw/2,sy,r,ds:SW*h/(2*tn*sw)}}
   /* 무너질 때의 물리: 토막마다 따로 떨어지고 구르며, 바닥과 다른 토막에 부딪친다 */
   const floor=(x,z)=>Math.hypot(x,z)<3?0:Math.abs(x-.5)<E.x&&z<E.f&&z>E.b?E.y:-99;
@@ -984,7 +985,7 @@ function tower(el,{hat=null,land=0,at,room:pad,knock}){calmDown();
     if(bodies&&bodyEnd&&(calm||t-topple.t>2.3)){bodyEnd();bodyEnd=null}
     // 카메라: 꼭대기를 따라 올라가고, 무너지면 내려오고, 다 쌓으면 물러나 탑 전체를 본다
     const ty=topY(),k=ready&&!calm?Math.min(1,dt*2.6):1;fy+=((bodies?1.5:won?ty/2+.6:Math.max(2.2,ty-.75))-fy)*(bodies?k*1.3:k);zoom+=((won?ty+4.2:topple?8.2:7.3)-zoom)*k;ready=true;
-    const r=Z.r,sc=Math.min(r.h/zoom,r.w/(topple?10.5:9.1),Z.sw/SW*.7),sc2=Z.sc=Z.sc&&!calm?Z.sc+(sc-Z.sc)*Math.min(1,dt*4):sc,d=h/(2*tn*sc2),C=c.cam,cx=r.x+r.w/2,cy0=r.y+r.h/2;
+    const r=Z.r,sc=Math.min(r.h/zoom,r.w/(topple?10.5:9.1),Z.sw/SW*.78),sc2=Z.sc=Z.sc&&!calm?Z.sc+(sc-Z.sc)*Math.min(1,dt*4):sc,d=h/(2*tn*sc2),C=c.cam,cx=r.x+r.w/2,cy0=r.y+r.h/2;
     C.aspect=w/h;C.position.set(-.05,fy+d*Math.sin(PITCH),d*Math.cos(PITCH));C.lookAt(-.05,fy,0);C.setViewOffset(w,h,w/2-cx,h/2-cy0,w,h);C.updateMatrixWorld();
     sky.position.set(0,fy-6,-46);
     const e=2*tn*Z.ds/h;S.position.copy(C.localToWorld(v.set((Z.sx-cx)*e,-(Z.sy-cy0)*e,-Z.ds)));if(Z.side)S.quaternion.copy(C.quaternion);else S.quaternion.identity();S.updateMatrixWorld();
