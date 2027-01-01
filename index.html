@@ -198,6 +198,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
    무대 그림은 화면 전체에 깔리고, world.js 가 #fsc 의 아래 padding(--dock)만큼 인물을 위로 올린다 */
 #front{--dock:calc(268px + env(safe-area-inset-bottom,0px));--col:78px;position:relative;height:100dvh;min-height:620px;overflow:hidden;background:#64cd52}
 #fsc{position:absolute;inset:0;padding-bottom:var(--dock)}#fsc>*{position:absolute;inset:0;width:100%;height:100%}#fsc>svg{height:calc(100% - var(--dock))}
+/* 주인공 고르기: 서 있는 아이 위에 얹은 투명한 단추. 발치의 이름표만 보인다 */
+.hero{position:absolute;min-height:0;padding:0;border:0;border-radius:24px;background:none;box-shadow:none}.hero:active{transform:none}
+.hero b{position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:5px 13px 6px;border:3px solid #fff;border-radius:99px;background:#fff;color:var(--ink);font-size:17px;line-height:1.1;white-space:nowrap;box-shadow:0 3px 0 #2b234055}
+.hero[aria-pressed=true] b{background:var(--sun)}.hero[aria-pressed=true] b::before{content:"★ 주인공 "}
 #front h1{position:absolute;top:82px;inset-inline:0;line-height:0;pointer-events:none}#front h1 img{width:min(100vw - 2*var(--col) - 36px,38vh,460px);height:auto;margin:auto;display:block}
 #ftop{position:absolute;z-index:1;top:10px;left:calc(var(--col) + 18px);right:10px;display:flex;justify-content:space-between;gap:8px}
 #ftop .lvbox{flex:0 1 300px;min-height:60px;padding:6px 12px 6px 7px;gap:9px;border-radius:18px;box-shadow:0 4px 0 #2b234033}#ftop .lvn{font-size:18px;padding:13px 8px;border-radius:12px}#ftop p{margin-bottom:4px;font-size:14px;line-height:1.15;gap:0 8px}#ftop .job{font-size:16px}#ftop .xpb{height:9px}
@@ -279,6 +283,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 .wbCloud:before{content:"";position:absolute;background:white;border-radius:6px;bottom:96%;width:50%;height:80%;left:24%}
 .wbCloud.right{top:63%;right:-14%;left:auto;transform:scale(.86)}
 .wbCloud.low{top:91%;left:-8%;transform:scale(.65)}
+body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #wbFirst{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqi;width:100%;aspect-ratio:2.65;position:relative;isolation:isolate;background:#9cefff url("word-quest.webp") center right/cover no-repeat;border:clamp(3px,.75cqi,6px) solid white;border-radius:6cqi;box-shadow:0 1.1cqi #338acb,0 2cqi 3cqi #26477935;padding:0 56% 0 0}
 #wbFirst:active{transform:translateY(3px);box-shadow:0 2px #338acb}
 #wbFirst b{font:400 8.4cqi/1 "Black Han Sans",sans-serif;color:#37236a;-webkit-text-stroke:1.45cqi white;paint-order:stroke fill;text-shadow:0 1cqi #93bbe8;white-space:nowrap}
@@ -359,6 +364,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
   <div id="fsc" aria-hidden="true"></div>
+  <button id="hero0" class="hero"><b>토니</b></button>
+  <button id="hero1" class="hero"><b>미아</b></button>
   <h1><img src="grammar-talk-title.svg" width="1240" height="537" alt="GRAMMAR &amp; TALK"></h1>
   <div id="ftop">
     <div class="lvbox"><b class="lvn"></b><div><p><span class="job"></span><span class="xpt"></span></p><div class="xpb"><i></i></div></div></div>
@@ -467,5 +474,6 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=evo-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=evo-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=evo-1"></script>
+<script src="data.js"></script><script src="art.js?v=hero-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="hero.js?v=1"></script>
+<script src="room.js?v=evo-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=hero-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=hero-1"></script>
 </body></html>
