@@ -331,6 +331,16 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #mindMsg{font-family:MindEnglish,Paperlogy,sans-serif}
 #mindBoard .found{background:#d4fce7;border-color:#21ad7a;box-shadow:0 4px #14835d;opacity:1}
 @media(prefers-reduced-motion:no-preference){#mindBoard .open{animation:mindFlip .18s ease-out}@keyframes mindFlip{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}}
+#wbLevels #wbSecond{cursor:pointer;touch-action:manipulation}
+#wbLevels #wbSecond b{background:#ffde54;box-shadow:0 .65cqi #cf851d}
+#wbLevels #wbSecond b:before{content:none}
+#wbLevels #wbSecond small{color:#fff;background:#ce3825;padding:.3em .75em;border-radius:99px;box-shadow:0 3px #85291e;margin-top:1.5cqi}
+#wbLevels #wbSecond:active{transform:translateY(3px)}
+#wbImage span{display:block;font:700 clamp(16px,2.6dvh,23px)/1.2 Paperlogy,sans-serif;margin:2px 0 5px;color:#48347d}
+#wbImage.numberPic{font-family:"Black Han Sans",sans-serif;color:#5635ac;line-height:1}
+#wbImage.doublePic{font-size:clamp(47px,10dvh,84px)}
+#wbImage:has(span){max-width:100%;padding-block:.03em}
+@media(max-height:740px){#wbImage:has(span){font-size:clamp(48px,10dvh,74px)}}
 </style></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
@@ -417,7 +427,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <h2>하늘섬 탐험 지도</h2>
     <div id="wbLevels">
       <svg class="route" aria-hidden="true" viewBox="0 0 300 340" preserveAspectRatio="none"><path d="M50 38 Q100 6 150 38 T250 38 C304 43 303 138 250 151 Q200 117 150 151 T50 151 C-3 165 -3 253 50 266 Q100 232 150 266 T250 266" stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="1 7" fill="none"/></svg>
-      <button disabled><span class="isle" aria-hidden="true" style="--land:0% 0%"></span><b>레벨 2</b><small>준비 중</small></button>
+      <button id="wbSecond"><span class="isle" aria-hidden="true" style="--land:0% 0%"></span><b>레벨 2</b><small>시작하기 ▶</small></button>
       <button disabled><span class="isle" aria-hidden="true" style="--land:50% 0%"></span><b>레벨 3</b><small>준비 중</small></button>
       <button disabled><span class="isle" aria-hidden="true" style="--land:100% 0%"></span><b>레벨 4</b><small>준비 중</small></button>
       <button disabled><span class="isle" aria-hidden="true" style="--land:0% 50%"></span><b>레벨 7</b><small>준비 중</small></button>
@@ -443,5 +453,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=star-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=word-l2-1"></script>
 </body></html>

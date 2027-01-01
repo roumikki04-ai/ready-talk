@@ -303,8 +303,8 @@ function navPath(){
   if(screenId==='mindPick'||screenId==='mind')path.push({view:'mindPick'});
   if(screenId==='mind')path.push({view:'mind',source:mind.source});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
-  if(screenId==='words'||screenId==='wordFight')path.push({view:'words'});
-  if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i});
+  if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
+  if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
   if(screenId==='room')path.push({view:'room'});
   if(['map','home','play'].includes(screenId)){
     const group=screenId==='map'?G:gof(stage);
@@ -403,8 +403,8 @@ function restoreNav(r){
     if(r.view==='mindPick')return mindPick();
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='wordLevels')return wordLevels();
-    if(r.view==='words')return wordMenu();
-    if(r.view==='wordFight')return wordStart(r.topic);
+    if(r.view==='words')return wordMenu(r.lv);
+    if(r.view==='wordFight')return wordStart(r.topic,r.lv);
     if(r.view==='room'&&W){
       if(screenId==='room'){hush();dismissPanel()}else room();return
     }
@@ -770,37 +770,69 @@ async function mindFlip(m,c,i){
   }
 }
 
+// 레벨 2는 레벨 1의 단어 번호와 승리 기록을 바꾸지 않는다.
+const levelTwo=`숲과 초원|2|🦓:얼룩말:zebra 🦌:사슴:deer 🐺:늑대:wolf 🦍:고릴라:gorilla 🦏:코뿔소:rhino/rhinoceros 🦛:하마:hippo/hippopotamus 🐪:낙타:camel 🦘:캥거루:kangaroo 🐨:코알라:koala 🐿️:다람쥐:squirrel/chipmunk 🦔:고슴도치:hedgehog 🦨:스컹크:skunk 🦝:라쿤:raccoon 🦥:나무늘보:sloth 🐐:염소:goat 🐍:뱀:snake 🦎:도마뱀:lizard 🦇:박쥐:bat 🐹:햄스터:hamster 🐆:표범:leopard
+새와 작은 생물|4|🐦:새:bird 🦉:부엉이:owl 🦅:독수리:eagle 🦜:앵무새:parrot 🦚:공작:peacock 🦢:백조:swan 🦩:홍학:flamingo 🐥:병아리:chick 🐓:수탉:rooster 🦃:칠면조:turkey 🕊️:비둘기:dove/pigeon 🦆:아기_오리:duckling 🦦:수달:otter 🦭:물개:seal 🦞:바닷가재:lobster 🐡:복어:pufferfish/blowfish 🪱:지렁이:worm/earthworm 🪰:파리:fly 🕸️:거미줄:web/spiderweb 🐾:동물_발자국:paw_print/paw_prints
+시장에 가요|1|🍈:멜론:melon 🥥:코코넛:coconut 🥑:아보카도:avocado 🫐:블루베리:blueberry/blueberries 🎃:호박:pumpkin 🥬:상추:lettuce 🧅:양파:onion 🧄:마늘:garlic 🌶️:고추:pepper/chili/chili_pepper 🍠:고구마:sweet_potato 🥜:땅콩:peanut/peanuts 🌰:밤:chestnut 🍯:꿀:honey 🧂:소금:salt 🧈:버터:butter 🍖:고기:meat 🥓:베이컨:bacon 🥩:스테이크:steak 🍗:닭다리:drumstick 🍇🍎:과일:fruit/fruits
+간식과 음료|1|🧃:주스:juice 🥤:탄산음료:soda/pop 💧:물:water ☕:커피:coffee 🍵:차:tea 🧊:얼음:ice 🧁:컵케이크:cupcake 🍭:막대사탕:lollipop 🥧:파이:pie 🧇:와플:waffle 🥐:크루아상:croissant 🥯:베이글:bagel 🍮:푸딩:pudding 🥨:프레첼:pretzel 🍲:수프:soup 🍣:초밥:sushi 🌮:타코:taco 🥟:만두:dumpling 🥣:그릇:bowl 🍽️:접시:plate
+색과 모양|0|🔴:빨간색:red 🟡:노란색:yellow 🟢:초록색:green 🔵:파란색:blue 🟣:보라색:purple 🟤:갈색:brown ⚫:검은색:black ⚪:흰색:white 🩷:분홍색:pink 🩶:회색:gray/grey ⭕:동그라미:circle 🟦:정사각형:square ▬:직사각형:rectangle 🔷:마름모:diamond 🥚:타원:oval ➕:더하기:plus ➖:빼기:minus 🟰:같다:equals/equal 🟪🟩:색깔:color/colors/colour/colours ⚫⚫:점들:dots/dot
+숫자 1~20|0|1:하나:one 2:둘:two 3:셋:three 4:넷:four 5:다섯:five 6:여섯:six 7:일곱:seven 8:여덟:eight 9:아홉:nine 10:열:ten 11:열하나:eleven 12:열둘:twelve 13:열셋:thirteen 14:열넷:fourteen 15:열다섯:fifteen 16:열여섯:sixteen 17:열일곱:seventeen 18:열여덟:eighteen 19:열아홉:nineteen 20:스물:twenty
+가족과 친구|5|👩:엄마:mom/mommy/mother/mum 👨:아빠:dad/daddy/father 👧:여자_형제:sister 👦:남자_형제:brother 👨‍👩‍👧:가족:family 👫:친구들:friends 🧒:어린이:child/kid 👩‍🎓:학생:student/pupil 👩‍🦱:여자:woman 👨‍🦱:남자:man 👸:공주:princess 🤴:왕:king 👑:여왕:queen 🤵:신랑:groom 👰:신부:bride 🧑‍🎄:산타:Santa/Santa_Claus 🧙:마법사:wizard/magician 🧚:요정:fairy 🧜‍♀️:인어:mermaid 🤡:광대:clown
+기분과 인사|2|😂:웃다:laugh/laughing 😭:울다:cry/crying 😊:미소_짓다:smile/smiling 😎:멋진:cool 🥵:더운:hot 🥶:추운:cold 😋:맛있는:yummy/delicious 😫:피곤한:tired 🤤:배고픈:hungry 🥤:목마른:thirsty 😳:부끄러운:shy 😟:걱정하는:worried 😑:지루한:bored 🤩:신이_난:excited 🤗:안아_주다:hug/hugging 👋:안녕:hello/hi 🙇:고마워:thank_you/thanks 🙏:부탁해:please 👍:좋은:good 👎:나쁜:bad
+몸을 움직여요|3|🚶:걷다:walk/walking 🦘:뛰어오르다:jump/jumping 💃:춤추다:dance/dancing 🎤:노래하다:sing/singing 👏:박수_치다:clap/clapping 👂:듣다:listen/listening 👀:보다:look/see 👃:냄새_맡다:smell 👄:말하다:speak/talk 📖:읽다:read/reading ✍️:쓰다:write/writing 🖍️:그리다:draw/drawing 🍪:굽다:bake/baking 😴:자다:sleep/sleeping 🧼:씻다:wash/washing 🍴:먹다:eat/eating 🥛:마시다:drink/drinking 🪑:앉다:sit/sit_down/sitting 🧍:서다:stand/stand_up/standing 🧗:오르다:climb/climbing
+방향과 반대말|0|⬆️:위로:up ⬇️:아래로:down ⬅️:왼쪽:left ➡️:오른쪽:right 🐘:큰:big/large 🐜:작은:small/little 🦒:키가_큰:tall 🐇:빠른:fast/quick 🐌:느린:slow 🏋️:무거운:heavy 🪶:가벼운:light 💪:힘이_센:strong 🚪:열다:open 📕:닫다:close/shut 🟢:가다:go 🏁:끝:finish/end 🌞:밝은:bright 🌑:어두운:dark ✅:네:yes ❌:아니요:no
+계절과 풍경|4|🌱:봄:spring 🏖️:여름:summer 🍂:가을:fall/autumn ⛄:겨울:winter 🌅:아침:morning 🌃:밤:night ☀️:낮:day 🌇:저녁:evening 🌬️:바람:wind/windy 🌪️:폭풍:storm/tornado 🌫️:안개:fog/foggy 🌌:하늘:sky 🌊:바다:sea/ocean 🏖️:해변:beach 🏜️:사막:desert 🌲:숲:forest/woods 🪨:돌:rock/stone 🌿:풀:grass 🌷:튤립:tulip 🪵:나무토막:log/wood
+집 안 물건|5|🛍️:쇼핑:shopping 🛌:이불:blanket 🛋️:거실:living_room 🛁:욕실:bathroom 🛏️:침실:bedroom 🍳:주방:kitchen 🪴:화분:plant/potted_plant 🗑️:쓰레기통:trash_can/bin 🧦:빨래:laundry 🧴:로션:lotion ⏰:알람시계:alarm_clock 💵:돈:money 🪙:동전:coin 📦:상자:box 📧:이메일:email ✉️:편지:letter 💌:카드:card 🕯️:양초:candle 🧵:실:thread 🧷:옷핀:safety_pin
+신나는 여행|3|🧳:여행가방:suitcase/luggage 🗺️:지도:map 🧭:나침반:compass 🎫:표:ticket 🛞:바퀴:wheel/tire ⚓:닻:anchor 🧱:벽:wall 🪂:낙하산:parachute 🚋:전차:tram/streetcar 🚏:버스_정류장:bus_stop 🚠:케이블카:cable_car ⛴️:여객선:ferry 🚦:거리:street 🛫:공항:airport 🏙️:도시:city 🏡:마을:village/town 🌳:공원:park 🚜:농장:farm 🏕️:캠핑:camping/camp 🚧:조심해:be_careful/careful
+즐거운 파티|1|🎉:파티:party 🎂:생일:birthday 🎀:리본:ribbon 🎆:불꽃놀이:fireworks 🎄:크리스마스:Christmas 🎃:핼러윈:Halloween 🎅:산타_모자:Santa_hat 🎭:가면:mask 👻:유령:ghost 👽:외계인:alien 🐉:용:dragon 🦖:공룡:dinosaur 🦄:유니콘:unicorn 🏴‍☠️:해적:pirate 🤠:카우보이:cowboy 💎:보석:gem/jewel 🪄:마법:magic 🎟️:공연:show 📸:사진:photo/picture 📢:큰_소리:loud
+학교와 놀이|0|🏫:교실:classroom 📚:도서관:library 📁:폴더:folder 📝:시험:test/exam 📖:공부하다:study/studying 🎒:숙제:homework 🎨:미술:art 🧮:수학:math/maths 🔬:과학:science 🪐:행성:planet 🔭:망원경:telescope 🌎:지구:Earth 🧑‍🤝‍🧑:팀:team 🏅:이기다:win/winning 🎯:과녁:target 🪃:부메랑:boomerang ⚽:공:ball 🛝:미끄럼틀:slide 🏓:놀다:play/playing 🏃:경주:race`.split('\n').map((row,i)=>{
+  const [name,scene,items]=row.split('|');
+  const words=items.split(' ').map((entry,j)=>{
+    const [pic,meaning,labels]=entry.split(':');
+    const answers=labels.replaceAll('_',' ').split('/');
+    if(/^\d+$/.test(pic))answers.push(pic);
+    return {pic,meaning:meaning.replaceAll('_',' '),answers,label:answers[0],key:'L2-'+i+'-'+j}
+  });
+  return {name,scene:+scene,words}
+});
+let wordLevel=1;
+const levelTopics=lv=>lv===2?levelTwo:topics;
+const winKey=(lv,i)=>lv===2?'L2-'+i:i;
 const wbStats=()=>P.words??={wins:{},miss:{},seen:{},stars:0};
 let battle=null;
 function wordLevels(){
   reset();battle=null;W?.stop();page('wordLevels');
   $('wbWallet').textContent='★ '+purse();
   $('wbHome').onclick=front;
-  $('wbFirst').onclick=wordMenu
+  $('wbFirst').onclick=()=>wordMenu(1);
+  $('wbSecond').onclick=()=>wordMenu(2)
 }
-function wordMenu(){
+function wordMenu(lv=1){
+  wordLevel=lv===2?2:1;
   reset();battle=null;W?.stop();page('words');
   const s=wbStats();
-  $('words').innerHTML=`<div class="wbTop"><button id="wbBack">뒤로</button><h1>레벨 1</h1><b>★ ${purse()}</b></div>
+  $('words').innerHTML=`<div class="wbTop"><button id="wbBack">뒤로</button><h1>레벨 ${wordLevel}</h1><b>★ ${purse()}</b></div>
   <section class="wbWrap"><div class="wbBanner"><b>그림을 보고 영어로 말해요!</b><p>${WORD_GOAL}개를 맞히면 ★ 3개와 경험치 100을 받아요</p></div>
-  <div id="wbTopics">${topics.map((t,i)=>`<button><span class="wbPic">${t.words[0].pic}</span><b>${t.name}</b><small>${s.wins[i]?'🏆 '+s.wins[i]+'승 · ':''}${t.words.filter(w=>s.seen[w.key]).length}/20</small></button>`).join('')}</div></section>`;
+  <div id="wbTopics">${levelTopics(wordLevel).map((t,i)=>`<button><span class="wbPic">${t.words[0].pic}</span><b>${t.name}</b><small>${s.wins[winKey(wordLevel,i)]?'🏆 '+s.wins[winKey(wordLevel,i)]+'승 · ':''}${t.words.filter(w=>s.seen[w.key]).length}/20</small></button>`).join('')}</div></section>`;
   $('wbBack').onclick=wordLevels;
   [...$('wbTopics').children].forEach((b,i)=>b.onclick=()=>wordStart(i))
 }
-function wordStart(i){
-  if(!topics[i])return wordMenu();
-  reset();const t=topics[i],s=wbStats();
+function wordStart(i,lv=wordLevel){
+  wordLevel=lv===2?2:1;
+  const t=levelTopics(wordLevel)[i];
+  if(!t)return wordMenu(wordLevel);
+  reset();const s=wbStats();
   const priority=w=>s.miss[w.key]?0:s.seen[w.key]?2:1;
   const deck=t.words.map(w=>[w,priority(w)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
-  const b=battle={i,deck,at:0,hp:WORD_HEARTS,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
+  const b=battle={i,lv:wordLevel,deck,at:0,hp:WORD_HEARTS,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
   page('wordFight');
   $('wordFight').innerHTML=`<div class="wbTop"><button id="wbExit">나가기</button><h1>${t.name}</h1><b>★ ${purse()}</b></div>
   <div class="wbArena"><div class="wbHud"><b id="wbLife"></b><span id="wbCombo"></span><b id="wbHP"></b></div>
   <div id="wbScene"></div><div id="wbFx"></div></div>
   <section id="wbPanel"><div class="wbPic" id="wbImage"></div><div id="wbAnswer" lang="en"></div>
   <p id="wbNote" role="status"></p><div id="wbButtons"><button id="wbHear">듣기</button><button class="go" id="wbTalk">🎙 말하기</button><button id="wbHint">힌트</button></div></section>`;
-  $('wbExit').onclick=wordMenu;
-  if(W){W.mount($('wbScene'),t.scene,hat());W.fight(i)}
+  $('wbExit').onclick=()=>wordMenu(b.lv);
+  if(W){W.mount($('wbScene'),t.scene,hat());W.fight(b.lv===2?i+6:i)}
   else $('wbScene').innerHTML='<div class="wbFlat">'+portrait(0,hat())+'<span>👾</span></div>';
   $('wbTalk').onclick=()=>wordSpeak(b);
   $('wbHint').onclick=()=>wordHint(b,false);
@@ -821,7 +853,14 @@ function wordState(b,phase,msg){
 }
 function wordPrompt(b){
   b.errors=b.help=0;b.w=b.deck[b.at++];wordBars(b);
-  $('wbImage').textContent=b.w.pic;$('wbFx').textContent=$('wbAnswer').textContent='';
+  const image=$('wbImage');
+  image.textContent=b.w.pic;
+  image.classList.toggle('doublePic',!!b.w.meaning&&[...b.w.pic].filter(c=>c.codePointAt(0)>65535).length>1&&!b.w.pic.includes('‍'));
+  image.classList.toggle('numberPic',/^\d+$/.test(b.w.pic));
+  if(b.w.meaning){
+    const caption=document.createElement('span');caption.textContent=b.w.meaning;image.append(caption)
+  }
+  $('wbFx').textContent=$('wbAnswer').textContent='';
   wordState(b,'ready','그림을 보고 영어로 말해 봐요!')
 }
 function wordHint(b,audio){
@@ -837,7 +876,7 @@ function wordHint(b,audio){
     speechSynthesis.speak(u)
   }catch{$('wbNote').textContent='화면의 영어 단어를 읽어 봐요'}
 }
-const wordNorm=x=>x.toLowerCase().replace(/[’']/g,'').replace(/[^a-z ]/g,' ').trim().replace(/^(?:(?:it is|its|this is|they are|i see) )?(?:a |an |the )?/,'').replace(/ /g,'');
+const wordNorm=x=>x.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').trim().replace(/^(?:(?:it is|its|this is|they are|i see) )?(?:a |an |the )?/,'').replace(/ /g,'');
 function wordMatch(w,list){return list.some(x=>w.answers.some(a=>wordNorm(a)===wordNorm(x)))}
 async function wordSpeak(b){
   if(!wordActive(b)||b.phase==='wait')return;
@@ -876,13 +915,13 @@ function wordFinish(b){
   if(!wordActive(b)||b.done)return;b.done=true;
   const win=b.n>=WORD_GOAL,s=wbStats();let v;
   if(win){
-    s.wins[b.i]=(s.wins[b.i]||0)+1;s.stars+=3;v=gain(100);W?.act('down');fan();showPrize(v)
+    const key=winKey(b.lv,b.i);s.wins[key]=(s.wins[key]||0)+1;s.stars+=3;v=gain(100);W?.act('down');fan();showPrize(v)
   }
   $('wbFx').textContent=win?'YOU WIN!':'다시 도전!';
   $('wbPanel').innerHTML=`<h2>${win?'★ +3 · 경험치 +100':b.n+'개 성공!'}</h2>
   <p>${win?levelNotice(v)+'지금 가진 별 '+purse()+'개':'정답은 '+b.w.label+' · 틀린 단어는 다음에 또 나와요.'}</p>
   <button class="go" id="wbAgain">한 판 더</button> <button id="wbReturn">주제 고르기</button>`;
-  $('wbAgain').onclick=()=>wordStart(b.i);$('wbReturn').onclick=wordMenu
+  $('wbAgain').onclick=()=>wordStart(b.i,b.lv);$('wbReturn').onclick=()=>wordMenu(b.lv)
 }
 
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다
