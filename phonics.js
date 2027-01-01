@@ -20,7 +20,9 @@ const SOUNDS={
 };
 // 낱말: '영어|뜻|글자:소리 글자:소리 …'. 글자와 소리가 같으면 글자만. 소리 _ 는 안 나는 글자
 // mouth: 입 모양(둘이면 첫째에서 둘째로 움직인다). pair: 끝에 e 가 붙어 바뀌는 두 낱말. head: 낱말 목록 제목
-const PH_GROUPS=[['abc','ABC',[['','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')]]],['long','장모음',[['글자가 제 이름을 길게 말해요',['a_e','ai','ee','ea','i_e','igh','o_e','oa','ow1','u_e']]]],['diph','이중모음',[['한 소리에서 다른 소리로 미끄러져요',['oi','ou','ow']],['다른 모음 짝꿍',['aw','oo1','oo2']]]],['r','r 모음',[['모음 뒤에 r이 붙으면 소리가 바뀌어요',['ar','or','er','ir']]]],['cons','짝꿍 자음',[['두 글자가 모여 소리 하나를 내요',['sh','ch','th1','th2','ph','wh','ck','ng']]]]];
+const PH_GROUPS=[['abc','ABC',[['','ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')]]],['short','단모음',[['짧게 톡 끊어서 말해요',['A','E','I','O','U']]]],['long','장모음',[['글자가 제 이름을 길게 말해요',['a_e','ai','ee','ea','i_e','igh','o_e','oa','ow1','u_e']]]],['diph','이중모음',[['한 소리에서 다른 소리로 미끄러져요',['oi','ou','ow']],['다른 모음 짝꿍',['aw','oo1','oo2']]]],['r','r 모음',[['모음 뒤에 r이 붙으면 소리가 바뀌어요',['ar','or','er','ir']]]],['cons','짝꿍 자음',[['두 글자가 모여 소리 하나를 내요',['sh','ch','th1','th2','ph','wh','ck','ng']]]]];
+// 모음 글자는 ABC 와 단모음 두 칸에 있어서, 들어온 칸(at.g)을 먼저 본다
+const phGroup=at=>{const has=g=>g[2].some(x=>x[1].includes(at.l)),g=PH_GROUPS.find(g=>g[0]===at.g);return g&&(!PHONICS[at.l]||has(g))?g:PH_GROUPS.find(has)||PH_GROUPS[0]};
 const PHONICS=(()=>{const D={
   A:['에이','a','wide',['입을 크게 벌려요.','턱을 아래로 쭉 내리고 “애”!'],'bed의 “에”보다 입을 더 크게 벌려요.',['ant|개미|a n t','apple|사과|a pp:p le:ul','ax|도끼|a x:ks']],
   B:['비','b','shut',['입술을 꼭 붙여요.','터뜨리며 짧게 “브”! 목에 손을 대면 떨려요.'],'“으”를 길게 붙이지 않아요. “브으” 말고 짧게!',['bed|침대|b e d','bus|버스|b u s','bell|종|b e ll:l']],
@@ -101,7 +103,7 @@ const MOUTHS={
 const mouthPic=m=>`<div class="phMouth">${m.split('>').map(k=>`<svg viewBox="0 0 200 150" role="img" aria-label="${MOUTHS[k][0]}"><rect x="8" y="-30" width="184" height="172" rx="20" fill="#ffd0a3"/><path d="M8 114v8a20 20 0 0 0 20 20h144a20 20 0 0 0 20-20v-8a20 20 0 0 1-20 20H28a20 20 0 0 1-20-20z" fill="#eeb482"/><rect x="90" y="4" width="20" height="13" rx="6" fill="#eeb482"/><circle cx="30" cy="48" r="13" fill="#ff8f8f88"/><circle cx="170" cy="48" r="13" fill="#ff8f8f88"/>${MOUTHS[k][1]}</svg>`).join('<b aria-hidden="true">▼</b>')}</div>`;
 // 화면을 그린다. at = {g:칸, l:글자, w:낱말 차례}. api: pic(낱말) 그림, play(소리 이름) → 길이(초), stop(), go({g,l,w}) 화면 옮기기
 function phonicsView(el,at,api){
-  const L=PHONICS[at.l],G_=PH_GROUPS.find(g=>L?g[2].some(x=>x[1].includes(at.l)):g[0]===at.g)||PH_GROUPS[0],W_=L?.words[at.w],keys=G_[2].flatMap(x=>x[1]),box=document.createElement('div');let turn=0;
+  const L=PHONICS[at.l],G_=phGroup(at),go=a=>api.go({g:G_[0],...a}),W_=L?.words[at.w],keys=G_[2].flatMap(x=>x[1]),box=document.createElement('div');let turn=0;
   const q=(s,f)=>box.querySelectorAll(s).forEach((b,i)=>b.onclick=()=>f(i,b)),wait=s=>new Promise(r=>setTimeout(r,s*1000)),dark=()=>box.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit'));
   // 소리를 하나 내는 동안 단추에 불을 켠다
   const one=async(k,b)=>{const t=++turn;dark();b?.classList.add('lit');const d=await api.play(k);await wait(Math.max(.35,d));if(t===turn)b?.classList.remove('lit')};
@@ -111,7 +113,7 @@ function phonicsView(el,at,api){
   if(!L){
     const face=k=>{const x=PHONICS[k];return x.abc?`${k}<i>${k.toLowerCase()}</i>`:x.name};
     box.innerHTML=`<div class="phTabs" role="group" aria-label="소리 묶음">${PH_GROUPS.map(g=>`<button aria-pressed="${g===G_}">${g[1]}</button>`).join('')}</div>${G_[2].map(([t,ks])=>`<p class="phAsk">${t||'글자를 누르면 소리를 배워요'}</p><div class="phAbc${G_[0]==='abc'?'':' two'}">${ks.map(k=>`<button data-l="${k}"><b lang="en">${face(k)}</b>${G_[0]==='abc'?'':`<small>“${PHONICS[k].hint}” <span lang="en">${PHONICS[k].words[0][0]}</span></small>`}</button>`).join('')}</div>`).join('')}`;
-    q('.phTabs button',i=>api.go({g:PH_GROUPS[i][0]}));q('[data-l]',(i,b)=>api.go({l:b.dataset.l}))
+    q('.phTabs button',i=>api.go({g:PH_GROUPS[i][0]}));q('[data-l]',(i,b)=>go({l:b.dataset.l}))
   }else if(!W_){
     const n=keys.indexOf(at.l);
     box.innerHTML=`<div class="phBig"><button class="phNav" ${n?'':'disabled'} aria-label="앞 글자">‹</button><b lang="en" class="${SOUNDS[L.s][0]}${L.abc?'':' pair'}">${L.abc?`${at.l}<i>${at.l.toLowerCase()}</i>`:L.name}</b><button class="phNav" ${n<keys.length-1?'':'disabled'} aria-label="다음 글자">›</button></div>
@@ -119,7 +121,7 @@ function phonicsView(el,at,api){
     ${L.pair?`<div class="phPair"><button data-k="w-${L.pair[0]}"><b lang="en">${L.pair[0]}</b></button><span>+ e →</span><button data-k="w-${L.pair[1]}"><b lang="en">${L.pair[1].slice(0,-1)}<u>e</u></b></button></div>`:''}
     <div class="phHow">${mouthPic(L.mouth)}<div>${L.tips.map(x=>`<p>${x}</p>`).join('')}<p class="phWatch">${L.watch}</p></div></div>
     <h2>${L.head}</h2><div class="phWords">${L.words.map(w=>`<button>${api.pic(w[0])}<b lang="en">${tint(w)}</b><small>${w[1]}</small></button>`).join('')}</div>`;
-    q('.phNav',i=>api.go({l:keys[n+(i?1:-1)]}));q('[data-k]',(i,b)=>one(b.dataset.k,b));q('.phWords button',i=>api.go({l:at.l,w:i}))
+    q('.phNav',i=>go({l:keys[n+(i?1:-1)]}));q('[data-k]',(i,b)=>one(b.dataset.k,b));q('.phWords button',i=>go({l:at.l,w:i}))
   }else{
     const[en,ko,parts]=W_,tell=i=>{const[g,s,x]=parts[i];box.querySelector('.phTell').innerHTML=`<b lang="en" class="${SOUNDS[s][0]}">${g}</b><span>${x||SOUNDS[s][2]}</span>`},mute=i=>parts[i][1]==='_';
     box.innerHTML=`<button class="phPic" aria-label="${en} 듣기">${api.pic(en)}<span>${ko}</span></button>
@@ -135,7 +137,7 @@ function phonicsView(el,at,api){
       say.innerHTML='<span>하나씩…</span>';for(let i=0;i<parts.length;i++){if(mute(i))continue;on(j=>j===i);const d=await api.play(parts[i][1]);await wait(d+.3);if(!alive())return}
       say.innerHTML='<span>천천히 이어서…</span>';on(()=>true);let d=await api.play('z-'+en);await wait(d+.4);if(!alive())return;
       say.innerHTML=`<b lang="en" class="all">${en}!</b><span>${ko}</span>`;d=await api.play('w-'+en);await wait(d+.3);if(alive())on(()=>false)};
-    q('.phFoot button',i=>api.go(i?at.w<L.words.length-1?{l:at.l,w:at.w+1}:{l:at.l}:{l:at.l,w:at.w-1}))
+    q('.phFoot button',i=>go(i?at.w<L.words.length-1?{l:at.l,w:at.w+1}:{l:at.l}:{l:at.l,w:at.w-1}))
   }
   el.replaceChildren(box);
   return{hello(){if(L&&!W_)one(L.s,box.querySelector('.snd'));else if(W_)one('w-'+W_[0],box.querySelector('.phPic'))},stop(){turn++}}

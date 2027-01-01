@@ -314,7 +314,7 @@ function navPath(){
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
   if(screenId==='room')path.push({view:'room'});
-  if(screenId==='phonics'){path.push({view:'phonics',g:phAt.g});if(phAt.l)path.push({view:'phonics',l:phAt.l});if(phAt.w!=null)path.push({view:'phonics',l:phAt.l,w:phAt.w})}
+  if(screenId==='phonics'){path.push({view:'phonics',g:phAt.g});if(phAt.l)path.push({view:'phonics',g:phAt.g,l:phAt.l});if(phAt.w!=null)path.push({view:'phonics',g:phAt.g,l:phAt.l,w:phAt.w})}
   if(['map','home','play'].includes(screenId)){
     const group=screenId==='map'?G:gof(stage);
     path.push({view:'map',group,p:screenId==='map'?pg:Math.floor(GRAMMARS[group].ids.indexOf(stage)/PER)});
@@ -1161,9 +1161,9 @@ async function phPlay(k){hush();const n=sn;wake();
   catch{if(n===sn&&/^[wz]-/.test(k))try{const u=new SpeechSynthesisUtterance(k.slice(2));u.lang='en-US';u.rate=k[0]==='z'?.4:.8;speechSynthesis.speak(u)}catch{}return .8}}
 let phAt={},phNow=null;
 function phonics(at={}){
-  phNow?.stop();reset();W?.stop();const L=PHONICS[at.l],g=L?PH_GROUPS.find(x=>x[2].some(y=>y[1].includes(at.l)))[0]:at.g||'abc';
+  phNow?.stop();reset();W?.stop();const L=PHONICS[at.l],g=phGroup(at)[0];
   phAt=L?{g,l:at.l,w:L.words[at.w]?at.w:null}:{g};page('phonics');bank('phonics');
-  $('phBack').onclick=()=>phAt.w!=null?phonics({l:phAt.l}):phAt.l?phonics({g:phAt.g}):front();
+  $('phBack').onclick=()=>phAt.w!=null?phonics({g:phAt.g,l:phAt.l}):phAt.l?phonics({g:phAt.g}):front();
   phNow=phonicsView($('phBody'),phAt,{play:phPlay,stop:hush,go:phonics,pic:id=>W?`<img src="${W.word(id)}" alt="">`:`<span class="emo" aria-hidden="true">🔤</span>`});
   if(!restoring)phNow.hello()
 }
