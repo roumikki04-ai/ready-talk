@@ -23,4 +23,4 @@
 
 ## 파닉스 소리책에 글자 더하기
 
-글자, 발음 설명, 낱말은 `phonics.js`에 있습니다. 목소리는 `dev/make_phonics_voice.py`로 만들어 `voice/phonics.mp3`에 넣습니다. 낱소리는 기계가 정확히 낸 것인지 알기 어려우니, 더할 때마다 꼭 귀로 들어 봅니다.
+글자, 발음 설명, 낱말은 `phonics.js`에 있습니다. 목소리는 `dev/make_phonics_voice.py`로 만들어 `voice/phonics.mp3`에 넣습니다. 낱소리는 기계가 정확히 낸 것인지 알기 어려우니, 더할 때마다 꼭 귀로 들어 봅니다. 고친 뒤 `node dev/check-phonics.js`를 실행하면 철자와 소리가 맞지 않거나 목소리가 없는 낱말을 찾아 줍니다. 낱말 그림은 `world.js`의 `WORDS`와 `WORDPIC`에 있습니다.

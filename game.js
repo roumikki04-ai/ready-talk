@@ -314,7 +314,7 @@ function navPath(){
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
   if(screenId==='room')path.push({view:'room'});
-  if(screenId==='phonics'){path.push({view:'phonics'});if(phAt.l)path.push({view:'phonics',l:phAt.l});if(phAt.w!=null)path.push({view:'phonics',l:phAt.l,w:phAt.w})}
+  if(screenId==='phonics'){path.push({view:'phonics',g:phAt.g});if(phAt.l)path.push({view:'phonics',l:phAt.l});if(phAt.w!=null)path.push({view:'phonics',l:phAt.l,w:phAt.w})}
   if(['map','home','play'].includes(screenId)){
     const group=screenId==='map'?G:gof(stage);
     path.push({view:'map',group,p:screenId==='map'?pg:Math.floor(GRAMMARS[group].ids.indexOf(stage)/PER)});
@@ -409,7 +409,7 @@ function restoreNav(r){
       G=r.group;map(r.p);return
     }
     if(r.view==='mini')return miniList();
-    if(r.view==='phonics')return phonics({l:r.l,w:r.w});
+    if(r.view==='phonics')return phonics({g:r.g,l:r.l,w:r.w});
     if(r.view==='mindPick')return mindPick();
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='petPick')return petPick();
@@ -1155,16 +1155,16 @@ async function petGoal(r){
 /* ---- 미니게임 3. 빈칸 낚시 ---- 빈칸이 있는 대사를 보고, 알맞은 말이 적힌 물고기를 눌러 낚는다. 문제는 fishing.js, 그림은 world.js 의 fishing
    틀린 물고기는 도망가고 규칙을 한 줄 알려 준다. 틀린 문제는 이번 판 뒤쪽에 한 번 더 나온다. FISH_GOAL 마리를 낚으면 끝 */
 /* ---- 파닉스 소리책 ---- 내용과 화면은 phonics.js. 여기서는 그림, 소리, 화면 옮기기만 이어 준다 */
-const PHEMO={ant:'🐜',apple:'🍎',ax:'🪓',bed:'🛏️',bus:'🚌',bell:'🔔',cat:'🐱',cup:'🥤',cake:'🍰'};
 // 소리 하나를 내고 길이(초)를 돌려준다. 낱소리는 기기 목소리가 글자 이름으로 읽어 버리므로, 파일을 못 쓰면 낱말만 기기 목소리로 읽는다
 async function phPlay(k){hush();const n=sn;wake();
   try{const[ix,b]=await Promise.race([sound('phonics'),sleep(6000).then(()=>{throw 0})]);if(n!==sn)return 0;const v=ix[k];src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0,v[0],v[1]);return v[1]}
   catch{if(n===sn&&/^[wz]-/.test(k))try{const u=new SpeechSynthesisUtterance(k.slice(2));u.lang='en-US';u.rate=k[0]==='z'?.4:.8;speechSynthesis.speak(u)}catch{}return .8}}
 let phAt={},phNow=null;
 function phonics(at={}){
-  phNow?.stop();reset();W?.stop();phAt=PHONICS[at.l]?{l:at.l,w:PHONICS[at.l].words[at.w]?at.w:null}:{};page('phonics');bank('phonics');
-  $('phBack').onclick=()=>phAt.w!=null?phonics({l:phAt.l}):phAt.l?phonics():front();
-  phNow=phonicsView($('phBody'),phAt,{play:phPlay,stop:hush,go:phonics,pic:id=>W?`<img src="${W.word(id)}" alt="">`:`<span class="emo" aria-hidden="true">${PHEMO[id]||'🔤'}</span>`});
+  phNow?.stop();reset();W?.stop();const L=PHONICS[at.l],g=L?PH_GROUPS.find(x=>x[2].some(y=>y[1].includes(at.l)))[0]:at.g||'abc';
+  phAt=L?{g,l:at.l,w:L.words[at.w]?at.w:null}:{g};page('phonics');bank('phonics');
+  $('phBack').onclick=()=>phAt.w!=null?phonics({l:phAt.l}):phAt.l?phonics({g:phAt.g}):front();
+  phNow=phonicsView($('phBody'),phAt,{play:phPlay,stop:hush,go:phonics,pic:id=>W?`<img src="${W.word(id)}" alt="">`:`<span class="emo" aria-hidden="true">🔤</span>`});
   if(!restoring)phNow.hello()
 }
 const FISH_GOAL=8;
