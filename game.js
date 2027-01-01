@@ -1,7 +1,7 @@
 {
 // 그림: 3D(world.js)가 되면 그것을, 안 되면 평면 그림(art.js)을 쓴다
 const portrait=(k,h,bust)=>W?`<img src="${W.who(k,h,bust)}" alt="">`:`<svg viewBox="${bust?'-84 -290 168 210':'-90 -285 180 295'}" class="still" aria-hidden="true">${person(CAST[k],h,0)}</svg>`;
-const hud=()=>{const v=level(P.xp);for(const e of document.querySelectorAll('.lvn'))e.textContent='Lv.'+v.n;for(const e of document.querySelectorAll('.xpb i'))e.style.width=v.pct+'%';for(const e of document.querySelectorAll('.xpt'))e.textContent=`경험치 ${v.now} / ${v.need.toLocaleString()}`;for(const e of document.querySelectorAll('.job'))e.textContent=v.job;return v};
+const hud=()=>{const v=level(P.xp);for(const e of document.querySelectorAll('.lvn'))e.textContent='Lv.'+v.n;for(const e of document.querySelectorAll('.xpb i'))e.style.width=v.pct+'%';for(const e of document.querySelectorAll('.xpt'))e.innerHTML=`<span class="xpw">경험치 </span>${v.now} / ${v.need.toLocaleString()}`;for(const e of document.querySelectorAll('.job'))e.textContent=v.job;return v};
 // 경험치를 더한다. 레벨이 올랐으면 새 레벨 정보를, 아니면 null을 돌려준다
 // 레벨 기록으로 누적 보상을 계산해 과거 달성분도 한 번씩만 반영한다.
 const levelStars=lv=>Math.floor(lv/10)*5;
@@ -293,7 +293,7 @@ function end(n,v,avg,gift){const{e,t,me}=S;if(t!==0||!S.up?.bonus)fan();const mo
   ${v.length?`<ul>${v.map(([p,i])=>`<li><span lang="en" data-l="${e}-${i}">${EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')}</span><button data-a="v${i}" aria-label="다시 듣기">${p?rank(p)[1]+' ':''}${p}점 · 듣기</button></li>`).join('')}</ul>`:''}
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
   a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
-/* ---- 첫 화면과 스테이지 ---- front: 제목, 레벨, 스티커북, 분장실. home: 스테이지 1의 에피소드 목록 */
+/* ---- 첫 화면과 스테이지 ---- front: 위에 레벨과 별, 양옆에 메뉴, 아래에 PLAY와 그래머 고르기. home: 스테이지 1의 에피소드 목록 */
 // 같은 주소의 방문 기록만 사용한다. 목록 페이지 이동과 스티커 탭 변경은 한 화면이다.
 let screenId='front',picker=null,navQueued=false,travelling=false,restoring=false;
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
@@ -411,7 +411,7 @@ function restoreNav(r){
     }
     if(r.view==='panel'){
       if(r.base==='home'&&stageOpen(r.k))home(r.k);else if(r.base==='room'&&W)room();else front();
-      if(r.kind==='book')book();else if(r.kind==='missions')missions();
+      if(r.kind==='book')book();else if(r.kind==='missions')missions();else if(r.kind==='hats')dress();
       return
     }
     front()
@@ -436,16 +436,18 @@ if(hasNav){
 const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
-  $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button class="go" id="go${i+1}"><b lang="en">${x.name}</b><small>시작하기</small></button>`).join('')+(SOON?`<button class="go soon" disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
-  $('gos').insertAdjacentHTML('beforeend','<button class="go" id="wordGo"><b lang="en">Word Battle</b><small>🎙 단어 배틀</small></button>');
-  $('wordGo').onclick=wordLevels;
-  GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>{G=i;map()});
+  $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
+  const pick=i=>{G=i;$('plg').textContent=GRAMMARS[i].name;GRAMMARS.forEach((_,k)=>$('go'+(k+1)).setAttribute('aria-pressed',k===i))};
+  pick(G);GRAMMARS.forEach((x,i)=>$('go'+(i+1)).onclick=()=>pick(i));
   if(W)W.mount($('fsc'),0,hat());else $('fsc').innerHTML=stageSVG(0,hat());
-  {const m=ms();$('mgo').className=m.box?'new':'';$('mgt').textContent=m.box?'특별 선물이 왔어요!':m.ok.length===MISSION.length?'오늘은 다 했어요!':'세 개를 하면 특별 스티커';$('mgk').innerHTML=plan().map(x=>`<i${m.ok.includes(x[0])?' class="ok"':''}>${m.ok.includes(x[0])?'✓':''}</i>`).join('');$('mgk').setAttribute('aria-label',`세 개 중 ${m.ok.length}개 끝냄`)}
-  $('rgo').hidden=!W;$('rgn').textContent='★ '+purse();
-  $('bkn').textContent=`${stk().length} / ${ALL}`;$('bki').innerHTML=sticker(54,3);
-  $('hats').innerHTML=HATS.map((h,i)=>i).sort((a,b)=>won(b)-won(a)||rank_(Math.max(0,a-5))-rank_(Math.max(0,b-5))||a-b).map(i=>{const h=HATS[i],g=won(i);return`<button data-h="${i}" ${g?'':'disabled'} aria-pressed="${P.hat===i}" aria-label="${h.n}${g?'':i<6?` (${full(0)}의 ${i+1}편을 끝내면 열려요)`:` (${full(i-5)}의 여섯 편을 모두 끝내면 열려요)`}">${hatIcon(i)}</button>`}).join('');
-  [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h;P.hat=P.hat===i?-1:i;save();const y=scrollY;front();scrollTo(0,y);$('hats').children[j].focus({preventScroll:true})})}
+  {const m=ms();$('mgo').className='tile'+(m.box?' new':'');$('mgt').textContent=m.box?'선물 왔어요':`미션 ${m.ok.length}/${MISSION.length}`;$('mgo').setAttribute('aria-label',m.box?'오늘의 미션, 특별 선물이 왔어요':`오늘의 미션, 세 개 중 ${m.ok.length}개 끝냄`)}
+  $('rgo').hidden=!W;$('stgo').disabled=!W;$('rgn').textContent=purse().toLocaleString();$('stgo').setAttribute('aria-label',`모은 별 ${purse()}개, 토니 방 가기`);
+  $('book').setAttribute('aria-label',`스티커북, ${ALL}장 중 ${stk().length}장`);$('bki').innerHTML=sticker(54,3);
+  $('hgo').querySelector('.pic').innerHTML=portrait(0,hat(),1);$('wordGo').querySelector('.pic').innerHTML=sticker(0,2);
+  if(W)$('rgo').querySelector('.pic').innerHTML=roomImage(ROOM.find(i=>i.id==='bed'))}
+/* ---- 분장실 ---- 모자를 누르면 바로 쓰고, 다시 누르면 벗는다 */
+function dress(){card(`<h2>분장실</h2><div style="height:150px">${portrait(0,hat(),1).replace('<img','<img style="height:150px"')}</div><div id="hats">${HATS.map((h,i)=>i).sort((a,b)=>won(b)-won(a)||rank_(Math.max(0,a-5))-rank_(Math.max(0,b-5))||a-b).map(i=>{const h=HATS[i],g=won(i);return`<button data-h="${i}" ${g?'':'disabled'} aria-pressed="${P.hat===i}" aria-label="${h.n}${g?'':i<6?` (${full(0)}의 ${i+1}편을 끝내면 열려요)`:` (${full(i-5)}의 여섯 편을 모두 끝내면 열려요)`}">${hatIcon(i)}</button>`}).join('')}</div><button class="alt" data-a="x">닫기</button>`,shut);
+  [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h,y=$('ov').scrollTop;P.hat=P.hat===i?-1:i;save();front();panelKind='hats';dress();$('ov').scrollTop=y;$('hats').children[j].focus({preventScroll:true})})}
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
 const rm=()=>{const r=P.room??={own:{},at:{bed:[-4.6,-4.9,0],rug:[0,.6,0],window:[.6,5.2,0]}};r.wall??='blue';r.floor??='wood';return r},owned=i=>!i.c||i.id in rm().own;
 const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+(P.words?.stars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
@@ -524,7 +526,7 @@ function tapItem(i){if(owned(i)){const from=otherSpace(i);
   const have=purse(),pet=i.k==='p',pic_=`${roomImage(i)}<p class="snm"><b lang="en">${i.s}</b></p>`;
   if(have<i.c)return card(`<h2>${i.n}</h2>${pic_}<p>별 ${i.c}개가 필요해요. ${i.c-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button><button class="alt" data-a="x">닫기</button>`,a=>a==='m'?map():$('ov').hidden=true);
   card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
-$('mgo').onclick=()=>{panelKind='missions';missions()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=()=>room();$('rbk').onclick=()=>front();
+$('mgo').onclick=()=>{panelKind='missions';missions()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=$('stgo').onclick=()=>room();$('play1').onclick=()=>map();$('wordGo').onclick=()=>wordLevels();$('hgo').onclick=()=>{panelKind='hats';dress()};$('rbk').onclick=()=>front();
 $('book').onclick=()=>{panelKind='book';book()};$('bk').onclick=()=>map(Math.floor(GRAMMARS[G].ids.indexOf(stage)/PER));$('bk2').onclick=()=>front();
 // 스테이지 고르기
 const TH={},lazy=(box,es)=>{if(!W)return;W.stop();const im=box.querySelectorAll('img');es.forEach((e,i)=>setTimeout(()=>{if(im[i].isConnected&&!S&&!box.closest('main').hidden)im[i].src=TH[e]=TH[e]||W.thumb(e)},TH[e]?0:30*i))};

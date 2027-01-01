@@ -471,7 +471,8 @@ function build(e,hat){const ks=Object.keys(cache);if(!cache[e]&&ks.length>3){con
   const si=EP[e].set??e,c=cache[e]=cache[e]||(()=>{const s=new T.Scene(),a={};s.background=new T.Color(SKY[si]).convertSRGBToLinear();lights(s);SET[si](s,a);if(EP[e].prop)place(s,a,EP[e].prop);const b=body(WHO[e],null);b.g.position.set(2.75,0,1.2);b.g.rotation.y=-.42;s.add(b.g);return{s,a,p:[null,b],hat:-2}})();
   c.u=++use;if(c.hat!==hat){if(c.p[0])c.s.remove(c.p[0].g);const b=c.p[0]=body(0,hat);b.g.position.set(-2.75,0,1.2);b.g.rotation.y=.42;c.s.add(b.g);c.hat=hat}return c}
 const cam=new T.PerspectiveCamera(32,1,.5,80);
-function aim(w,h){const t=Math.tan(16*PI/180),as=w/h,d=Math.max(16.5,4.75/(t*as));cam.fov=32;cam.aspect=as;const vis=2*d*t;cam.position.set(0,4.6,d+1.2);cam.lookAt(0,Math.max(3.4,vis*.5-.9),1.2);cam.updateProjectionMatrix()}
+// low: 아래쪽을 메뉴가 가리는 높이. 인물을 그 위에 세우고 땅만 아래로 더 그린다. 낮은 휴대폰에서는 양옆 메뉴에 얼굴이 가리지 않게 조금 멀리서 본다
+function aim(w,h,low=0){const t=Math.tan(16*PI/180),as=w/(h-low),d=Math.max(16.5,(!low?4.75:w>600?5.3:Math.min(7,Math.max(5.3,5.3+(1.3-1/as)*6.3)))/(t*as));cam.fov=32;cam.aspect=as;const vis=2*d*t;cam.position.set(0,4.6,d+1.2);cam.lookAt(0,Math.max(3.4,vis*.5-.9),1.2);if(low)cam.setViewOffset(w,h-low,0,0,w,h);else cam.clearViewOffset()}
 /* ---- 토니 방 ---- 물건 목록은 room.js. FURN 에 없는 것은 PROP 을 줄여 쓴다. 벽 물건은 뒷면이 z=0 */
 const tube=(g,x,y,z,l,r,c)=>{const o=cy(g,0,0,0,r,l,c);o.position.set(x,y,z);o.rotation.z=PI/2;return o};
 // 주방과 마당의 이동 가능한 소품
@@ -726,9 +727,9 @@ function pose(b,t,st,k){const u=t+b.ph,m=calm?0:1,talk=st&&st.contains('talk'),y
   b.f.material.map=b.F[yay?'y':talk&&(calm||Math.sin(t*21)>-.15)?'t':u%3.7<.13&&m?'b':'n']}
 function live(a,t){if(calm)return;if(a.pr){a.pr.children[0].rotation.z=Math.sin(t*2)*.035}a.sw?.forEach((g,i)=>g.rotation.x=Math.sin(t*1.6+i*1.4)*.28);a.cl?.forEach((g,i)=>g.position.x+=Math.sin(t*.2+i)*.004);if(a.cat)a.cat.t.rotation.z=Math.sin(t*2.6)*.35;if(a.mk){a.mk.t.rotation.z=Math.sin(t*2)*.25;a.mk.m.rotation.z=Math.sin(t*1.4)*.06}a.pd?.forEach((h,i)=>h.rotation.z=Math.sin(t*1.5+i*2)*.09);a.bl?.forEach((g,i)=>{g.position.y+=Math.sin(t*1.3+i)*.004});a.fl?.forEach((g,i)=>g.scale.setScalar(1+Math.sin(t*12+i*2)*.15))}
 let raf=0,open=false,last=0;
-function frame(ms){raf=0;if(!on||!on.el.isConnected)return;raf=requestAnimationFrame(frame);if(document.hidden||R.soft&&ms-last<Math.max(40,R.cost*1.6))return;last=ms;const t=ms/1000,{c,el}=on,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(w!==on.w||h!==on.h){on.w=w;on.h=h;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h)}
+function frame(ms){raf=0;if(!on||!on.el.isConnected)return;raf=requestAnimationFrame(frame);if(document.hidden||R.soft&&ms-last<Math.max(40,R.cost*1.6))return;last=ms;const t=ms/1000,{c,el}=on,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(w!==on.w||h!==on.h){on.w=w;on.h=h;on.low=parseFloat(getComputedStyle(el).paddingBottom)||0;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h)}
   if(c.tick){c.tick(t,w,h);return R.render(c.s,c.cam)}
-  aim(w,h);c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
+  aim(w,h,on.low);c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
 function still(s,k,w,h,jpg){R.setPixelRatio(1);R.setSize(w,h,false);R.setClearColor(0,0);R.render(s,k);const u=R.domElement.toDataURL(jpg?'image/jpeg':'image/png',.86);if(on)on.w=0;return u}
 const pc={};
 return{
