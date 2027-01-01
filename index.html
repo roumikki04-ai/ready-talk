@@ -268,13 +268,16 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 
 #miniGo{background:#24bfa2}
 #mini,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
-#miniList,#mindBoard{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px}
-#miniList{padding-bottom:14px}
-#miniList button{background:#edeaf5;color:#615975;opacity:1;box-shadow:0 5px #ccc4d8;padding:8px 4px;min-height:clamp(78px,14dvh,108px)}
-#miniList b{display:block;font:400 clamp(20px,5vw,26px)/1.4 "Black Han Sans",sans-serif}
-#miniList small{font-size:14px}
-#miniList #miniFirst{background:#097c70;color:white;box-shadow:0 5px #095555}
-#miniFirst b{color:#ffed87}
+#mindBoard{display:grid}
+#mini .wbWrap{max-width:min(790px,max(360px,calc(100dvh - 75px)));padding:clamp(9px,2.5vw,18px)}
+#miniList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,20px) clamp(7px,2vw,16px);padding-bottom:10px}
+#miniList button{container-type:inline-size;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:0;position:relative;border-radius:14%;background:#edeaf5;color:#615975;opacity:1;box-shadow:0 5px #ccc4d8}
+#miniList b{font:400 clamp(18px,18cqi,34px)/1.15 "Black Han Sans",sans-serif}
+#miniList small{font-size:clamp(12px,11cqi,18px);line-height:1.2;white-space:nowrap}
+#miniList #miniFirst{background:linear-gradient(155deg,#0bad93,#047265 85%);color:white;box-shadow:0 5px #095555}
+#miniFirst img{position:absolute;top:3%;height:59%;width:96%;object-fit:contain;pointer-events:none}
+#miniList #miniFirst b{position:absolute;top:64%;color:#ffed87;white-space:nowrap;font-size:clamp(13px,15.5cqi,30px)}
+#miniList #miniFirst small{position:absolute;top:83%;font-size:clamp(10px,10cqi,17px)}
 #mindWrap{width:min(100%,560px,calc(100dvh - 180px));min-width:min(100%,320px);margin:auto;padding:12px 10px 20px}
 #mindSel{width:100%;font:700 16px Paperlogy,sans-serif;padding:9px;color:var(--ink);border:2px solid #ddac42;border-radius:12px;background:white}
 #mindMsg{font-size:clamp(14px,4vw,19px);margin:10px 0}
@@ -339,7 +342,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <main id="mini" hidden>
   <div class="wbTop"><button id="miniHome">처음으로</button><h1>미니게임</h1><span aria-hidden="true">🧩</span></div>
   <section class="wbWrap"><div id="miniList">
-    <button id="miniFirst"><b>1. 마인드맵</b><small>그림과 단어 짝 찾기</small></button>
+    <button id="miniFirst"><img src="mind-cards.webp" alt=""><b>1. 마인드맵</b><small>그림과 단어 짝 찾기</small></button>
     <button disabled><b>2번</b><small>🔒 준비 중</small></button>
     <button disabled><b>3번</b><small>🔒 준비 중</small></button>
     <button disabled><b>4번</b><small>🔒 준비 중</small></button>
@@ -348,7 +351,6 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <button disabled><b>7번</b><small>🔒 준비 중</small></button>
     <button disabled><b>8번</b><small>🔒 준비 중</small></button>
     <button disabled><b>9번</b><small>🔒 준비 중</small></button>
-    <button disabled><b>10번</b><small>🔒 준비 중</small></button>
   </div></section>
 </main>
 <main id="mind" hidden>
