@@ -824,19 +824,26 @@ function wordStart(i,lv=wordLevel){
   reset();const s=wbStats();
   const priority=w=>s.miss[w.key]?0:s.seen[w.key]?2:1;
   const deck=t.words.map(w=>[w,priority(w)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(r=>r[0]);
-  const b=battle={i,lv:wordLevel,deck,at:0,hp:WORD_HEARTS,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
+  const b=battle={i,lv:wordLevel,deck,hp:WORD_HEARTS,n:0,combo:0,errors:0,help:0,phase:'ready',token:run};
   page('wordFight');
   $('wordFight').innerHTML=`<div class="wbTop"><button id="wbExit">나가기</button><h1>${t.name}</h1><b>★ ${purse()}</b></div>
   <div class="wbArena"><div class="wbHud"><b id="wbLife"></b><span id="wbCombo"></span><b id="wbHP"></b></div>
   <div id="wbScene"></div><div id="wbFx"></div></div>
   <section id="wbPanel"><div class="wbPic" id="wbImage"></div><div id="wbAnswer" lang="en"></div>
-  <p id="wbNote" role="status"></p><div id="wbButtons"><button id="wbHear">듣기</button><button class="go" id="wbTalk">🎙 말하기</button><button id="wbHint">힌트</button></div></section>`;
+  <p id="wbNote" role="status"></p><div id="wbButtons"><button id="wbHear">듣기</button><button class="go" id="wbTalk">🎙 말하기</button><button id="wbHint">힌트</button></div><button id="wbSkip">다음 단어로 <span aria-hidden="true">➜</span></button></section>`;
   $('wbExit').onclick=()=>wordMenu(b.lv);
   if(W){W.mount($('wbScene'),t.scene,hat());W.fight(b.lv===2?i+6:i)}
   else $('wbScene').innerHTML='<div class="wbFlat">'+portrait(0,hat())+'<span>👾</span></div>';
   $('wbTalk').onclick=()=>wordSpeak(b);
   $('wbHint').onclick=()=>wordHint(b,false);
   $('wbHear').onclick=()=>wordHint(b,true);
+  $('wbSkip').onclick=()=>{
+    if(!wordActive(b)||b.done||b.phase!=='ready')return;
+    hush();
+    // 건너뛴 단어만 맨 뒤로 돌려 여러 번 넘겨도 문제가 끊기지 않는다.
+    b.deck.push(b.w);
+    wordPrompt(b)
+  };
   wordPrompt(b)
 }
 const wordActive=b=>battle===b&&run===b.token&&screenId==='wordFight';
@@ -849,10 +856,10 @@ function wordState(b,phase,msg){
   b.phase=phase;$('wbTalk').classList.toggle('recording',phase==='record');$('wbNote').textContent=msg;
   $('wbTalk').disabled=phase==='wait';
   $('wbTalk').textContent=phase==='record'?'■ 그만':phase==='wait'?'판정 중':'🎙 말하기';
-  $('wbHear').disabled=$('wbHint').disabled=phase!=='ready'
+  $('wbSkip').disabled=$('wbHear').disabled=$('wbHint').disabled=phase!=='ready'
 }
 function wordPrompt(b){
-  b.errors=b.help=0;b.w=b.deck[b.at++];wordBars(b);
+  b.errors=b.help=0;b.w=b.deck.shift();wordBars(b);
   const image=$('wbImage');
   image.textContent=b.w.pic;
   image.classList.toggle('doublePic',!!b.w.meaning&&[...b.w.pic].filter(c=>c.codePointAt(0)>65535).length>1&&!b.w.pic.includes('‍'));
