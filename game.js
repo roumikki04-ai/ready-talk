@@ -303,12 +303,14 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
-  if(['mini','mindPick','mind','petPick','petRun','fishPick','fishRun'].includes(screenId))path.push({view:'mini'});
+  if(['mini','mindPick','mind','petPick','petRun','fishPick','fishRun','towerPick','towerRun'].includes(screenId))path.push({view:'mini'});
   if(screenId==='mindPick'||screenId==='mind')path.push({view:'mindPick'});
   if(screenId==='mind')path.push({view:'mind',source:mind.source});
   if(screenId==='petPick'||screenId==='petRun')path.push({view:'petPick'});
   if(screenId==='petRun')path.push({view:'petRun',topic:race.i});
   if(screenId==='fishPick'||screenId==='fishRun')path.push({view:'fishPick'});
+  if(screenId==='towerPick'||screenId==='towerRun')path.push({view:'towerPick'});
+  if(screenId==='towerRun')path.push({view:'towerRun',topic:tower.id});
   if(screenId==='fishRun')path.push({view:'fishRun',topic:angle.id});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
@@ -414,6 +416,8 @@ function restoreNav(r){
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='petPick')return petPick();
     if(r.view==='petRun')return petStart(r.topic);
+    if(r.view==='towerPick')return towerPick();
+    if(r.view==='towerRun')return towerStart(r.topic);
     if(r.view==='fishPick')return fishPick();
     if(r.view==='fishRun')return fishStart(r.topic);
     if(r.view==='wordLevels')return wordLevels();
@@ -455,7 +459,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','fishPick','fishRun','phonics','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','fishPick','fishRun','towerPick','towerRun','phonics','wordLevels','words','wordFight'])if($(x))$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -722,6 +726,7 @@ function miniList(){
   $('miniHome').onclick=front;
   $('miniFirst').onclick=()=>{mindLast='';mindPick()};
   $('miniSecond').onclick=()=>{petLast='';petPick()};
+  if($('miniFourth'))$('miniFourth').onclick=()=>{towerLast='';towerPick()};
   $('miniThird').onclick=()=>{fishLast='';fishPick()}
 }
 // 미니게임의 묶음: 그래머마다 스테이지, 그리고 단어 배틀 주제. 스테이지가 열리면(stageOpen) 그 스테이지의 미니게임도 열린다
@@ -1245,6 +1250,108 @@ async function fishGoal(r){
   await r.scene.goal();if(!angling(r))return;
   card(`<div class="prWin"><img src="fishing.webp" alt=""></div><h2>별 ${stars}개 획득!</h2><p>${r.clean>=FISH_GOAL?'모두 한 번에 낚았어요. 최고예요!':`물고기 ${FISH_GOAL}마리 중 ${r.clean}마리를 한 번에 낚았어요`}</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">스테이지 고르기</button>`,
     a=>a==='again'?fishStart(r.id):fishPick(),'mc')
+}
+
+
+// 미니게임 4. 차곡차곡 — 한글 대사를 듣고 같은 뜻의 영어 블록을 올린다.
+let tower=null,towerLast='';
+const towerLive=r=>tower===r&&run===r.token&&screenId==='towerRun';
+function towerPick(){
+  reset();W?.stop();tower=null;page('towerPick');
+  $('tpWallet').textContent='★ '+purse();$('tpBack').onclick=miniList;
+  miniPick($('tpJump'),$('tpList'),GRAMMARS.map(g=>({name:g.name,items:g.ids.map(k=>({
+    id:'g'+k,k,label:'스테이지 '+no(k),sub:STG[k][0],open:stageOpen(k)
+  }))})),towerLast,towerStart)
+}
+function towerDeck(k){
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+  const pool=[],enSet=new Set(),koSet=new Set();
+  for(const [,en,ko] of mindShuffle(EP.slice(k*6,k*6+6).flatMap(e=>e.lines))){
+    const a=norm(en),b=norm(ko);
+    if(!a||!b||enSet.has(a)||koSet.has(b))continue;
+    enSet.add(a);koSet.add(b);pool.push({en,ko})
+  }
+  return pool.slice(0,7).map(q=>{
+    const rest=mindShuffle(pool.filter(p=>p!==q));
+    const similar=rest.filter(p=>p.en.endsWith('?')===q.en.endsWith('?'));
+    return {...q,choices:mindShuffle([q,...(similar.length>=2?similar:rest).slice(0,2)]).map(p=>p.en)}
+  })
+}
+function towerStart(id){
+  const k=Number(id.slice(1));
+  if(!GRAMMARS.some(g=>g.ids.includes(k))||!stageOpen(k))return towerPick();
+  reset();W?.stop();towerLast=id;
+  const r=tower={id,deck:towerDeck(k),n:0,token:run,busy:false};
+  page('towerRun');$('twName').textContent=full(k);$('twExit').onclick=towerPick;
+  $('twStack').innerHTML='';for(let i=0;i<3;i++)towerLayer(i);
+  $('twHear').onclick=()=>towerRead(r);towerAsk(r)
+}
+function towerRead(r){
+  if(!towerLive(r)||r.busy)return;
+  hush();
+  try{
+    const u=new SpeechSynthesisUtterance(r.deck[r.n].ko);
+    u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)
+  }catch{$('twNote').textContent='위 문장과 뜻이 같은 블록을 뽑아요!'}
+}
+function towerLayer(i,color=i%3){
+  const layer=document.createElement('div');layer.className='twLayer twC'+color;
+  layer.innerHTML=i%2?'<i></i><i></i><i></i>':'<i></i>';
+  $('twStack').append(layer);return layer
+}
+function towerProgress(r){
+  $('twCount').textContent=r.n+' / 7';
+  $('twMeter').innerHTML=Array.from({length:7},(_,i)=>i<r.n?'<i class="lit"></i>':'<i></i>').join('')
+}
+function towerAsk(r){
+  const q=r.deck[r.n];r.busy=false;towerProgress(r);
+  $('twKo').textContent=q.ko;$('twNote').textContent='뜻이 같은 영어 블록을 뽑아요!';
+  $('twAnswers').replaceChildren();
+  q.choices.forEach((en,i)=>{
+    const b=document.createElement('button');b.lang='en';b.className='twC'+i;b.textContent=en;
+    b.onclick=()=>towerPull(r,q,b,i);$('twAnswers').append(b)
+  });
+  towerRead(r)
+}
+async function towerPull(r,q,b,i){
+  if(!towerLive(r)||r.busy||r.deck[r.n]!==q)return;
+  r.busy=true;hush();
+  const blocks=[...$('twAnswers').children];
+  blocks.forEach(x=>x.disabled=true);
+  const ok=b.textContent===q.en,short=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const move=(el,frames,ms,delay=0)=>el.animate?.(frames,{duration:short?1:ms,delay:short?0:delay,fill:'forwards',easing:'ease-in-out'});
+  tone(260,0,.12);
+  if(ok){
+    const layer=towerLayer(r.n+3,i);layer.style.visibility='hidden';
+    const a=b.getBoundingClientRect(),z=layer.getBoundingClientRect();
+    const dx=z.left+z.width/2-a.left-a.width/2,dy=z.top+z.height/2-a.top-a.height/2;
+    b.style.zIndex=3;
+    move(b,[{transform:'none'},{transform:'translateX(-7%) scale(1.04) rotate(-3deg)',offset:.24},
+      {transform:'translate('+dx+'px,'+(dy-12)+'px) scale('+z.width/a.width+','+z.height/a.height+')',offset:.84},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+z.width/a.width+','+z.height/a.height+')'}],620);
+    r.n++;towerProgress(r);$('twNote').textContent='정답! 한 층 더 쌓았어요!';
+    if(r.n===7)rewardMini(r);
+    await sleep(short?90:620);if(!towerLive(r))return;
+    b.style.visibility='hidden';layer.style.visibility='visible';tone(440+r.n*55,0,.21);
+    await sleep(350);if(!towerLive(r))return;
+    if(r.n<7)return towerAsk(r);
+    fan()
+  }else{
+    $('twNote').textContent='앗! 탑이 무너져요!';
+    move(b,[{transform:'none'},{transform:'translate(65%,25%) rotate(14deg)',opacity:0}],400);
+    [...$('twStack').querySelectorAll('i'),...blocks.filter(x=>x!==b)].forEach((el,j)=>{
+      const dir=j%2?1:-1,drop=window.innerHeight-el.getBoundingClientRect().top+100;
+      move(el,[{transform:'none'},{transform:'translateY(-7px) rotate('+dir*6+'deg)',offset:.22},
+        {transform:'translate('+dir*(65+Math.random()*130)+'px,'+drop+'px) rotate('+dir*(45+Math.random()*130)+'deg)',opacity:0}],780,130+j*13)
+    });
+    [230,175,110,65].forEach((v,j)=>tone(v,.13+j*.135,.24,.16,'triangle'));
+    await sleep(short?300:1200);if(!towerLive(r))return
+  }
+  const title=ok?'7층 완성! ★ +1':'다시 쌓아 볼까요?';
+  const msg=ok?'7문제 모두 맞혔어요!':'정답 '+r.n+' / 7';
+  card('<h2>'+title+'</h2><p>'+msg+'</p><p id="twReview"></p><p class="mcSum">모은 별 <b>★ '+purse().toLocaleString()+'</b></p><button class="go" data-a="again">'+(ok?'한 판 더':'다시 도전')+'</button><button class="alt" data-a="pick">스테이지 고르기</button>',
+    a=>a==='again'?towerStart(r.id):towerPick(),'mc');
+  $('twReview').textContent=ok?'별 1개를 받았어요!':q.ko+'\n'+q.en
 }
 
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다

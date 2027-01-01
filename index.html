@@ -303,7 +303,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #wbLevels small{color:#254265;font:700 clamp(12px,3cqi,17px)/1.2 Paperlogy,sans-serif;margin-top:1.55cqi}
 @media(prefers-reduced-motion:no-preference){#wbFirst small{animation:questBounce 3.4s ease-in-out infinite}@keyframes questBounce{0%,80%,100%{transform:none}88%{transform:translateY(-.8cqi)}94%{transform:translateY(-.2cqi)}}}
 #miniGo{background:#24bfa2}#phGo{background:#ff9f43}
-#mini,#mindPick,#mind,#petPick,#petRun,#fishPick,#fishRun{background:#fff2c8;min-height:100dvh;text-align:center}
+#mini,#mindPick,#mind,#petPick,#petRun,#fishPick,#towerPick,#fishRun{background:#fff2c8;min-height:100dvh;text-align:center}
 /* 캐치캐치워드 클리어 창 */
 .mcStar{font:120px/1 Arial,sans-serif;color:#ffc928;-webkit-text-stroke:4px #d68e14;text-shadow:0 7px #d68e14}
 #card.mc h2{font:400 42px/1.15 "Black Han Sans",sans-serif;color:#5930a4}
@@ -317,10 +317,10 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #miniList button{container-type:inline-size;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:0;position:relative;border-radius:14%;background:#edeaf5;color:#615975;opacity:1;box-shadow:0 5px #ccc4d8}
 #miniList b{font:400 clamp(18px,18cqi,34px)/1.15 "Black Han Sans",sans-serif}
 #miniList small{font-size:clamp(12px,11cqi,18px);line-height:1.2;white-space:nowrap}
-#miniList :is(#miniFirst,#miniSecond,#miniThird){background:linear-gradient(155deg,#0bad93,#047265 85%);color:white;box-shadow:0 5px #095555}
-:is(#miniFirst,#miniSecond,#miniThird) img{position:absolute;top:3%;height:59%;width:96%;object-fit:contain;pointer-events:none}
-#miniList :is(#miniFirst,#miniSecond,#miniThird) b{position:absolute;top:64%;color:#ffed87;white-space:nowrap;font-size:clamp(13px,15.5cqi,30px)}
-#miniList :is(#miniFirst,#miniSecond,#miniThird) small{position:absolute;top:83%;font-size:clamp(10px,10cqi,17px)}
+#miniList :is(#miniFirst,#miniSecond,#miniThird,#miniFourth){background:linear-gradient(155deg,#0bad93,#047265 85%);color:white;box-shadow:0 5px #095555}
+:is(#miniFirst,#miniSecond,#miniThird,#miniFourth) img{position:absolute;top:3%;height:59%;width:96%;object-fit:contain;pointer-events:none}
+#miniList :is(#miniFirst,#miniSecond,#miniThird,#miniFourth) b{position:absolute;top:64%;color:#ffed87;white-space:nowrap;font-size:clamp(13px,15.5cqi,30px)}
+#miniList :is(#miniFirst,#miniSecond,#miniThird,#miniFourth) small{position:absolute;top:83%;font-size:clamp(10px,10cqi,17px)}
 #mindWrap{width:min(100%,560px,calc(100dvh - 180px));min-width:min(100%,320px);margin:auto;padding:12px 10px 20px}
 #mindName{font:400 clamp(20px,5.6vw,28px)/1.25 "Black Han Sans","Apple Color Emoji","Noto Color Emoji",sans-serif;color:#5930a4}
 /* 미니게임 고르기: 위에서 그래머를 누르고 동그란 그림 버튼을 고른다 */
@@ -329,12 +329,12 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 .mpTabs{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:8px 0 12px;background:#fff2c8}
 .mpTabs button{flex:1;padding:8px 2px;white-space:nowrap;font-size:clamp(15px,4vw,20px);background:#fff;color:#5930a4;box-shadow:0 4px #d9c48a}
 .mpTabs [aria-pressed=true]{background:#5930a4;color:#fff;box-shadow:0 4px #341960}
-:is(#mpList,#prList,#fpList,#prPets) button{--c:#ffd95c;--d:#d9a100;width:clamp(98px,18vw,150px);padding:0 2px;display:flex;flex-direction:column;align-items:center;background:none;box-shadow:none;border-radius:20px;line-height:1.2;touch-action:manipulation}
-:is(#mpList,#prList,#fpList,#prPets) button:nth-child(5n+2){--c:#8fdcff;--d:#3f9cc9}:is(#mpList,#prList,#fpList,#prPets) button:nth-child(5n+3){--c:#ffb3c4;--d:#d9708a}:is(#mpList,#prList,#fpList,#prPets) button:nth-child(5n+4){--c:#a8e8b4;--d:#4fa864}:is(#mpList,#prList,#fpList,#prPets) button:nth-child(5n+5){--c:#d3bdff;--d:#8d6bd1}
+:is(#mpList,#prList,#fpList,#tpList,#prPets) button{--c:#ffd95c;--d:#d9a100;width:clamp(98px,18vw,150px);padding:0 2px;display:flex;flex-direction:column;align-items:center;background:none;box-shadow:none;border-radius:20px;line-height:1.2;touch-action:manipulation}
+:is(#mpList,#prList,#fpList,#tpList,#prPets) button:nth-child(5n+2){--c:#8fdcff;--d:#3f9cc9}:is(#mpList,#prList,#fpList,#tpList,#prPets) button:nth-child(5n+3){--c:#ffb3c4;--d:#d9708a}:is(#mpList,#prList,#fpList,#tpList,#prPets) button:nth-child(5n+4){--c:#a8e8b4;--d:#4fa864}:is(#mpList,#prList,#fpList,#tpList,#prPets) button:nth-child(5n+5){--c:#d3bdff;--d:#8d6bd1}
 .mpPic{display:grid;place-items:center;width:86%;aspect-ratio:1;margin-bottom:10px;border-radius:50%;overflow:hidden;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 3px var(--d),0 7px 0 2px var(--d);font:clamp(44px,8.4vw,70px)/1 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
-:is(#mpList,#prList,#fpList,#prPets) button:active .mpPic{box-shadow:0 0 0 3px var(--d)}
+:is(#mpList,#prList,#fpList,#tpList,#prPets) button:active .mpPic{box-shadow:0 0 0 3px var(--d)}
 .mpPic :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
-:is(#mpList,#prList,#fpList,#prPets) b{font-size:clamp(16px,2.6vw,20px)}#mpList small,#prList small,#fpList small{font-size:clamp(14px,2vw,16px);color:var(--dim)}
+:is(#mpList,#prList,#fpList,#tpList,#prPets) b{font-size:clamp(16px,2.6vw,20px)}#mpList small,#prList small,#fpList small,#tpList small{font-size:clamp(14px,2vw,16px);color:var(--dim)}
 #mindMsg{font-size:clamp(14px,4vw,19px);margin:10px 0}
 #mindBoard{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-bottom:20px}
 #mindBoard button{aspect-ratio:1/1.08;border-radius:15%;padding:2px;min-height:0;box-shadow:0 4px #39236c;border:3px solid white;background:repeating-linear-gradient(135deg,#643bb2 0 9px,#7048be 9px 18px);color:#ffdc68;font:400 clamp(30px,10vw,54px) "Black Han Sans",sans-serif;touch-action:manipulation}
@@ -359,12 +359,12 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #wbSkip span{color:#ffdc5a;margin-left:5px}
 #wbSkip:active{transform:translateY(2px);box-shadow:0 2px #2c2044}
 @media(max-height:740px){#wbSkip{margin-top:12px}#wbPanel{padding-bottom:12px}#wbPanel p{margin:2px auto 8px}}
-:is(#mpList,#prList,#fpList) button.lock:nth-child(n){--c:#dcd8e4;--d:#a9a2b8}.lock .mpPic{position:relative}.lock .mpPic :is(img,svg){filter:grayscale(1);opacity:.4}
+:is(#mpList,#prList,#fpList,#tpList) button.lock:nth-child(n){--c:#dcd8e4;--d:#a9a2b8}.lock .mpPic{position:relative}.lock .mpPic :is(img,svg){filter:grayscale(1);opacity:.4}
 .lock .mpPic:after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:.8em}.lock :is(b,small){color:#6d6580}
 /* 미니게임 2. 펫 점프 달리기 */
 #miniList #miniSecond{background:linear-gradient(155deg,#ff8f4a,#d9481f 85%);box-shadow:0 5px #98300f}#miniList #miniSecond b{color:#fff3a8}
 .prAsk{font:400 clamp(21px,6vw,30px)/1.25 "Black Han Sans",sans-serif;color:#5930a4;margin:4px 0 12px}
-#prPets,:is(#mpList,#prList,#fpList){display:flex;flex-wrap:wrap;justify-content:center;gap:14px 4px;background:#fff;border-radius:26px;padding:16px 6px 14px;margin-bottom:16px}
+#prPets,:is(#mpList,#prList,#fpList,#tpList){display:flex;flex-wrap:wrap;justify-content:center;gap:14px 4px;background:#fff;border-radius:26px;padding:16px 6px 14px;margin-bottom:16px}
 #prPets button{width:clamp(82px,22%,120px)}#prPets .mpPic{opacity:.6}#prPets [aria-pressed=true] .mpPic{opacity:1;box-shadow:0 0 0 5px var(--red),0 7px 0 4px var(--deep)}#prPets [aria-pressed=true] b{color:var(--deep)}#prPets b{font-size:15px}
 #prPets .mpPic img{object-fit:contain;padding:7%}
 #prOwn{font-weight:700;color:#5930a4;margin:-6px 0 16px}
@@ -414,6 +414,35 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 @media(orientation:landscape) and (max-height:560px){#fishRun:not([hidden]){min-height:0}#fkBody{flex-direction:row}#fkPanel{width:40%;margin:auto 0;padding:6px 12px;max-height:100%;overflow:auto}#fkLine{font-size:clamp(20px,3.4vw,30px)}#fkKo{font-size:16px}#fkPanel>div{flex-direction:column;gap:6px}#fkNote{font-size:15px}}
 /* 왼쪽에 아이콘이 네 개라서, 휴대폰과 낮은 화면에서는 분장실 칸을 줄여 점수판과 토니를 가리지 않게 한다 */
 @media(max-height:700px),(max-width:599px){#front #hgo{height:82px}}
+
+/* 차곡차곡 */
+#miniList #miniFourth{background:linear-gradient(155deg,#ab79ff,#6233bb);box-shadow:0 5px #412483}
+#miniFourth svg{position:absolute;top:2%;width:100%;height:60%;overflow:visible}
+#towerRun{background:linear-gradient(#79d5ff,#e2f9ff 69%,#91dc82 69%,#56b79d);min-height:100dvh;text-align:center;overflow:hidden}
+#twBoard{width:min(94%,480px);margin:auto;padding:10px 0 20px}
+#twMeter{display:flex;gap:5px;margin:0 8px 12px}
+#twMeter i{flex:1;height:11px;border:2px solid white;border-radius:5px;background:#448dc5}
+#twMeter .lit{background:#ffd331;box-shadow:inset 0 2px #fff593}
+#twHear{width:100%;background:white;color:#292145;box-shadow:0 5px #548fd5;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:10px;font-size:clamp(19px,5.5vw,25px);word-break:keep-all}
+#twHear svg{flex:none;width:28px;fill:#6340cd}
+#twScene{position:relative;isolation:isolate;display:grid;align-items:end;justify-items:center;height:clamp(165px,calc(100dvh - 405px),395px);margin:10px auto 0}
+#twScene:before,#twScene:after{content:"";position:absolute;background:white;border-radius:20px;width:72px;height:20px;box-shadow:18px -14px 0 -2px white,-12px -8px 0 -4px white;left:3%;top:35%;z-index:-1;opacity:.73}
+#twScene:after{left:auto;right:5%;top:18%;scale:.7}
+#twStack{display:flex;flex-direction:column-reverse;align-items:center;height:91%;width:100%;position:absolute;bottom:5%}
+#twStack:before{content:"";position:absolute;bottom:-5px;width:58%;height:17px;border-radius:50%;background:#23659944;z-index:-1}
+.twLayer{width:44%;height:10%;display:flex;gap:1px;position:relative;filter:drop-shadow(0 2px 0 #69372275)}
+.twLayer:nth-child(even){width:42%;left:1%}
+.twC0{--a:#ffe692;--b:#ffb432;--c:#c86b1c}
+.twC1{--a:#ffb193;--b:#ff755e;--c:#b54339}
+.twC2{--a:#8ef6e9;--b:#39d1c9;--c:#137d91}
+.twLayer i,#twAnswers button{position:relative;background:linear-gradient(175deg,var(--a),var(--b));border:1px solid #50223c32;border-radius:5px;box-shadow:inset 0 3px #ffffff66,inset 0 -4px var(--c);flex:1}
+.twLayer i:after{content:"";position:absolute;right:0;top:0;width:12%;height:100%;border-radius:0 5px 5px 0;background:#52234027}
+.twLayer:last-child:before{content:"";position:absolute;bottom:92%;left:2%;width:99%;height:40%;transform:skewX(-36deg);background:var(--a);border-radius:3px}
+#twNote{font-size:clamp(15px,4vw,19px);background:#35285e;color:white;border-radius:20px;margin:0 auto 10px;width:fit-content;padding:6px 15px;font-weight:700}
+#twAnswers{display:grid;gap:6px;padding:0 4px}
+#twAnswers button{font:900 clamp(17px,4.9vw,23px)/1.14 PaperlogyBlack,Paperlogy,sans-serif;color:#302145;min-height:clamp(51px,8dvh,68px);border-radius:12px;padding:7px 10px 10px;box-shadow:inset 0 3px #fff8,inset 0 -6px var(--c),0 3px #3b315b55}
+#twAnswers button:disabled{opacity:1}
+#twReview{white-space:pre-line;font-weight:700;color:#5235a8}
 </style><link rel="stylesheet" href="phonics.css?v=2"></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
@@ -474,7 +503,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
     <button id="miniFirst"><img src="mind-cards.webp" alt=""><b>캐치캐치워드</b><small>그림과 단어 짝 찾기</small></button>
     <button id="miniSecond"><img src="pet-run.webp" alt=""><b>펫 점프 달리기</b><small>영어로 말해서 점프!</small></button>
     <button id="miniThird"><img src="fishing.webp" alt=""><b>빈칸 낚시</b><small>맞는 단어를 낚아요!</small></button>
-    <button disabled><b>4번</b><small>🔒 준비 중</small></button>
+    <button id="miniFourth"><svg viewBox="0 0 120 94" aria-hidden="true"><ellipse cx="60" cy="84" rx="45" ry="7" fill="#311467" opacity=".5"/><g transform="translate(25 70)"><rect width="66" height="14" rx="3" fill="#ffb733"/><path d="M2 2H64" stroke="white" stroke-opacity=".6" stroke-width="3"/><path d="M0 12H66" stroke="#74344e" stroke-opacity=".46" stroke-width="3"/></g><g transform="translate(28 57)"><rect width="66" height="14" rx="3" fill="#ff7458"/><path d="M2 2H64" stroke="white" stroke-opacity=".6" stroke-width="3"/><path d="M0 12H66M22 0V13M44 0V13" stroke="#74344e" stroke-opacity=".46" stroke-width="3"/></g><g transform="translate(25 44)"><rect width="66" height="14" rx="3" fill="#40dbc9"/><path d="M2 2H64" stroke="white" stroke-opacity=".6" stroke-width="3"/><path d="M0 12H66" stroke="#74344e" stroke-opacity=".46" stroke-width="3"/></g><g transform="translate(28 31)"><rect width="66" height="14" rx="3" fill="#ffb733"/><path d="M2 2H64" stroke="white" stroke-opacity=".6" stroke-width="3"/><path d="M0 12H66M22 0V13M44 0V13" stroke="#74344e" stroke-opacity=".46" stroke-width="3"/></g><g transform="translate(25 18)"><rect width="66" height="14" rx="3" fill="#ff7458"/><path d="M2 2H64" stroke="white" stroke-opacity=".6" stroke-width="3"/><path d="M0 12H66" stroke="#74344e" stroke-opacity=".46" stroke-width="3"/></g><path fill="#ffec58" stroke="white" stroke-width="2" d="M95 1L100 12L112 14L103 22L105 34L95 28L84 34L86 22L78 14L90 12Z"/><path fill="white" d="M15 30l3 8 7 3-7 3-3 8-3-8-7-3 7-3Z"/></svg><b>차곡차곡</b><small>영어 블록 쌓기</small></button>
     <button disabled><b>5번</b><small>🔒 준비 중</small></button>
     <button disabled><b>6번</b><small>🔒 준비 중</small></button>
     <button disabled><b>7번</b><small>🔒 준비 중</small></button>
@@ -502,6 +531,19 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 <main id="phonics" hidden>
   <div class="wbTop"><button id="phBack">뒤로</button><h1>파닉스 소리책</h1><b aria-hidden="true">ABC</b></div>
   <div id="phBody"></div>
+</main>
+<main id="towerPick" hidden>
+  <div class="wbTop"><button id="tpBack">뒤로</button><h1>차곡차곡</h1><b id="tpWallet"></b></div>
+  <div class="mpWrap"><p class="prAsk">영어 블록 7개를 쌓으면 별 1개! 틀리면 탑이 무너져요.</p><div id="tpJump" class="mpTabs" role="group" aria-label="묶음 고르기"></div><div id="tpList"></div></div>
+</main>
+<main id="towerRun" hidden>
+  <div class="wbTop"><button id="twExit">뒤로</button><h1 id="twName"></h1><b id="twCount"></b></div>
+  <section id="twBoard">
+    <div id="twMeter" aria-hidden="true"></div>
+    <button id="twHear" title="다시 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12-1.5v9a5 5 0 0 0 0-9zm0-4.3v2.2a7 7 0 0 1 0 13.2v2.2a9 9 0 0 0 0-17.6z"/></svg><span id="twKo"></span></button>
+    <div id="twScene" aria-hidden="true"><div id="twStack"></div></div>
+    <p id="twNote" role="status"></p><div id="twAnswers"></div>
+  </section>
 </main>
 <main id="fishPick" hidden>
   <div class="wbTop"><button id="fpBack">뒤로</button><h1>빈칸 낚시</h1><b id="fpWallet"></b></div>
@@ -557,5 +599,5 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
 <script src="data.js"></script><script src="art.js?v=hero-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="hero.js?v=1"></script><script src="fishing.js?v=1"></script><script src="phonics.js?v=2"></script>
-<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=phonics-2"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=phonics-2"></script>
+<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=phonics-2"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=phonics-3"></script>
 </body></html>
