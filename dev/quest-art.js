@@ -1,7 +1,7 @@
 // 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp)의 원본.
 // 게임의 world.js 도구와 캐릭터를 그대로 빌려 짓는다. 그림을 다시 뽑는 법: node dev/render-art.js
 function QUEST_ART(K){
-const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still,piece,IT}=K;
+const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still,piece,IT,fishy,FISHC}=K;
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)};
 const star=(p,x,y,z,r,c='#ffc928',rz=0)=>{const o=add(p,new T.ExtrudeGeometry(starS(r,.5),{depth:r*.3,bevelEnabled:true,bevelSize:r*.09,bevelThickness:r*.09,bevelSegments:2}),c,x,y,z);o.rotation.z=rz;return o};
 const glow=(c,e)=>new T.MeshPhongMaterial({color:new T.Color(c).convertSRGBToLinear(),emissive:new T.Color(e).convertSRGBToLinear(),shininess:40});
@@ -87,5 +87,10 @@ return{
   const l=G(s,.5,-1.66,.1,.25),o=cy(l,0,0,0,.62,2.6,'#9a6132');o.rotation.x=PI/2;o.position.y=.6;disc(l,0,.6,1.32,.5,.08,'#f0cf9a');disc(l,0,.6,1.37,.24,.08,'#c9965a');
   const g=G(s,.3,-.1,.3);g.rotation.z=.16;const p=piece(IT.puppy,3);p.rotation.y=.8;p.scale.setScalar(1.15);g.add(p);
   for(const[x,y,q]of[[-2.6,-.9,.5],[-3.3,-.3,.36],[-1.9,-.3,.3]])rb(s,x,y,.4,q,q,q,'#ffffff',.1);star(s,3.2,2.4,0,.5,'#ffc928',-.2);star(s,-2.9,2.3,0,.42,'#ffc928',.2);
-  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,.05,0);return still(s,c,w,h)}}
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,.05,0);return still(s,c,w,h)},
+ // 빈칸 낚시 칸: 낚싯바늘에 걸려 물 위로 뛰어오른 물고기
+ fishing(w,h){const s=new T.Scene();lights(s,1.1);dl(s);rb(s,0,-3.3,0,9.2,1.6,3.4,'#2f9be0',.2);rb(s,0,-1.9,0,9.3,.34,3.5,'#a9ecff',.12);for(const[x,z,r]of[[-1.5,1.2,.5],[1.6,1.3,.42],[0,1.5,.34],[-2.4,.6,.34],[2.5,.5,.36]])rb(s,x,-1.5+r*.5,z,r,r,r,'#ffffff',.12);
+  const g=G(s,.2,.35,.3,-.25);g.rotation.z=.42;g.scale.setScalar(1.55);fishy(g,2.9,FISHC[0]);const l=cy(s,2.75,1.75,.3,.05,2.4,'#ffffff');l.rotation.z=-.12;ball(s,2.68,1.85,.3,.3,'#e8402c');ball(s,2.7,2.05,.3,.24,'#ffffff');
+  const q=G(s,-3.4,-1.95,1.1,.3);q.scale.setScalar(.62);fishy(q,2.6,FISHC[1]);const r=G(s,3.6,-2.05,1.1,2.9);r.scale.setScalar(.55);fishy(r,2.6,FISHC[2]);star(s,-3.1,2.3,0,.48,'#ffc928',.2);star(s,-4,.6,0,.34,'#ffc928',-.2);star(s,4,.5,0,.36,'#ffc928',.2);
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,-.15,0);return still(s,c,w,h)}}
 }
