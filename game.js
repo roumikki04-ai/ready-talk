@@ -1253,7 +1253,7 @@ async function fishGoal(r){
 }
 
 
-// 미니게임 4. 차곡차곡 — 한글 대사를 듣고 같은 뜻의 영어 블록을 올린다. 그림은 world.js 의 tower
+// 미니게임 4. 차곡차곡 — 한글 대사를 읽고 같은 뜻의 영어 블록을 올린다. 블록을 누르면 그 영어를 읽어 준다. 그림은 world.js 의 tower
 let tower=null,towerLast='';
 const towerLive=r=>tower===r&&run===r.token&&screenId==='towerRun';
 function towerPick(){
@@ -1266,15 +1266,15 @@ function towerPick(){
 function towerDeck(k){
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
   const pool=[],enSet=new Set(),koSet=new Set();
-  for(const [,en,ko] of mindShuffle(EP.slice(k*6,k*6+6).flatMap(e=>e.lines))){
+  for(const {en,ko,e,i} of mindShuffle(EP.slice(k*6,k*6+6).flatMap((x,j)=>x.lines.map(([,en,ko],i)=>({en,ko,e:k*6+j,i}))))){
     const a=norm(en),b=norm(ko);
     if(!a||!b||enSet.has(a)||koSet.has(b))continue;
-    enSet.add(a);koSet.add(b);pool.push({en,ko})
+    enSet.add(a);koSet.add(b);pool.push({en,ko,e,i})
   }
   return pool.slice(0,7).map(q=>{
     const rest=mindShuffle(pool.filter(p=>p!==q));
     const similar=rest.filter(p=>p.en.endsWith('?')===q.en.endsWith('?'));
-    return {...q,choices:mindShuffle([q,...(similar.length>=2?similar:rest).slice(0,2)]).map(p=>p.en)}
+    return {...q,choices:mindShuffle([q,...(similar.length>=2?similar:rest).slice(0,2)])}
   })
 }
 function towerStart(id){
@@ -1289,7 +1289,7 @@ function towerStart(id){
   const top=side=>{$('towerRun').classList.toggle('side',side);return $('twTop').offsetTop+$('twTop').offsetHeight};
   $('towerRun').className=W?'':'no3d';
   r.scene=W?W.tower($('twScene'),{hat:hat(),land,at:towerAt,room:top,knock:f=>{if(towerLive(r))knock(f)}}):towerFlat();
-  $('twHear').onclick=()=>towerRead(r);towerAsk(r)
+  bank(k);towerAsk(r)
 }
 // 3D 토막이 움직이면 그 위의 투명한 버튼도 같은 자리로 옮긴다
 function towerAt(i,x,y,w,h){
@@ -1309,14 +1309,6 @@ function knock(f){
       s.connect(w);w.connect(a);a.connect(g);s.start(t)
     }
   }catch{}
-}
-function towerRead(r){
-  if(!towerLive(r)||r.busy)return;
-  hush();
-  try{
-    const u=new SpeechSynthesisUtterance(r.deck[r.n].ko);
-    u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)
-  }catch{$('twNote').textContent='위 문장과 뜻이 같은 블록을 뽑아요!'}
 }
 // 3D가 안 되는 기기: 평평한 블록으로 쌓는다. 오답이 쌓일수록 위층이 더 기울고, 층마다 엇갈려 밀린다
 function towerFlat(){
@@ -1355,18 +1347,18 @@ function towerAsk(r){
   const q=r.deck[r.n];r.busy=false;towerProgress(r);
   $('twKo').textContent=q.ko;$('twNote').textContent=towerHint(r);
   $('twAnswers').replaceChildren();
-  q.choices.forEach((en,i)=>{
+  q.choices.forEach(({en},i)=>{
     const b=document.createElement('button');b.lang='en';b.className='twC'+i;b.textContent=en;
     b.onpointerenter=b.onpointerdown=b.onfocus=()=>{if(!r.busy)r.scene.hover(i)};
     b.onpointerleave=b.onblur=()=>r.scene.hover(-1);
     b.onclick=()=>towerPull(r,q,b,i);$('twAnswers').append(b)
   });
-  r.scene.ask(q.choices);
-  towerRead(r)
+  r.scene.ask(q.choices.map(x=>x.en))
 }
 async function towerPull(r,q,b,i){
   if(!towerLive(r)||r.busy||b.disabled||r.deck[r.n]!==q)return;
-  r.busy=true;hush();r.scene.hover(-1);
+  r.busy=true;r.scene.hover(-1);
+  const say=Promise.race([voice(q.choices[i].e,q.choices[i].i),sleep(5000)]);
   const blocks=[...$('twAnswers').children];
   blocks.forEach(x=>x.disabled=true);
   const ok=b.textContent===q.en;
@@ -1375,14 +1367,14 @@ async function towerPull(r,q,b,i){
     r.n++;
     if(r.n===7)rewardMini(r);
     await r.scene.pull(i);if(!towerLive(r))return;
-    towerProgress(r);$('twNote').textContent='정답! 한 층 더 쌓았어요!';tone(440+r.n*55,.05,.21);
-    await sleep(650);if(!towerLive(r))return;
+    towerProgress(r);$('twNote').textContent='정답! 한 층 더 쌓았어요!';tone(440+r.n*55,.05,.21,.05);
+    await Promise.all([say,sleep(650)]);if(!towerLive(r))return; // 영어를 끝까지 듣고 넘어간다
     if(r.n<7)return towerAsk(r);
     $('twNote').textContent='7층까지 다 쌓았어요!';fan();
     await r.scene.win();if(!towerLive(r))return
   }else if(++r.misses<4){
     $('twNote').textContent=towerHint(r);b.dataset.missed='1';
-    tone(205,0,.18);tone(155,.14,.23);
+    tone(205,0,.18,.06);tone(155,.14,.23,.06);
     await r.scene.miss(i,r.misses);if(!towerLive(r))return;
     blocks.forEach(x=>x.disabled=!!x.dataset.missed);
     r.busy=false;return

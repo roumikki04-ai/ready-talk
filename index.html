@@ -424,8 +424,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #twMeter{display:flex;gap:5px;margin:0 8px 10px}
 #twMeter i{flex:1;height:11px;border:2px solid white;border-radius:5px;background:#448dc5}
 #twMeter .lit{background:#ffd331;box-shadow:inset 0 2px #fff593}
-#twHear{width:100%;background:white;color:#292145;box-shadow:0 5px #548fd5;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:10px;font-size:clamp(19px,5.5vw,25px);word-break:keep-all}
-#twHear svg{flex:none;width:28px;fill:#6340cd}
+#twKo{width:100%;margin:0;border-radius:18px;font-weight:700;background:white;color:#292145;box-shadow:0 5px #548fd5;display:flex;align-items:center;justify-content:center;min-height:68px;padding:10px;font-size:clamp(19px,5.5vw,25px);word-break:keep-all}
 #twScene{position:absolute;inset:0}#twScene canvas{display:block;width:100%;height:100%}
 #twStack{display:flex;flex-direction:column-reverse;align-items:center;height:91%;width:100%;position:absolute;bottom:5%}
 #twStack:before{content:"";position:absolute;bottom:-5px;width:58%;height:17px;border-radius:50%;background:#23659944;z-index:-1}
@@ -443,7 +442,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #twAnswers button{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;box-shadow:none;border-radius:10px;color:transparent;font-size:12px;overflow:hidden;touch-action:manipulation}
 #twAnswers button:disabled{opacity:1}#twAnswers button:focus-visible{outline:4px solid #35285e;outline-offset:2px}
 .side #twTop{width:50%;margin:0 0 0 50%}
-@media(orientation:landscape) and (max-height:560px){#towerRun:not([hidden]){min-height:0}#twTop{padding-top:6px}#twHear{min-height:44px;padding:4px 10px;font-size:18px}#twMeter{margin-bottom:6px}#twNote{margin-top:8px;font-size:14px;padding:3px 12px}}
+@media(orientation:landscape) and (max-height:560px){#towerRun:not([hidden]){min-height:0}#twTop{padding-top:6px}#twKo{min-height:44px;padding:4px 10px;font-size:18px}#twMeter{margin-bottom:6px}#twNote{margin-top:8px;font-size:14px;padding:3px 12px}}
 /* 3D가 안 되는 기기 */
 #towerRun.no3d #twBoard{display:flex;flex-direction:column;background:linear-gradient(#79d5ff,#e2f9ff 69%,#91dc82 69%,#56b79d)}.no3d #twTop{order:-1;width:min(100%,560px);margin:0 auto}
 .no3d #twScene{position:relative;flex:1;min-height:0;isolation:isolate}
@@ -550,7 +549,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
     <div id="twScene" aria-hidden="true"></div>
     <div id="twTop">
     <div id="twMeter" aria-hidden="true"></div>
-    <button id="twHear" title="다시 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12-1.5v9a5 5 0 0 0 0-9zm0-4.3v2.2a7 7 0 0 1 0 13.2v2.2a9 9 0 0 0 0-17.6z"/></svg><span id="twKo"></span></button>
+    <p id="twKo"></p>
     <p id="twNote" role="status"></p>
     </div>
     <div id="twAnswers"></div>
@@ -610,5 +609,5 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
 <script src="data.js"></script><script src="art.js?v=hero-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="hero.js?v=1"></script><script src="fishing.js?v=1"></script><script src="phonics.js?v=2"></script>
-<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=tower-5"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=tower-5"></script>
+<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=tower-5"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=tower-6"></script>
 </body></html>
