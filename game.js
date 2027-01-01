@@ -299,7 +299,8 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
-  if(screenId==='mini'||screenId==='mind')path.push({view:'mini'});
+  if(['mini','mindPick','mind'].includes(screenId))path.push({view:'mini'});
+  if(screenId==='mindPick'||screenId==='mind')path.push({view:'mindPick'});
   if(screenId==='mind')path.push({view:'mind',source:mind.source});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words'});
@@ -399,6 +400,7 @@ function restoreNav(r){
       G=r.group;map(r.p);return
     }
     if(r.view==='mini')return miniList();
+    if(r.view==='mindPick')return mindPick();
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='wordLevels')return wordLevels();
     if(r.view==='words')return wordMenu();
@@ -439,7 +441,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mind','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -673,19 +675,42 @@ function miniList(){
   $('miniWallet').textContent='★ '+purse();
   $('miniRule').textContent='한 판 클리어할 때마다 별 '+MINI_REWARD+'개!';
   $('miniHome').onclick=front;
-  $('miniFirst').onclick=()=>mindStart('g'+GRAMMARS[G].ids[frontier(G)])
+  $('miniFirst').onclick=()=>{mindLast='';mindPick()}
+}
+// 마인드맵에서 고를 수 있는 묶음: 그래머마다 열려 있는 스테이지, 그리고 단어 배틀 주제. 짝 8쌍을 만들 수 있는 것만 나온다
+function mindGroups(){
+  return [
+    ...GRAMMARS.map(g=>({name:g.name,items:g.ids.filter(stageOpen).map(k=>({id:'g'+k,k,name:full(k),label:'스테이지 '+no(k),sub:STG[k][0],words:mindPool(k)}))})),
+    {name:'그림 단어',items:topics.map((t,i)=>({id:'w'+i,name:t.name,label:t.name,pic:t.words[0].pic,words:t.words}))}
+  ].map(g=>({...g,items:g.items.filter(x=>x.words.length>=8)})).filter(g=>g.items.length)
+}
+// 동그란 그림 버튼으로 고르는 화면. 돌아오면 방금 한 것이 보이는 자리로 간다
+let mindLast='';
+function mindPick(){
+  reset();W?.stop();mind=null;page('mindPick');
+  const groups=mindGroups(),stages=groups.flatMap(g=>g.items).filter(x=>x.pic===undefined);
+  $('mpWallet').textContent='★ '+purse();
+  $('mpBack').onclick=miniList;
+  $('mpList').innerHTML=groups.map(g=>`<section><h2>${g.name}</h2><div>${g.items.map(x=>`<button data-s="${x.id}"><span class="mpPic" aria-hidden="true">${x.pic??(W?'<img alt="">':stageSVG(x.k*6,null,1))}</span><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div></section>`).join('');
+  // 스테이지가 많이 열리면 아래 묶음이 멀어지므로 바로 가는 버튼을 보여 준다
+  $('mpJump').hidden=stages.length<=12;
+  $('mpJump').innerHTML=groups.map(g=>`<button>${g.name}</button>`).join('');
+  [...$('mpJump').children].forEach((b,i)=>b.onclick=()=>$('mpList').children[i].scrollIntoView());
+  for(const b of $('mpList').querySelectorAll('[data-s]')){
+    b.onclick=()=>mindStart(b.dataset.s);
+    if(b.dataset.s===mindLast)b.scrollIntoView({block:'nearest'})
+  }
+  lazy($('mpList'),stages.map(x=>x.k*6))
 }
 function mindStart(source){
   reset();W?.stop();
-  const groups=GRAMMARS.map(g=>g.ids.filter(stageOpen).map(k=>({id:'g'+k,name:full(k),words:mindPool(k)})));
-  groups.push(topics.map((t,i)=>({id:'w'+i,name:t.name,words:t.words})));
-  const list=groups.flat().filter(x=>x.words.length>=8);
+  const list=mindGroups().flatMap(g=>g.items);
   const current=list.find(x=>x.id===source)||list[0];
+  mindLast=current.id;
   const m=mind={source:current.id,first:null,pairs:0,turns:0,locked:false,token:run};
   page('mind');
-  $('mindSel').innerHTML=groups.map((a,i)=>`<optgroup label="${GRAMMARS[i]?.name||'단어 배틀 · 레벨 1'}">${a.filter(x=>x.words.length>=8).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</optgroup>`).join('');
-  $('mindSel').value=m.source;$('mindSel').onchange=e=>mindStart(e.target.value);
-  $('mindBack').onclick=miniList;$('mindAgain').onclick=()=>{mindStart(m.source);shuffleSound()};
+  $('mindName').textContent=(current.pic?current.pic+' ':'')+current.name;
+  $('mindBack').onclick=mindPick;$('mindAgain').onclick=()=>{mindStart(m.source);shuffleSound()};
   $('mindMsg').textContent='카드를 눌러 발음을 듣고 짝을 찾아요!';
   $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
   m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));

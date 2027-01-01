@@ -267,7 +267,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #wbFirst b{color:#ffde58}
 
 #miniGo{background:#24bfa2}
-#mini,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
+#mini,#mindPick,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
 #mindBoard{display:grid}
 #miniRule{font-weight:700;margin:0 0 12px;color:#5930a4}
 #mini .wbWrap{max-width:min(790px,max(360px,calc(100dvh - 115px)));padding:clamp(9px,2.5vw,18px)}
@@ -280,7 +280,22 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #miniList #miniFirst b{position:absolute;top:64%;color:#ffed87;white-space:nowrap;font-size:clamp(13px,15.5cqi,30px)}
 #miniList #miniFirst small{position:absolute;top:83%;font-size:clamp(10px,10cqi,17px)}
 #mindWrap{width:min(100%,560px,calc(100dvh - 180px));min-width:min(100%,320px);margin:auto;padding:12px 10px 20px}
-#mindSel{width:100%;font:700 16px Paperlogy,sans-serif;padding:9px;color:var(--ink);border:2px solid #ddac42;border-radius:12px;background:white}
+#mindName{font:400 clamp(20px,5.6vw,28px)/1.25 "Black Han Sans","Apple Color Emoji","Noto Color Emoji",sans-serif;color:#5930a4}
+/* 마인드맵 고르기: 동그란 그림 버튼. 묶음이 작으면 옆으로 나란히, 크면 한 줄을 다 쓴다 */
+.mpWrap{max-width:860px;margin:auto;padding:12px 10px 28px}
+#mpAsk{font:400 clamp(21px,6vw,30px)/1.25 "Black Han Sans",sans-serif;color:#5930a4;margin-bottom:12px}
+#mpJump{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:8px 0;margin-bottom:6px;background:#fff2c8}
+#mpJump button{flex:1;padding:6px 2px;white-space:nowrap;font-size:clamp(15px,4vw,19px);background:#5930a4;color:#fff;box-shadow:0 4px #341960}
+#mpList{display:flex;flex-wrap:wrap;gap:12px}
+#mpList section{flex:1 1 auto;max-width:100%;background:#fff;border-radius:26px;padding:12px 6px 14px;scroll-margin-top:66px}
+#mpList h2{font:400 clamp(18px,5vw,24px)/1.2 "Black Han Sans",sans-serif;margin-bottom:10px}
+#mpList section>div{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 4px}
+#mpList button{--c:#ffd95c;--d:#d9a100;width:clamp(98px,18vw,150px);padding:0 2px;display:flex;flex-direction:column;align-items:center;background:none;box-shadow:none;border-radius:20px;line-height:1.2;touch-action:manipulation}
+#mpList button:nth-child(5n+2){--c:#8fdcff;--d:#3f9cc9}#mpList button:nth-child(5n+3){--c:#ffb3c4;--d:#d9708a}#mpList button:nth-child(5n+4){--c:#a8e8b4;--d:#4fa864}#mpList button:nth-child(5n+5){--c:#d3bdff;--d:#8d6bd1}
+.mpPic{display:grid;place-items:center;width:86%;aspect-ratio:1;margin-bottom:10px;border-radius:50%;overflow:hidden;background:var(--c);border:4px solid #fff;box-shadow:0 0 0 3px var(--d),0 7px 0 2px var(--d);font:clamp(44px,8.4vw,70px)/1 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+#mpList button:active .mpPic{box-shadow:0 0 0 3px var(--d)}
+.mpPic :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
+#mpList b{font-size:clamp(16px,2.6vw,20px)}#mpList small{font-size:clamp(14px,2vw,16px);color:var(--dim)}
 #mindMsg{font-size:clamp(14px,4vw,19px);margin:10px 0}
 #mindBoard{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-bottom:20px}
 #mindBoard button{aspect-ratio:1/1.08;border-radius:15%;padding:2px;min-height:0;box-shadow:0 4px #39236c;border:3px solid white;background:repeating-linear-gradient(135deg,#643bb2 0 9px,#7048be 9px 18px);color:#ffdc68;font:400 clamp(30px,10vw,54px) "Black Han Sans",sans-serif;touch-action:manipulation}
@@ -356,10 +371,14 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <button disabled><b>9번</b><small>🔒 준비 중</small></button>
   </div></section>
 </main>
+<main id="mindPick" hidden>
+  <div class="wbTop"><button id="mpBack">뒤로</button><h1>마인드맵</h1><b id="mpWallet"></b></div>
+  <div class="mpWrap"><p id="mpAsk">하고 싶은 그림을 눌러요!</p><nav id="mpJump" aria-label="묶음으로 바로 가기" hidden></nav><div id="mpList"></div></div>
+</main>
 <main id="mind" hidden>
   <div class="wbTop"><button id="mindBack">뒤로</button><h1>마인드맵</h1><b id="mindCount"></b></div>
   <section id="mindWrap">
-    <select id="mindSel" aria-label="스테이지 또는 단어 주제 고르기"></select>
+    <h2 id="mindName"></h2>
     <p id="mindMsg" role="status"></p>
     <div id="mindBoard"></div>
     <button id="mindAgain" class="go">다시 섞기</button>
@@ -396,5 +415,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=shuffle-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=pick-1"></script>
 </body></html>
