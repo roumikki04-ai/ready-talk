@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1240 537" width="1240" height="537" stroke-linejoin="round" fill-rule="evenodd"><title>GRAMMAR &amp; TALK</title><defs><path id="G" d="M132 35C106 -17 0 -25 0 90C0 201 105 199 137 150V83H76V111H105V137C79 160 36 151 36 90C36 27 79 22 105 54Z"/>
+<path id="R" d="M6 176V5H75C152 5 155 97 109 112L143 176H101L69 119H42V176ZM42 36V87H74C109 87 109 36 74 36Z"/>
+<path id="A" d="M0 176L52 5H94L148 176H109L99 140H48L38 176ZM50 112H97L73 38Z"/>
+<path id="M" d="M4 176V5H44L81 82L118 5H158V176H125V60L91 132H71L37 60V176Z"/>
+<path id="T" d="M2 5H144V40H91V176H55V40H2Z"/>
+<path id="L" d="M9 5H47V141H133V176H9Z"/>
+<path id="K" d="M8 5H46V78L102 5H146L85 82L148 176H103L61 108L46 126V176H8Z"/>
+<path id="amp" d="M132 174L113 155C78 193 2 185 2 131Q2 101 35 80C-20 -10 123 -29 123 42Q123 70 84 88L111 115L124 88L151 101L132 136L157 160ZM64 65Q108 36 75 29Q44 27 64 65ZM54 101C9 136 65 169 92 135Z"/><linearGradient id="c0" x2="0" y2="1"><stop stop-color="#49faff"/><stop offset=".65" stop-color="#00c6ff"/><stop offset="1" stop-color="#00c6ff"/></linearGradient><linearGradient id="d0" x2="0" y2="1"><stop stop-color="#00c6ff"/><stop offset="1" stop-color="#0085ec"/></linearGradient><linearGradient id="c1" x2="0" y2="1"><stop stop-color="#8cdfff"/><stop offset=".65" stop-color="#458aff"/><stop offset="1" stop-color="#458aff"/></linearGradient><linearGradient id="d1" x2="0" y2="1"><stop stop-color="#458aff"/><stop offset="1" stop-color="#2846cb"/></linearGradient><linearGradient id="c2" x2="0" y2="1"><stop stop-color="#f99eff"/><stop offset=".65" stop-color="#d546fa"/><stop offset="1" stop-color="#d546fa"/></linearGradient><linearGradient id="d2" x2="0" y2="1"><stop stop-color="#d546fa"/><stop offset="1" stop-color="#9124cb"/></linearGradient><linearGradient id="c3" x2="0" y2="1"><stop stop-color="#ff90ec"/><stop offset=".65" stop-color="#ec4edf"/><stop offset="1" stop-color="#ec4edf"/></linearGradient><linearGradient id="d3" x2="0" y2="1"><stop stop-color="#ec4edf"/><stop offset="1" stop-color="#af25c1"/></linearGradient><linearGradient id="c4" x2="0" y2="1"><stop stop-color="#ffb071"/><stop offset=".65" stop-color="#ff7141"/><stop offset="1" stop-color="#ff7141"/></linearGradient><linearGradient id="d4" x2="0" y2="1"><stop stop-color="#ff7141"/><stop offset="1" stop-color="#e34a29"/></linearGradient><linearGradient id="c5" x2="0" y2="1"><stop stop-color="#ff93b7"/><stop offset=".65" stop-color="#ff467b"/><stop offset="1" stop-color="#ff467b"/></linearGradient><linearGradient id="d5" x2="0" y2="1"><stop stop-color="#ff467b"/><stop offset="1" stop-color="#c92859"/></linearGradient><linearGradient id="c6" x2="0" y2="1"><stop stop-color="#ffba97"/><stop offset=".65" stop-color="#ff6752"/><stop offset="1" stop-color="#ff6752"/></linearGradient><linearGradient id="d6" x2="0" y2="1"><stop stop-color="#ff6752"/><stop offset="1" stop-color="#e54232"/></linearGradient><linearGradient id="c7" x2="0" y2="1"><stop stop-color="#fff174"/><stop offset=".65" stop-color="#ffb308"/><stop offset="1" stop-color="#ffb308"/></linearGradient><linearGradient id="d7" x2="0" y2="1"><stop stop-color="#ffb308"/><stop offset="1" stop-color="#e67a00"/></linearGradient><filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#452486" flood-opacity=".45"/></filter></defs><g filter="url(#shadow)"><use xlink:href="#G" transform="translate(54 56) scale(0.98) rotate(-5 74 90)" fill="url(#c0)" stroke="white" stroke-width="45"/>
+<use xlink:href="#R" transform="translate(211 51) scale(0.98) rotate(-2 74 90)" fill="url(#c1)" stroke="white" stroke-width="45"/>
+<use xlink:href="#A" transform="translate(372 47) scale(0.98) rotate(1 74 90)" fill="url(#c2)" stroke="white" stroke-width="45"/>
+<use xlink:href="#M" transform="translate(534 45) scale(0.98) rotate(-2 74 90)" fill="url(#c3)" stroke="white" stroke-width="45"/>
+<use xlink:href="#M" transform="translate(711 45) scale(0.98) rotate(2 74 90)" fill="url(#c2)" stroke="white" stroke-width="45"/>
+<use xlink:href="#A" transform="translate(891 49) scale(0.98) rotate(1 74 90)" fill="url(#c1)" stroke="white" stroke-width="45"/>
+<use xlink:href="#R" transform="translate(1054 55) scale(0.98) rotate(4 74 90)" fill="url(#c0)" stroke="white" stroke-width="45"/>
+<use xlink:href="#amp" transform="translate(127 278) scale(1.21) rotate(-6 74 90)" fill="url(#c4)" stroke="white" stroke-width="45"/>
+<use xlink:href="#T" transform="translate(337 274) scale(1.21) rotate(-2 74 90)" fill="url(#c5)" stroke="white" stroke-width="45"/>
+<use xlink:href="#A" transform="translate(504 272) scale(1.21) rotate(1 74 90)" fill="url(#c5)" stroke="white" stroke-width="45"/>
+<use xlink:href="#L" transform="translate(700 274) scale(1.21) rotate(-1 74 90)" fill="url(#c6)" stroke="white" stroke-width="45"/>
+<use xlink:href="#K" transform="translate(881 277) scale(1.21) rotate(4 74 90)" fill="url(#c7)" stroke="white" stroke-width="45"/></g><use xlink:href="#G" transform="translate(54 62) scale(0.98) rotate(-5 74 90)" fill="url(#d0)" stroke="url(#d0)" stroke-width="17"/>
+<use xlink:href="#R" transform="translate(211 57) scale(0.98) rotate(-2 74 90)" fill="url(#d1)" stroke="url(#d1)" stroke-width="17"/>
+<use xlink:href="#A" transform="translate(372 53) scale(0.98) rotate(1 74 90)" fill="url(#d2)" stroke="url(#d2)" stroke-width="17"/>
+<use xlink:href="#M" transform="translate(534 51) scale(0.98) rotate(-2 74 90)" fill="url(#d3)" stroke="url(#d3)" stroke-width="17"/>
+<use xlink:href="#M" transform="translate(711 51) scale(0.98) rotate(2 74 90)" fill="url(#d2)" stroke="url(#d2)" stroke-width="17"/>
+<use xlink:href="#A" transform="translate(891 55) scale(0.98) rotate(1 74 90)" fill="url(#d1)" stroke="url(#d1)" stroke-width="17"/>
+<use xlink:href="#R" transform="translate(1054 61) scale(0.98) rotate(4 74 90)" fill="url(#d0)" stroke="url(#d0)" stroke-width="17"/>
+<use xlink:href="#amp" transform="translate(127 284) scale(1.21) rotate(-6 74 90)" fill="url(#d4)" stroke="url(#d4)" stroke-width="17"/>
+<use xlink:href="#T" transform="translate(337 280) scale(1.21) rotate(-2 74 90)" fill="url(#d5)" stroke="url(#d5)" stroke-width="17"/>
+<use xlink:href="#A" transform="translate(504 278) scale(1.21) rotate(1 74 90)" fill="url(#d5)" stroke="url(#d5)" stroke-width="17"/>
+<use xlink:href="#L" transform="translate(700 280) scale(1.21) rotate(-1 74 90)" fill="url(#d6)" stroke="url(#d6)" stroke-width="17"/>
+<use xlink:href="#K" transform="translate(881 283) scale(1.21) rotate(4 74 90)" fill="url(#d7)" stroke="url(#d7)" stroke-width="17"/><use xlink:href="#G" transform="translate(54 49) scale(0.98) rotate(-5 74 90)" fill="url(#c0)" stroke="url(#c0)" stroke-width="16"/>
+<use xlink:href="#R" transform="translate(211 44) scale(0.98) rotate(-2 74 90)" fill="url(#c1)" stroke="url(#c1)" stroke-width="16"/>
+<use xlink:href="#A" transform="translate(372 40) scale(0.98) rotate(1 74 90)" fill="url(#c2)" stroke="url(#c2)" stroke-width="16"/>
+<use xlink:href="#M" transform="translate(534 38) scale(0.98) rotate(-2 74 90)" fill="url(#c3)" stroke="url(#c3)" stroke-width="16"/>
+<use xlink:href="#M" transform="translate(711 38) scale(0.98) rotate(2 74 90)" fill="url(#c2)" stroke="url(#c2)" stroke-width="16"/>
+<use xlink:href="#A" transform="translate(891 42) scale(0.98) rotate(1 74 90)" fill="url(#c1)" stroke="url(#c1)" stroke-width="16"/>
+<use xlink:href="#R" transform="translate(1054 48) scale(0.98) rotate(4 74 90)" fill="url(#c0)" stroke="url(#c0)" stroke-width="16"/>
+<use xlink:href="#amp" transform="translate(127 271) scale(1.21) rotate(-6 74 90)" fill="url(#c4)" stroke="url(#c4)" stroke-width="16"/>
+<use xlink:href="#T" transform="translate(337 267) scale(1.21) rotate(-2 74 90)" fill="url(#c5)" stroke="url(#c5)" stroke-width="16"/>
+<use xlink:href="#A" transform="translate(504 265) scale(1.21) rotate(1 74 90)" fill="url(#c5)" stroke="url(#c5)" stroke-width="16"/>
+<use xlink:href="#L" transform="translate(700 267) scale(1.21) rotate(-1 74 90)" fill="url(#c6)" stroke="url(#c6)" stroke-width="16"/>
+<use xlink:href="#K" transform="translate(881 270) scale(1.21) rotate(4 74 90)" fill="url(#c7)" stroke="url(#c7)" stroke-width="16"/><g opacity=".6"><use xlink:href="#G" transform="translate(54 47) scale(0.98) rotate(-5 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#R" transform="translate(211 42) scale(0.98) rotate(-2 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#A" transform="translate(372 38) scale(0.98) rotate(1 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#M" transform="translate(534 36) scale(0.98) rotate(-2 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#M" transform="translate(711 36) scale(0.98) rotate(2 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#A" transform="translate(891 40) scale(0.98) rotate(1 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#R" transform="translate(1054 46) scale(0.98) rotate(4 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#amp" transform="translate(127 269) scale(1.21) rotate(-6 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#T" transform="translate(337 265) scale(1.21) rotate(-2 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#A" transform="translate(504 263) scale(1.21) rotate(1 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#L" transform="translate(700 265) scale(1.21) rotate(-1 74 90)" fill="white" stroke="white" stroke-width="9"/>
+<use xlink:href="#K" transform="translate(881 268) scale(1.21) rotate(4 74 90)" fill="white" stroke="white" stroke-width="9"/></g><use xlink:href="#G" transform="translate(55 51) scale(0.98) rotate(-5 74 90)" fill="url(#c0)" stroke="url(#c0)" stroke-width="10"/>
+<use xlink:href="#R" transform="translate(212 46) scale(0.98) rotate(-2 74 90)" fill="url(#c1)" stroke="url(#c1)" stroke-width="10"/>
+<use xlink:href="#A" transform="translate(373 42) scale(0.98) rotate(1 74 90)" fill="url(#c2)" stroke="url(#c2)" stroke-width="10"/>
+<use xlink:href="#M" transform="translate(535 40) scale(0.98) rotate(-2 74 90)" fill="url(#c3)" stroke="url(#c3)" stroke-width="10"/>
+<use xlink:href="#M" transform="translate(712 40) scale(0.98) rotate(2 74 90)" fill="url(#c2)" stroke="url(#c2)" stroke-width="10"/>
+<use xlink:href="#A" transform="translate(892 44) scale(0.98) rotate(1 74 90)" fill="url(#c1)" stroke="url(#c1)" stroke-width="10"/>
+<use xlink:href="#R" transform="translate(1055 50) scale(0.98) rotate(4 74 90)" fill="url(#c0)" stroke="url(#c0)" stroke-width="10"/>
+<use xlink:href="#amp" transform="translate(128 273) scale(1.21) rotate(-6 74 90)" fill="url(#c4)" stroke="url(#c4)" stroke-width="10"/>
+<use xlink:href="#T" transform="translate(338 269) scale(1.21) rotate(-2 74 90)" fill="url(#c5)" stroke="url(#c5)" stroke-width="10"/>
+<use xlink:href="#A" transform="translate(505 267) scale(1.21) rotate(1 74 90)" fill="url(#c5)" stroke="url(#c5)" stroke-width="10"/>
+<use xlink:href="#L" transform="translate(701 269) scale(1.21) rotate(-1 74 90)" fill="url(#c6)" stroke="url(#c6)" stroke-width="10"/>
+<use xlink:href="#K" transform="translate(882 272) scale(1.21) rotate(4 74 90)" fill="url(#c7)" stroke="url(#c7)" stroke-width="10"/><g fill="none" stroke="white" stroke-opacity=".56" stroke-linecap="round" stroke-width="6"><path transform="translate(54 49) scale(0.98) rotate(-5 74 90)" d="M17 43Q28 21 51 14"/><path transform="translate(211 44) scale(0.98) rotate(-2 74 90)" d="M15 28V14H46"/><path transform="translate(372 40) scale(0.98) rotate(1 74 90)" d="M55 31L61 14H76"/><path transform="translate(534 38) scale(0.98) rotate(-2 74 90)" d="M13 32V14H30"/><path transform="translate(711 38) scale(0.98) rotate(2 74 90)" d="M13 32V14H30"/><path transform="translate(891 42) scale(0.98) rotate(1 74 90)" d="M55 31L61 14H76"/><path transform="translate(1054 48) scale(0.98) rotate(4 74 90)" d="M15 28V14H46"/><path transform="translate(127 271) scale(1.21) rotate(-6 74 90)" d="M32 42Q34 23 55 14"/><path transform="translate(337 267) scale(1.21) rotate(-2 74 90)" d="M13 21V14H47"/><path transform="translate(504 265) scale(1.21) rotate(1 74 90)" d="M55 31L61 14H76"/><path transform="translate(700 267) scale(1.21) rotate(-1 74 90)" d="M18 41V14H29"/><path transform="translate(881 270) scale(1.21) rotate(4 74 90)" d="M17 36V14H30"/></g></svg>
