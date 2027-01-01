@@ -269,7 +269,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #miniGo{background:#24bfa2}
 #mini,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
 #mindBoard{display:grid}
-#mini .wbWrap{max-width:min(790px,max(360px,calc(100dvh - 75px)));padding:clamp(9px,2.5vw,18px)}
+#miniRule{font-weight:700;margin:0 0 12px;color:#5930a4}
+#mini .wbWrap{max-width:min(790px,max(360px,calc(100dvh - 115px)));padding:clamp(9px,2.5vw,18px)}
 #miniList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2.5vw,20px) clamp(7px,2vw,16px);padding-bottom:10px}
 #miniList button{container-type:inline-size;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:0;position:relative;border-radius:14%;background:#edeaf5;color:#615975;opacity:1;box-shadow:0 5px #ccc4d8}
 #miniList b{font:400 clamp(18px,18cqi,34px)/1.15 "Black Han Sans",sans-serif}
@@ -342,8 +343,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
   </section>
 </main>
 <main id="mini" hidden>
-  <div class="wbTop"><button id="miniHome">처음으로</button><h1>미니게임</h1><span aria-hidden="true">🧩</span></div>
-  <section class="wbWrap"><div id="miniList">
+  <div class="wbTop"><button id="miniHome">처음으로</button><h1>미니게임</h1><b id="miniWallet"></b></div>
+  <section class="wbWrap"><p id="miniRule"></p><div id="miniList">
     <button id="miniFirst"><img src="mind-cards.webp" alt=""><b>1. 마인드맵</b><small>그림과 단어 짝 찾기</small></button>
     <button disabled><b>2번</b><small>🔒 준비 중</small></button>
     <button disabled><b>3번</b><small>🔒 준비 중</small></button>
@@ -395,5 +396,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=mind-voice-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=mini-star-1"></script>
 </body></html>

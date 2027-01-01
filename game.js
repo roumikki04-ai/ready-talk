@@ -457,7 +457,7 @@ function dress(){card(`<h2>분장실</h2><div style="height:150px">${portrait(0,
   [...$('hats').children].forEach((b,j)=>b.onclick=()=>{const i=+b.dataset.h,y=$('ov').scrollTop;P.hat=P.hat===i?-1:i;save();front();panelKind='hats';dress();$('ov').scrollTop=y;$('hats').children[j].focus({preventScroll:true})})}
 /* ---- 토니 방 ---- P.room = {own:{id:낸 별}, at:{id:[자리]}, wall, floor}. 모은 별(P.st)은 그대로 두고 쓴 별만 따로 센다 */
 const rm=()=>{const r=P.room??={own:{},at:{bed:[-4.6,-4.9,0],rug:[0,.6,0],window:[.6,5.2,0]}};r.wall??='blue';r.floor??='wood';return r},owned=i=>!i.c||i.id in rm().own;
-const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+(P.words?.stars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
+const allStars=()=>Object.values(P.st).reduce((a,s)=>a+s.reduce((x,y)=>x+y,0),0)+(P.stkStars||0)+(P.words?.stars||0)+(P.miniStars||0)+levelStars(level(P.xp).n),purse=()=>Math.max(0,allStars()-Object.values(rm().own).reduce((a,b)=>a+b,0));
 let RV=null,rtab='f',rsel=null;const ITEM=id=>ROOM.find(x=>x.id===id),saySt=id=>{wake();const i=ITEM(id);if(i?.k==='k'||i?.k==='y'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(i.s);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}return}shout(id,'room')},used=i=>i.k==='a'?spaceAt().wall===i.id:i.k==='b'?spaceAt().floor===i.id:i.id in spaceAt().at;
 const purseUp=()=>$('rst').textContent=purse();
 const spaceNames=['토니 방','주방','마당'],spaceKeys=['bedroom','kitchen','yard'];
@@ -618,8 +618,20 @@ function mindShuffle(items){
   return a
 }
 let mind=null;
+// 미니게임 공통 보상. 각 판의 클리어 시점에 한 번만 지급한다.
+const MINI_REWARD=1;
+function rewardMini(round){
+  if(round.token!==run||round.rewarded)return;
+  round.rewarded=true;
+  P.miniStars=(P.miniStars||0)+MINI_REWARD;
+  save();
+  $('miniWallet').textContent='★ '+purse();
+  return MINI_REWARD
+}
 function miniList(){
   reset();W?.stop();mind=null;page('mini');
+  $('miniWallet').textContent='★ '+purse();
+  $('miniRule').textContent='한 판 클리어할 때마다 별 '+MINI_REWARD+'개!';
   $('miniHome').onclick=front;
   $('miniFirst').onclick=()=>mindStart('g'+GRAMMARS[G].ids[frontier(G)])
 }
@@ -675,7 +687,9 @@ async function mindFlip(m,c,i){
     for(const x of [a,c]){x.matched=true;x.button.setAttribute('aria-label',x.word+' 발음 다시 듣기');x.button.classList.add('found')}
     m.pairs++;$('mindCount').textContent=m.pairs+' / 8';
     if(m.pairs===8){
-      fan();$('mindMsg').textContent='🎉 '+m.turns+'번 만에 8쌍 완성!';$('mindAgain').textContent='한 판 더'
+      const stars=rewardMini(m);
+      $('mindMsg').textContent='🎉 '+m.turns+'번 만에 8쌍 완성!  ★ +'+stars;
+      fan();$('mindAgain').textContent='한 판 더'
     }else{ding();$('mindMsg').textContent='정답! '+c.word}
   }else{
     m.locked=true;$('mindMsg').textContent='위치를 기억해 봐요!';tone(290,0,.15);
