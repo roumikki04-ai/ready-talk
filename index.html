@@ -302,7 +302,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 #wbLevels b:before{content:"🔒";font-size:.74em}
 #wbLevels small{color:#254265;font:700 clamp(12px,3cqi,17px)/1.2 Paperlogy,sans-serif;margin-top:1.55cqi}
 @media(prefers-reduced-motion:no-preference){#wbFirst small{animation:questBounce 3.4s ease-in-out infinite}@keyframes questBounce{0%,80%,100%{transform:none}88%{transform:translateY(-.8cqi)}94%{transform:translateY(-.2cqi)}}}
-#miniGo{background:#24bfa2}
+#miniGo{background:#24bfa2}#phGo{background:#ff9f43}
 #mini,#mindPick,#mind,#petPick,#petRun,#fishPick,#fishRun{background:#fff2c8;min-height:100dvh;text-align:center}
 /* 캐치캐치워드 클리어 창 */
 .mcStar{font:120px/1 Arial,sans-serif;color:#ffc928;-webkit-text-stroke:4px #d68e14;text-shadow:0 7px #d68e14}
@@ -412,7 +412,9 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 .fkFlat{height:100%;background:linear-gradient(#a9dfff 22%,#4fb4e8 22%,#1d6cc0);font-size:60px;text-align:left}#fkScene:has(.fkFlat)~#fkFish button{background:#ff8a2e}
 #card .prWin>img{width:auto;object-fit:contain}
 @media(orientation:landscape) and (max-height:560px){#fishRun:not([hidden]){min-height:0}#fkBody{flex-direction:row}#fkPanel{width:40%;margin:auto 0;padding:6px 12px;max-height:100%;overflow:auto}#fkLine{font-size:clamp(20px,3.4vw,30px)}#fkKo{font-size:16px}#fkPanel>div{flex-direction:column;gap:6px}#fkNote{font-size:15px}}
-</style></head><body>
+/* 왼쪽에 아이콘이 네 개라서, 휴대폰과 낮은 화면에서는 분장실 칸을 줄여 점수판과 토니를 가리지 않게 한다 */
+@media(max-height:700px),(max-width:599px){#front #hgo{height:82px}}
+</style><link rel="stylesheet" href="phonics.css?v=1"></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
   <div id="fsc" aria-hidden="true"></div>
@@ -427,6 +429,7 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
     <button id="hgo" class="tile"><span class="pic"></span><b>분장실</b></button>
     <button id="mgo" class="tile"><span class="pic"><i class="gi"></i></span><b id="mgt"></b></button>
     <button id="book" class="tile"><span class="pic" id="bki"></span><b>스티커북</b></button>
+    <button id="phGo" class="tile"><span class="pic"></span><b>파닉스</b></button>
   </div>
   <div id="fr" class="fcol">
     <button id="rgo" class="tile"><span class="pic"></span><b>토니 방</b></button>
@@ -496,6 +499,10 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
   <div id="prCards" hidden></div>
   <div id="prButtons"><button id="prHear">듣기</button><button class="go" id="prTalk">🎙 말하기</button><button id="prHint">힌트</button></div><button id="prSwap"></button></section>
 </main>
+<main id="phonics" hidden>
+  <div class="wbTop"><button id="phBack">뒤로</button><h1>파닉스 소리책</h1><b aria-hidden="true">ABC</b></div>
+  <div id="phBody"></div>
+</main>
 <main id="fishPick" hidden>
   <div class="wbTop"><button id="fpBack">뒤로</button><h1>빈칸 낚시</h1><b id="fpWallet"></b></div>
   <div class="mpWrap"><p class="prAsk">그림을 누르면 출발!</p><div id="fpJump" class="mpTabs" role="group" aria-label="묶음 고르기"></div><div id="fpList"></div></div>
@@ -549,6 +556,6 @@ body.mia #wbFirst{background-image:url("word-quest-mia.webp")}
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=hero-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="hero.js?v=1"></script><script src="fishing.js?v=1"></script>
-<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=fish-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=fish-1"></script>
+<script src="data.js"></script><script src="art.js?v=hero-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="hero.js?v=1"></script><script src="fishing.js?v=1"></script><script src="phonics.js?v=1"></script>
+<script src="room.js?v=evo-2"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=phonics-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=phonics-1"></script>
 </body></html>
