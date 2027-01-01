@@ -511,7 +511,7 @@ function shiftSpace(dir){
   const done=()=>{prev.remove();slideBusy=false};a.onfinish=done;a.oncancel=done
 }
 $('spacePrev').onclick=()=>shiftSpace(-1);$('spaceNext').onclick=()=>shiftSpace(1);
-function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${petForm(i)[1]}</b><small>${i.k==='p'?petStage(i.id)+'단계 · ':''}${petForm(i)[0]}</small>`:rsel==='me'?`<b>${heroName()}</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':heroName()+'를 의자나 침대로 끌어 보세요'}</small>`:'<small>빈 곳을 좌우로 밀면 다른 공간으로 이동해요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}const v=$('revo');v.hidden=i?.k!=='p';if(!v.hidden)v.innerHTML=petStage(i.id)<5?`진화 <span>★ ${EVOCOST}</span>`:'진화 완성'}
+function tool(){const i=rsel&&rsel!=='me'?ITEM(rsel):null,a=RV?.action?.(rsel)||'',b=$('ract');$('rtx').innerHTML=i?`<b lang="en">${petForm(i)[1]}</b><small>${i.k==='p'?petStage(i.id)+'단계 · ':''}${petForm(i)[0]}</small>`:rsel==='me'?`<b>${heroName()}</b><small>${a==='일어나기'?'쉬고 있어요. 끌어내거나 일어나기를 눌러 보세요':heroName()+'를 의자나 침대로 끌어 보세요'}</small>`:'<small>빈 곳을 좌우로 밀면 다른 공간으로 이동해요</small>';$('rsy').hidden=$('rof').hidden=!i;$('rtn').hidden=!rsel||i?.k==='w';if(b){b.hidden=!a;b.textContent=a}const v=$('revo');v.hidden=i?.k!=='p';if(!v.hidden)v.innerHTML=petStage(i.id)<5?`진화 <span>★ ${evoCost(i)}</span>`:'진화 완성'}
 $('revo').onclick=()=>evolve(ITEM(rsel));
 if($('ract'))$('ract').onclick=()=>{if(RV?.activate?.(rsel))ding()};
 $('rsy').onclick=()=>{RV.hop(rsel);saySt(rsel)};
@@ -539,14 +539,14 @@ $('room').ownerDocument?.addEventListener('error',e=>{
   img.dataset.retried='1';
   try{const src=W.item(id,+img.dataset.stage||1);if(src&&src!==img.src)img.src=src}catch{}
 },true);
-/* 펫 진화: 별 EVOCOST 개로 한 단계씩, 5단계까지. 아직 못 본 모습은 그림자로 보여 준다 */
+/* 펫 진화: 산 값의 반(evoCost)으로 한 단계씩, 5단계까지. 아직 못 본 모습은 그림자로 보여 준다 */
 const petDots=n=>`<i class="evd" role="img" aria-label="5단계 중 ${n}단계">${[1,2,3,4,5].map(k=>`<u${k<=n?' class="on"':''}></u>`).join('')}</i>`;
-function evolve(i){if(i?.k!=='p'||!owned(i))return;const n=petStage(i.id),have=purse(),max=n>=5,ok=have>=EVOCOST;
+function evolve(i){if(i?.k!=='p'||!owned(i))return;const n=petStage(i.id),have=purse(),max=n>=5,cost=evoCost(i),ok=have>=cost;
   const row=`<div class="evr">${[1,2,3,4,5].map(k=>`<div class="${k>n?'no':k===n?'now':''}">${roomImage(i,k)}<small>${k}단계</small></div>`).join('')}</div>`;
   card(`<h2>${max?'진화 완성!':'펫 진화'}</h2><div class="evb">${roomImage(i,n)}</div><p class="snm"><b lang="en">${petForm(i)[1]}</b></p><p><b>${n}단계 · ${petForm(i)[0]}</b></p>${row}
-   ${max?'<p>가장 멋진 모습이 됐어요!</p>':ok?`<p>별 ${have}개 중에서 ${EVOCOST}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${n+1}단계로 진화 ★ ${EVOCOST}</button>`:`<p>별 ${EVOCOST}개가 필요해요. ${EVOCOST-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button>`}<button class="alt" data-a="x">${max?'방에서 보기':'더 볼래요'}</button>`,a=>{
-    if(a==='m')return map();$('ov').hidden=true;if(a!=='y'||petStage(i.id)!==n||purse()<EVOCOST)return;
-    const r=rm();r.own[i.id]=(r.own[i.id]||0)+EVOCOST;(r.evo??={})[i.id]=n+1;save();purseUp();fan();RV.pick(i.id);RV.evolve(i.id);RV.cheer();shop(rtab);setTimeout(()=>{if(!$('room').hidden)saySt(i.id)},1100)})}
+   ${max?'<p>가장 멋진 모습이 됐어요!</p>':ok?`<p>별 ${have}개 중에서 ${cost}개를 써요</p><button class="go" style="justify-content:center" data-a="y">${n+1}단계로 진화 ★ ${cost}</button>`:`<p>별 ${cost}개가 필요해요. ${cost-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button>`}<button class="alt" data-a="x">${max?'방에서 보기':'더 볼래요'}</button>`,a=>{
+    if(a==='m')return map();$('ov').hidden=true;if(a!=='y'||petStage(i.id)!==n||purse()<cost)return;
+    const r=rm();r.own[i.id]=(r.own[i.id]||0)+cost;(r.evo??={})[i.id]=n+1;save();purseUp();fan();RV.pick(i.id);RV.evolve(i.id);RV.cheer();shop(rtab);setTimeout(()=>{if(!$('room').hidden)saySt(i.id)},1100)})}
 function place_(i){const r=spaceAt();if(i.k==='a')r.wall=i.id;else if(i.k==='b')r.floor=i.id;if(i.k==='a'||i.k==='b')RV.paper(r.wall,r.floor);else{r.at[i.id]=RV.put(i.id);RV.pick(i.id);RV.hop(i.id)}save();shop(rtab);saySt(i.id)}
 function tapItem(i){if(owned(i)){const from=otherSpace(i);
   if(!used(i)&&from>=0){
@@ -559,7 +559,7 @@ function tapItem(i){if(owned(i)){const from=otherSpace(i);
   if(!used(i))return place_(i);if(i.k!=='a'&&i.k!=='b'){RV.pick(i.id);RV.hop(i.id)}return saySt(i.id)}
   const have=purse(),pet=i.k==='p',pic_=`${roomImage(i)}<p class="snm"><b lang="en">${i.s}</b></p>`;
   if(have<i.c)return card(`<h2>${i.n}</h2>${pic_}<p>별 ${i.c}개가 필요해요. ${i.c-have}개만 더 모으면 돼요!</p><button class="go" style="justify-content:center" data-a="m">별 모으러 가기</button><button class="alt" data-a="x">닫기</button>`,a=>a==='m'?map():$('ov').hidden=true);
-  card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요${pet?`<br>데려온 뒤 별 ${EVOCOST}개마다 진화해요 (5단계까지)`:''}</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
+  card(`<h2>${i.n}</h2>${pic_}<p>별 ${have}개 중에서 ${i.c}개를 써요${pet?`<br>데려온 뒤 별 ${evoCost(i)}개마다 진화해요 (5단계까지)`:''}</p><button class="go" style="justify-content:center" data-a="y">${pet?'데려오기':'사기'} ★ ${i.c}</button><button class="alt" data-a="x">더 볼래요</button>`,a=>{$('ov').hidden=true;if(a!=='y'||owned(i)||purse()<i.c)return;rm().own[i.id]=i.c;save();purseUp();fan();place_(i);RV.cheer()})}
 $('mgo').onclick=()=>{panelKind='missions';missions()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('front').hidden&&$('ov').hidden&&P.ms?.d!==day())front()});$('rgo').onclick=$('stgo').onclick=()=>room();$('play1').onclick=()=>map();$('wordGo').onclick=()=>wordLevels();$('hgo').onclick=()=>{panelKind='hats';dress()};$('rbk').onclick=()=>front();
 $('book').onclick=()=>{panelKind='book';book()};$('bk').onclick=()=>map(Math.floor(GRAMMARS[G].ids.indexOf(stage)/PER));$('bk2').onclick=()=>front();
 // 스테이지 고르기
