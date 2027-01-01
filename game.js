@@ -293,7 +293,7 @@ function finish(){const{e,t}=S;hush();bubble(null);ui([]);$('heard').textContent
   if(t===0){const q=EP[e].quiz;const o=Math.random()<.5?[1,2]:[2,1];return card(`<h2>${q[0]}</h2>${o.map(k=>`<button class="alt" data-a="${k}" style="font:700 22px Paperlogy,sans-serif">${q[k]}</button>`).join('')}<p id="qm"></p>`,(a,x)=>{if(a==='2'){soso();x.disabled=true;$('qm').textContent='다시 생각해 봐요!'}else{const up=gain(50);if(!showPrize(up))ding();reward(1);end(1,[])}})}
   const v=EP[e].lines.map((l,i)=>[l,i]).filter(([l])=>l[0]===S.me).map(([l,i])=>[S.sc[i]||0,i]),avg=Math.round(v.reduce((a,x)=>a+x[0],0)/v.length),n=starFor(t,avg>=85?3:avg>=65?2:1);const q=(P.pts??={})[e]??=[];q[t]=Math.max(q[t]??0,avg);didEp(e,t);end(n,v,avg,reward(n))}
 function end(n,v,avg,gift){const{e,t,me}=S;if(t!==0||!S.up?.bonus)fan();const more=t<3;setTimeout(hud);
-  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n,STARS[t])}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · ${heroName()} 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p><span>${levelNotice(S.up).replace(' · ','')}</span><span style="white-space:nowrap">경험치 +${S.got||0}</span></p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:500 20px Paperlogy,sans-serif">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
+  card(`<h2>${v.length?`${rank(avg)[1]} · 평균 ${avg}점`:'정답이에요!'}</h2><div class="big">${star(n,STARS[t])}</div>${S.opened!=null?`<button class="alt" data-a="nextStage">🎉 스테이지 ${no(S.opened)} 열림! 바로 가기</button><p>🎮 미니게임의 스테이지 ${no(S.opened)}도 열렸어요!</p>`:S.allClear?`<p>🎉 ${GRAMMARS[gof(stage)].name} 모두 완료!</p>`:''}${S.ns&&W?`<p class="nst">새 별 +${S.ns} · ${heroName()} 방에서 쓸 수 있는 별 ${purse()}개</p>`:''}${t?msLine():''}<div class="lvbox"><b class="lvn"></b><div><p><span>${levelNotice(S.up).replace(' · ','')}</span><span style="white-space:nowrap">경험치 +${S.got||0}</span></p><div class="xpb"><i></i></div></div></div>${gift!=null&&gift!==undefined?`<p style="font:500 20px Paperlogy,sans-serif">새 분장 소품: ${HATS[gift].n}</p>${portrait(0,gift,1)}`:''}
   ${v.length?`<ul>${v.map(([p,i])=>`<li><span lang="en" data-l="${e}-${i}">${EP[e].lines[i][1].split(' ').map(w=>`<span>${w}</span>`).join(' ')}</span><button data-a="v${i}" aria-label="다시 듣기">${p?rank(p)[1]+' ':''}${p}점 · 듣기</button></li>`).join('')}</ul>`:''}
   <button class="go" style="justify-content:center" data-a="${more?'n':'h'}">${more?'다음: '+TAKE[t+1][0]:'촬영 끝! 돌아가기'}</button>${t?`<button class="tk bs" data-a="4"><span><b>${BOSSES[e].n} 등장!</b><small>배운 말로 물리치고 스티커 받기</small></span>${W?`<img src="${W.sticker(e,2)}" alt="">`:'👾'}</button>`:''}<div class="row"><button class="alt" data-a="r">다시 하기</button>${more?'<button class="alt" data-a="h">나가기</button>':''}</div>`,
   a=>a==='nextStage'?home(S.opened):a[0]==='v'?voice(e,+a.slice(1)):a==='m'?openBox():a==='4'?begin(e,4):a==='n'?(t+1===2?role(e):begin(e,t+1)):a==='r'?begin(e,t,me):home())}
@@ -627,7 +627,7 @@ const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolb
   return {name,scene:+scene,words}
 });
 
-// 미니게임 1. 열려 있는 스테이지의 대사에서 그림으로 표현할 수 있는 단어를 찾는다.
+// 미니게임의 스테이지 단어. 스테이지의 대사에서 그림으로 표현할 수 있는 단어를 찾는다.
 const mindPics=new Map();
 for(const t of topics)for(const w of t.words)mindPics.set(w.label.toLowerCase(),w.pic);
 for(const pair of `ball⚽ bird🐦 birds🐦 zebra🦓 zebras🦓 tickets🎟️ stones🪨 shoes👟 melon🍈 parrot🦜 nuts🥜 juice🧃 blue🟦 green🟩 red🟥 yellow🟨 white⬜ brown🟫 water💧 pumpkin🎃 suitcase🧳 bags👜 slippers🩴 boots🥾 butter🧈 soup🍲 salt🧂 onions🧅 lettuce🥬 camel🐫 camels🐫 ghost👻 teeth🦷 hands🙌 sand🏖️ jumping🤸 dancing💃 sleeping😴 king🤴 skiing⛷️ rock🪨 flowers🌷 dragon🐉 trash🗑️ bottle🍼 helmet🪖 cold🥶 pepper🌶️ sweater🧥`.split(' ')){
@@ -642,6 +642,16 @@ function mindPool(k){
     }
   }
   return result
+}
+// 펫 점프 달리기에서 말할 단어. 그림에는 하나만 그려져 있으니 zebras 는 zebra 로 묻고, 같은 그림의 다른 이름과 여러 개(-s)로 말해도 맞다
+function runPool(k){
+  const words=mindPool(k).map(({label,pic})=>{
+    const known=topics.flatMap(t=>t.words).filter(w=>w.pic===pic),names=[...mindPics].filter(x=>x[1]===pic).map(x=>x[0]);
+    const one=[label.replace(/ies$/,'y'),label.replace(/s$/,''),label].find(x=>names.includes(x))||label;
+    const all=[one,label,...names,...known.flatMap(w=>w.answers)];
+    return {pic,label:known.find(w=>w.label.toLowerCase()===one)?.label||one,answers:[...new Set([...all,...all.filter(x=>!x.endsWith('s')).map(x=>x+'s')])]}
+  });
+  return words.map(w=>({...w,mates:words}))
 }
 // 짧은 종이 마찰음과 카드 모서리가 차례로 튀는 소리
 let shuffleClip;
@@ -705,37 +715,48 @@ function miniList(){
   $('miniRule').textContent='한 판 클리어할 때마다 별 '+MINI_REWARD+'개!';
   $('miniHome').onclick=front;
   $('miniFirst').onclick=()=>{mindLast='';mindPick()};
-  $('miniSecond').onclick=petPick
+  $('miniSecond').onclick=()=>{petLast='';petPick()}
 }
-// 캐치캐치워드에서 고를 수 있는 묶음: 그래머마다 열려 있는 스테이지, 그리고 단어 배틀 주제. 짝 8쌍을 만들 수 있는 것만 나온다
-function mindGroups(){
+// 미니게임의 묶음: 그래머마다 스테이지, 그리고 단어 배틀 주제. 스테이지가 열리면(stageOpen) 그 스테이지의 미니게임도 열린다
+const MINI_WORDS=8;
+function miniGroups(){
   return [
-    ...GRAMMARS.map(g=>({name:g.name,items:g.ids.filter(stageOpen).map(k=>({id:'g'+k,k,name:full(k),label:'스테이지 '+no(k),sub:STG[k][0],words:mindPool(k)}))})),
-    {name:'그림 단어',items:topics.map((t,i)=>({id:'w'+i,name:t.name,label:t.name,pic:t.words[0].pic,words:t.words}))}
-  ].map(g=>({...g,items:g.items.filter(x=>x.words.length>=8)})).filter(g=>g.items.length)
+    ...GRAMMARS.map(g=>({name:g.name,items:g.ids.filter(k=>mindPool(k).length>=MINI_WORDS).map(k=>({id:'g'+k,k,name:full(k),label:'스테이지 '+no(k),sub:STG[k][0],open:stageOpen(k)}))})),
+    {name:'그림 단어',items:topics.map((t,i)=>({id:'w'+i,t,name:t.name,label:t.name,pic:t.words[0].pic,open:true}))}
+  ].filter(g=>g.items.length)
 }
-// 동그란 그림 버튼으로 고르는 화면. 돌아오면 방금 한 것이 보이는 자리로 간다
+// 열려 있는 것 가운데 id 가 맞는 것
+const miniItem=id=>miniGroups().flatMap(g=>g.items).find(x=>x.id===id&&x.open);
+// 두 미니게임이 함께 쓰는 고르기 화면. 위에서 묶음을 누르고 동그란 그림을 고른다. 잠긴 스테이지를 누르면 여는 방법을 알려 준다
+function miniPick(tabs,list,groups,last,start){
+  const show=i=>{
+    const g=groups[i];
+    [...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+    list.innerHTML=g.items.map(x=>`<button data-s="${x.id}"${x.open?'':' class="lock" aria-disabled="true"'}><span class="mpPic" aria-hidden="true">${x.pic??(W?'<img alt="">':stageSVG(x.k*6,null,1))}</span><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('');
+    [...list.children].forEach((b,j)=>{
+      const x=g.items[j];
+      b.onclick=()=>{if(x.open)return start(x.id);tone(290,0,.15);if(!tn)toast(`🔒 ${g.name} 스테이지 ${no(x.k)-1}까지 모두 끝내면 열려요!`)}
+    });
+    const ks=g.items.filter(x=>x.k!==undefined).map(x=>x.k*6);
+    if(ks.length)lazy(list,ks)
+  };
+  tabs.innerHTML=groups.map(g=>`<button>${g.name}</button>`).join('');
+  [...tabs.children].forEach((b,i)=>b.onclick=()=>show(i));
+  const at=groups.findIndex(g=>g.items.some(x=>x.id===last));
+  show(at<0?Math.max(0,groups.findIndex(g=>g.name===GRAMMARS[G].name)):at);
+  // 돌아오면 방금 한 것이 보이는 자리로 간다
+  list.querySelector(`[data-s="${last}"]`)?.scrollIntoView({block:'nearest'})
+}
 let mindLast='';
 function mindPick(){
   reset();W?.stop();mind=null;page('mindPick');
-  const groups=mindGroups(),stages=groups.flatMap(g=>g.items).filter(x=>x.pic===undefined);
   $('mpWallet').textContent='★ '+purse();
   $('mpBack').onclick=miniList;
-  $('mpList').innerHTML=groups.map(g=>`<section><h2>${g.name}</h2><div>${g.items.map(x=>`<button data-s="${x.id}"><span class="mpPic" aria-hidden="true">${x.pic??(W?'<img alt="">':stageSVG(x.k*6,null,1))}</span><b>${x.label}</b>${x.sub?`<small>${x.sub}</small>`:''}</button>`).join('')}</div></section>`).join('');
-  // 스테이지가 많이 열리면 아래 묶음이 멀어지므로 바로 가는 버튼을 보여 준다
-  $('mpJump').hidden=stages.length<=12;
-  $('mpJump').innerHTML=groups.map(g=>`<button>${g.name}</button>`).join('');
-  [...$('mpJump').children].forEach((b,i)=>b.onclick=()=>$('mpList').children[i].scrollIntoView());
-  for(const b of $('mpList').querySelectorAll('[data-s]')){
-    b.onclick=()=>mindStart(b.dataset.s);
-    if(b.dataset.s===mindLast)b.scrollIntoView({block:'nearest'})
-  }
-  lazy($('mpList'),stages.map(x=>x.k*6))
+  miniPick($('mpJump'),$('mpList'),miniGroups(),mindLast,mindStart)
 }
 function mindStart(source){
   reset();W?.stop();
-  const list=mindGroups().flatMap(g=>g.items);
-  const current=list.find(x=>x.id===source)||list[0];
+  const current=miniItem(source)||miniItem('w0');
   mindLast=current.id;
   const m=mind={source:current.id,first:null,pairs:0,turns:0,locked:false,token:run};
   page('mind');
@@ -743,7 +764,7 @@ function mindStart(source){
   $('mindBack').onclick=mindPick;$('mindAgain').onclick=mindAgain;
   $('mindMsg').textContent='카드를 눌러 발음을 듣고 짝을 찾아요!';
   $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
-  m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
+  m.cards=mindShuffle(mindShuffle(current.t?current.t.words:mindPool(current.k)).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
   $('mindBoard').innerHTML=m.cards.map((_,i)=>`<button aria-label="${i+1}번 카드" class="mindCard">?</button>`).join('');
   [...$('mindBoard').children].forEach((button,i)=>{m.cards[i].button=button;button.onclick=()=>mindFlip(m,m.cards[i],i)})
 }
@@ -989,7 +1010,8 @@ function wordFinish(b){
 /* ---- 미니게임 2. 펫 점프 달리기 ---- 내 펫이 달리고, 장애물의 그림을 영어로 말하면 뛰어넘는다. 그림은 world.js 의 petRun
    펫은 장애물 앞에서 기다리므로 말소리를 늦게 알아들어도 부딪히지 않는다. 마이크가 안 되면 낱말 카드로 한다. 넘은 것만 세어 RUN_GOAL 개면 골인 */
 const RUN_GOAL=8,RUN_TRY=3;
-let race=null;
+const RUN_MIX='mix';
+let race=null,petLast='';
 // 데려온 펫 모두. 한 마리도 없으면 강아지를 빌려 준다
 const myPets=()=>ROOM.filter(i=>i.k==='p'&&owned(i));
 const runPets=()=>{const a=myPets();return a.length?a:[ITEM('puppy')]};
@@ -1005,14 +1027,16 @@ function petPick(){
   $('ppWallet').textContent='★ '+purse();$('ppBack').onclick=miniList;
   $('prWho').textContent=mine?'누가 달릴까요?':'강아지를 빌려줄게요!';
   $('prOwn').hidden=mine;$('prOwn').textContent=heroName()+' 방에서 펫을 데려오면 내 펫이 달려요';
-  $('prList').innerHTML=[['🎲','섞어서'],...topics.map(t=>[t.words[0].pic,t.name])].map(([p,n],i)=>`<button data-t="${i-1}"><span class="mpPic" aria-hidden="true">${p}</span><b>${n}</b></button>`).join('');
-  for(const b of $('prList').children)b.onclick=()=>petStart(+b.dataset.t)
+  const groups=miniGroups();
+  groups.at(-1).items.unshift({id:RUN_MIX,label:'섞어서',pic:'🎲',open:true});
+  miniPick($('prJump'),$('prList'),groups,petLast,petStart)
 }
 const racing=r=>race===r&&run===r.token&&screenId==='petRun';
-function petStart(i){
-  const t=topics[i],pet=runPet();reset();W?.stop();
-  const words=(t?[t]:topics).flatMap(x=>x.words.map(w=>({...w,mates:x.words})));
-  const r=race={i:t?i:-1,pet,deck:mindShuffle(words),n:0,clean:0,combo:0,errors:0,help:0,phase:'wait',cards:!!P.card,token:run};
+function petStart(id){
+  const t=miniItem(id),pet=runPet();reset();W?.stop();
+  const words=t?.k!==undefined?runPool(t.k):(t?[t.t]:topics).flatMap(x=>x.words.map(w=>({...w,mates:x.words})));
+  petLast=t?t.id:RUN_MIX;
+  const r=race={i:petLast,pet,deck:mindShuffle(words),n:0,clean:0,combo:0,errors:0,help:0,phase:'wait',cards:!!P.card,token:run};
   page('petRun');
   $('prName').textContent=t?t.name:'섞어서';$('prWallet').textContent='★ '+purse();
   $('prMe').innerHTML=roomImage(pet);$('prFx').textContent='';$('prExit').onclick=petPick;
