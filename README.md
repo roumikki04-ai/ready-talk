@@ -15,4 +15,4 @@
 
 ## 단어 배틀 그림 다시 뽑기 (`dev/`)
 
-`word-quest.webp`, `word-quest-mia.webp`(미아가 주인공일 때), `sky-islands.webp`, `mind-cards.webp`는 게임의 3D 블록과 캐릭터로 지은 그림입니다. 모양은 `dev/quest-art.js`에 있고, `node dev/render-art.js`를 실행하면 네 파일이 새로 저장됩니다. (Node와 Playwright가 필요합니다. 게임을 하는 데에는 필요 없습니다.)
+`word-quest.webp`, `word-quest-mia.webp`(미아가 주인공일 때), `sky-islands.webp`, `mind-cards.webp`, `pet-run.webp`는 게임의 3D 블록과 캐릭터로 지은 그림입니다. 모양은 `dev/quest-art.js`에 있고, `node dev/render-art.js`를 실행하면 다섯 파일이 새로 저장됩니다. (Node와 Playwright가 필요합니다. 게임을 하는 데에는 필요 없습니다.)

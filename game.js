@@ -303,9 +303,11 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
-  if(['mini','mindPick','mind'].includes(screenId))path.push({view:'mini'});
+  if(['mini','mindPick','mind','petPick','petRun'].includes(screenId))path.push({view:'mini'});
   if(screenId==='mindPick'||screenId==='mind')path.push({view:'mindPick'});
   if(screenId==='mind')path.push({view:'mind',source:mind.source});
+  if(screenId==='petPick'||screenId==='petRun')path.push({view:'petPick'});
+  if(screenId==='petRun')path.push({view:'petRun',topic:race.i});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
@@ -406,6 +408,8 @@ function restoreNav(r){
     if(r.view==='mini')return miniList();
     if(r.view==='mindPick')return mindPick();
     if(r.view==='mind')return mindStart(r.source);
+    if(r.view==='petPick')return petPick();
+    if(r.view==='petRun')return petStart(r.topic);
     if(r.view==='wordLevels')return wordLevels();
     if(r.view==='words')return wordMenu(r.lv);
     if(r.view==='wordFight')return wordStart(r.topic,r.lv);
@@ -445,7 +449,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -700,7 +704,8 @@ function miniList(){
   $('miniWallet').textContent='★ '+purse();
   $('miniRule').textContent='한 판 클리어할 때마다 별 '+MINI_REWARD+'개!';
   $('miniHome').onclick=front;
-  $('miniFirst').onclick=()=>{mindLast='';mindPick()}
+  $('miniFirst').onclick=()=>{mindLast='';mindPick()};
+  $('miniSecond').onclick=petPick
 }
 // 캐치캐치워드에서 고를 수 있는 묶음: 그래머마다 열려 있는 스테이지, 그리고 단어 배틀 주제. 짝 8쌍을 만들 수 있는 것만 나온다
 function mindGroups(){
@@ -979,6 +984,141 @@ function wordFinish(b){
   <p>${win?levelNotice(v)+'지금 가진 별 '+purse()+'개':'정답은 '+b.w.label+' · 틀린 단어는 다음에 또 나와요.'}</p>
   <button class="go" id="wbAgain">한 판 더</button> <button id="wbReturn">주제 고르기</button>`;
   $('wbAgain').onclick=()=>wordStart(b.i,b.lv);$('wbReturn').onclick=()=>wordMenu(b.lv)
+}
+
+/* ---- 미니게임 2. 펫 점프 달리기 ---- 내 펫이 달리고, 장애물의 그림을 영어로 말하면 뛰어넘는다. 그림은 world.js 의 petRun
+   펫은 장애물 앞에서 기다리므로 말소리를 늦게 알아들어도 부딪히지 않는다. 마이크가 안 되면 낱말 카드로 한다. 넘은 것만 세어 RUN_GOAL 개면 골인 */
+const RUN_GOAL=8,RUN_TRY=3;
+let race=null;
+// 데려온 펫 모두. 한 마리도 없으면 강아지를 빌려 준다
+const myPets=()=>ROOM.filter(i=>i.k==='p'&&owned(i));
+const runPets=()=>{const a=myPets();return a.length?a:[ITEM('puppy')]};
+const runPet=()=>{const a=runPets();return a.find(i=>i.id===P.runPet)||a.reduce((x,y)=>petStage(y.id)>petStage(x.id)?y:x)};
+function petPick(){
+  reset();W?.stop();race=null;page('petPick');
+  const mine=myPets().length>0,draw=()=>{
+    const now=runPet();
+    $('prPets').innerHTML=runPets().map(i=>`<button data-p="${i.id}" aria-pressed="${i===now}"><span class="mpPic">${roomImage(i)}</span><b>${petForm(i)[0]}</b></button>`).join('');
+    for(const b of $('prPets').children)b.onclick=()=>{P.runPet=b.dataset.p;save();ding();draw()}
+  };
+  draw();
+  $('ppWallet').textContent='★ '+purse();$('ppBack').onclick=miniList;
+  $('prWho').textContent=mine?'누가 달릴까요?':'강아지를 빌려줄게요!';
+  $('prOwn').hidden=mine;$('prOwn').textContent=heroName()+' 방에서 펫을 데려오면 내 펫이 달려요';
+  $('prList').innerHTML=[['🎲','섞어서'],...topics.map(t=>[t.words[0].pic,t.name])].map(([p,n],i)=>`<button data-t="${i-1}"><span class="mpPic" aria-hidden="true">${p}</span><b>${n}</b></button>`).join('');
+  for(const b of $('prList').children)b.onclick=()=>petStart(+b.dataset.t)
+}
+const racing=r=>race===r&&run===r.token&&screenId==='petRun';
+function petStart(i){
+  const t=topics[i],pet=runPet();reset();W?.stop();
+  const words=(t?[t]:topics).flatMap(x=>x.words.map(w=>({...w,mates:x.words})));
+  const r=race={i:t?i:-1,pet,deck:mindShuffle(words),n:0,clean:0,combo:0,errors:0,help:0,phase:'wait',cards:!!P.card,token:run};
+  page('petRun');
+  $('prName').textContent=t?t.name:'섞어서';$('prWallet').textContent='★ '+purse();
+  $('prMe').innerHTML=roomImage(pet);$('prFx').textContent='';$('prExit').onclick=petPick;
+  const turn=Math.random()*8|0,land=r.land=((petStart.land??(Math.random()*3|0))+1)%3;petStart.land=land;
+  r.scene=W?W.petRun($('prScene'),{pet:pet.id,stage:petStage(pet.id),hat:hat(),land,turn}):petFlat(pet);
+  $('prTalk').onclick=()=>petSpeak(r);
+  $('prHear').onclick=()=>petHint(r,true);
+  $('prHint').onclick=()=>petHint(r,false);
+  $('prSwap').onclick=()=>{if(!racing(r)||r.phase!=='ready')return;hush();r.cards=!petCards(r);r.noMic=false;P.card=r.cards;save();petDraw(r,r.cards?'맞는 단어를 눌러요!':'그림을 보고 영어로 말해요!')};
+  petPrompt(r)
+}
+// 3D가 안 되는 기기: 같은 일을 그림 글자로 보여 준다
+function petFlat(pet){
+  const box=$('prScene');
+  const face={hamster:'🐹',turtle:'🐢',rabbit:'🐰',puppy:'🐶',kitten:'🐱',parrot:'🦜',penguin:'🐧',dino:'🦖'}[pet.id];
+  box.innerHTML='<div class="prFlat"><span></span><span></span></div>';
+  const[a,b]=box.firstChild.children;a.textContent=face;
+  const go=async(k,ms)=>{a.className=k;await sleep(ms);a.className=''};
+  return{next(p){b.textContent='🪵'+p},jump:()=>go('hop',700),bump(){go('no',500)},skip:async()=>{b.textContent='💨';await sleep(450)},goal:async()=>{b.textContent='🏁';await go('hop',700)}}
+}
+// 말하기를 쓸 수 있는지. 마이크를 거절했거나 음성 인식이 없으면 카드로 한다
+const petCards=r=>r.cards||r.noMic||!(SR||dic);
+function petPrompt(r){
+  r.errors=r.help=0;r.w=r.deck.shift();r.opts=null;
+  r.scene.next(r.w.pic);$('prFx').textContent='';
+  r.phase='ready';petDraw(r,petCards(r)?'맞는 단어를 눌러요!':'그림을 보고 영어로 말해요!')
+}
+function petDraw(r,msg){
+  const cards=petCards(r),talk=$('prTalk'),ready=r.phase==='ready',label=r.w.label;
+  $('prImage').textContent=r.w.pic;
+  $('prAnswer').textContent=r.help===1?label.replace(/\B[a-z]/gi,'_ '):r.help?label:'';
+  if(msg!=null)$('prNote').textContent=msg;
+  $('prCount').textContent=r.n+' / '+RUN_GOAL;$('prFill').style.width=100*r.n/RUN_GOAL+'%';$('prMe').style.left=100*r.n/RUN_GOAL+'%';
+  $('prCombo').textContent=r.combo>1?r.combo+' 콤보!':'';
+  talk.hidden=$('prHint').hidden=cards;$('prCards').hidden=!cards;$('prButtons').classList.toggle('solo',cards);
+  talk.classList.toggle('recording',r.phase==='record');talk.disabled=r.phase==='wait';
+  talk.textContent=r.phase==='record'?'■ 그만':'🎙 말하기';
+  $('prHear').disabled=$('prHint').disabled=!ready;
+  $('prSwap').hidden=!(SR||dic);$('prSwap').disabled=!ready;$('prSwap').textContent=cards?'🎙 말하기로 하기':'카드로 하기';
+  if(!cards)return;
+  if(!r.opts){
+    // 답이 겹치는 단어(bell, hotel bell)는 보기에 함께 넣지 않는다
+    const same=(a,b)=>a.answers.some(x=>b.answers.some(y=>wordNorm(x)===wordNorm(y)));
+    r.opts=mindShuffle([r.w,...mindShuffle(r.w.mates.filter(x=>!same(x,r.w))).slice(0,2)]).map(w=>({label:w.label,ok:w.label===label}))
+  }
+  $('prCards').innerHTML=r.opts.map(o=>`<button lang="en" style="--n:${Math.max(6,...o.label.split(' ').map(x=>x.length))}"${!ready||o.off?' disabled':''}${!ready&&o.ok?' class="ok"':''}>${o.label}</button>`).join('');
+  [...$('prCards').children].forEach((b,k)=>b.onclick=()=>{
+    if(!racing(r)||r.phase!=='ready')return;
+    const o=r.opts[k];hush();
+    if(o.ok)petJump(r);else{o.off=true;petMiss(r,'다시 골라 봐요!')}
+  })
+}
+function petSay(r,word){
+  hush();
+  try{const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}
+}
+function petHint(r,audio){
+  if(!racing(r)||r.phase!=='ready')return;
+  const cards=petCards(r);r.help=Math.max(r.help,audio?2:Math.min(2,r.help+1));
+  // 카드로 할 때의 듣기는 소리만 들려준다. 글자까지 보이면 고를 것이 없다
+  if(cards)r.help=0;
+  petDraw(r);if(cards||r.help===2)petSay(r,r.w.label)
+}
+async function petSpeak(r){
+  if(!racing(r)||r.phase==='wait')return;
+  if(r.phase==='record'){stopMic();return}
+  hush();if(SR)srOK=true;
+  r.phase='record';petDraw(r,'듣고 있어요…');
+  const list=await listen(x=>{if(racing(r)&&r.phase==='record')$('prNote').textContent=x},true);
+  if(!racing(r))return;
+  r.phase='ready';
+  if(list==='network')return petDraw(r,'인터넷 연결을 확인하고 다시 말해 주세요.');
+  if(!list){r.noMic=true;return petDraw(r,'마이크를 쓸 수 없어서 카드로 할게요. 맞는 단어를 눌러요!')}
+  if(!list.some(x=>x.trim()))return petDraw(r,'잘 안 들렸어요. 다시 말해 봐요!');
+  resumeAudio();
+  if(wordMatch(r.w,list))petJump(r);else petMiss(r,'들린 말 · '+list[0].trim().slice(0,32))
+}
+async function petJump(r){
+  const first=!r.errors;r.phase='wait';r.combo=first?r.combo+1:0;r.clean+=first?1:0;
+  const flip=first&&r.combo%3===0,rank=first&&!r.help?'PERFECT':r.help===2?'GREAT':'EXCELLENT';r.help=2;
+  petDraw(r,'정답이에요!');$('prFx').textContent=flip?r.combo+' 콤보! 공중제비!':rank+'!';
+  rankSfx(rank,()=>racing(r)).then(()=>{if(racing(r)&&r.phase==='wait')petSay(r,r.w.label)});
+  await r.scene.jump(flip);if(!racing(r))return;
+  r.n++;petDraw(r);await sleep(550);if(!racing(r))return;
+  r.n>=RUN_GOAL?petGoal(r):petPrompt(r)
+}
+async function petMiss(r,msg){
+  r.errors++;r.combo=0;soso();r.scene.bump();
+  if(r.errors<RUN_TRY){
+    r.help=petCards(r)?0:Math.max(r.help,r.errors);petDraw(r,msg);
+    if(r.help===2){await sleep(700);if(racing(r)&&r.phase==='ready')petSay(r,r.w.label)}
+    return
+  }
+  // 세 번 틀리면 장애물이 사라지고, 그 단어는 이번 판 뒤쪽에 한 번 더 나온다
+  r.phase='wait';r.help=2;petDraw(r,'괜찮아요! 이따가 또 나와요');petSay(r,r.w.label);
+  await sleep(1500);if(!racing(r))return;
+  await r.scene.skip();if(!racing(r))return;
+  r.deck.splice(Math.min(2,r.deck.length),0,r.w);petPrompt(r)
+}
+async function petGoal(r){
+  r.phase='goal';$('prFx').textContent='';$('prNote').textContent='결승선이 보여요!';
+  await r.scene.goal();if(!racing(r))return;
+  const stars=rewardMini(r);$('prWallet').textContent='★ '+purse();$('prNote').textContent='골인!';fan();
+  await sleep(1900);if(!racing(r))return;
+  card(`<div class="prWin">${roomImage(r.pet)}</div><h2>골인! 별 ${stars}개 획득!</h2><p>${r.clean===RUN_GOAL?'모두 한 번에 뛰어넘었어요. 최고예요!':`장애물 ${RUN_GOAL}개 중 ${r.clean}개를 한 번에 넘었어요`}</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">펫과 단어 고르기</button>`,
+    a=>a==='again'?petStart(r.i):petPick(),'mc')
 }
 
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다

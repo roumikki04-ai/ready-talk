@@ -1,7 +1,7 @@
 // 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp)의 원본.
 // 게임의 world.js 도구와 캐릭터를 그대로 빌려 짓는다. 그림을 다시 뽑는 법: node dev/render-art.js
 function QUEST_ART(K){
-const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still}=K;
+const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still,piece,IT}=K;
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)};
 const star=(p,x,y,z,r,c='#ffc928',rz=0)=>{const o=add(p,new T.ExtrudeGeometry(starS(r,.5),{depth:r*.3,bevelEnabled:true,bevelSize:r*.09,bevelThickness:r*.09,bevelSegments:2}),c,x,y,z);o.rotation.z=rz;return o};
 const glow=(c,e)=>new T.MeshPhongMaterial({color:new T.Color(c).convertSRGBToLinear(),emissive:new T.Color(e).convertSRGBToLinear(),shininess:40});
@@ -81,5 +81,11 @@ return{
  cards(w,h){const s=new T.Scene();lights(s,1.1);dl(s);const a=G(s,-2.05,0,0,.2);a.rotation.z=.1;rb(a,0,-2.9,0,4.5,5.8,.5,'#8f5fd0',.16);rb(a,0,-2.5,.1,3.7,5,.5,'#ffffff',.1);const p=G(a,0,-1.75,.9);p.scale.set(1.35,1.35,.6);ball(p,0,1.05,0,1.1,'#ea3a35').scale.set(1.05,.95,1);for(const e of[-1,1])ball(p,e*.4,1.38,.02,.8,'#ea3a35');rb(p,0,2,0,.2,.7,.2,'#6b3f1a',.05).rotation.z=-.12;rb(p,.5,2.25,0,.9,.4,.4,'#5cc24f',.14).rotation.z=.35;rb(p,-.66,1.45,.78,.26,.36,.1,'#ffb3ac',.05);
   const b=G(s,2.25,-.35,-.6,-.2);b.rotation.z=-.1;rb(b,0,-2.3,0,5,4.6,.5,'#2f9be8',.16);rb(b,0,-1.9,.1,4.2,3.8,.5,'#ffffff',.1);card(b,.12,0,.37,4,2,pic(800,400,k=>{k.font='230px "Black Han Sans"';k.textAlign='center';k.textBaseline='middle';k.fillStyle='#5930a4';k.fillText('apple',400,190)}));
   star(s,.5,3.05,-.9,.55,'#ffc928',.2);star(s,4.7,2.6,.4,.42,'#ffc928',-.2);star(s,-4.6,2.9,.4,.42,'#ffc928',-.2);star(s,.35,-3.1,.9,.45,'#ffc928',.15);
-  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,1.2,21.5);c.lookAt(0,-.05,0);return still(s,c,w,h)}}
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,1.2,21.5);c.lookAt(0,-.05,0);return still(s,c,w,h)},
+ // 펫 점프 달리기 칸: 통나무를 뛰어넘는 강아지
+ petrun(w,h){const s=new T.Scene();lights(s,1.1);dl(s);rb(s,0,-2.7,0,9.4,1,3.4,'#74c957',.14);rb(s,0,-2.66,.1,9.3,1,2,'#f0d49c',.1);rb(s,0,-3.4,0,8.8,.8,3,'#a8703f',.14);const b=G(s,0,-1.72,0);bush(b,-3.7,-.9,1.3);bush(b,3.8,-.9,1.1);
+  const l=G(s,.5,-1.66,.1,.25),o=cy(l,0,0,0,.62,2.6,'#9a6132');o.rotation.x=PI/2;o.position.y=.6;disc(l,0,.6,1.32,.5,.08,'#f0cf9a');disc(l,0,.6,1.37,.24,.08,'#c9965a');
+  const g=G(s,.3,-.1,.3);g.rotation.z=.16;const p=piece(IT.puppy,3);p.rotation.y=.8;p.scale.setScalar(1.15);g.add(p);
+  for(const[x,y,q]of[[-2.6,-.9,.5],[-3.3,-.3,.36],[-1.9,-.3,.3]])rb(s,x,y,.4,q,q,q,'#ffffff',.1);star(s,3.2,2.4,0,.5,'#ffc928',-.2);star(s,-2.9,2.3,0,.42,'#ffc928',.2);
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,.05,0);return still(s,c,w,h)}}
 }
