@@ -285,7 +285,9 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #mindBoard button{aspect-ratio:1/1.08;border-radius:15%;padding:2px;min-height:0;box-shadow:0 4px #39236c;border:3px solid white;background:repeating-linear-gradient(135deg,#643bb2 0 9px,#7048be 9px 18px);color:#ffdc68;font:400 clamp(30px,10vw,54px) "Black Han Sans",sans-serif;touch-action:manipulation}
 #mindBoard .open{background:white;color:var(--ink);border-color:#ffb01c;box-shadow:0 4px #d68e14}
 #mindBoard .symbol{font:clamp(30px,min(11vw,7dvh),62px)/1.15 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
-#mindBoard .english{font:700 var(--wordSize,15px)/1.25 Paperlogy,sans-serif;word-break:normal}
+#mindBoard .english{font:400 var(--wordSize,15px)/1.25 "Black Han Sans",Paperlogy,sans-serif;word-break:normal;overflow-wrap:break-word}
+@font-face{font-family:MindEnglish;src:url(fonts/BlackHanSans-Regular.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0041-005A,U+0061-007A}
+#mindMsg{font-family:MindEnglish,Paperlogy,sans-serif}
 #mindBoard .found{background:#d4fce7;border-color:#21ad7a;box-shadow:0 4px #14835d;opacity:1}
 @media(prefers-reduced-motion:no-preference){#mindBoard .open{animation:mindFlip .18s ease-out}@keyframes mindFlip{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}}
 </style></head><body>
