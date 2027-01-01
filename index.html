@@ -29,7 +29,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 .in{max-width:1080px;margin:auto;padding-inline:16px}
 .top{display:grid;max-width:none;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:center;padding-top:16px}.top h1{font-size:clamp(28px,6vw,44px)}.top .lvbox{grid-column:1/-1}
 #tally em{position:absolute;right:-6px;top:-21px;background:var(--red);color:#fff;font:700 17px/1 Paperlogy,sans-serif;border-radius:20px;padding:5px 10px;animation:plus .5s .3s cubic-bezier(.3,1.8,.5,1) both}@keyframes plus{from{transform:scale(0)}}@media(prefers-reduced-motion:reduce){#tally em{animation:none}}
-.gtab{display:flex;flex-wrap:wrap;gap:8px}.gtab button{flex:1;padding:8px;background:#efeaf6;box-shadow:none;border-radius:12px;white-space:nowrap}.gtab [aria-pressed=true]{background:var(--red);color:#fff}
+.gtab{display:flex;flex-wrap:wrap;gap:8px}.gtab button{flex:1 1 auto;padding:8px 6px;font-size:clamp(13px,4.2vw,19px);background:#efeaf6;box-shadow:none;border-radius:12px;white-space:nowrap}.gtab [aria-pressed=true]{background:var(--red);color:#fff}
 /* 레벨 칸: 레벨, 칭호, 경험치를 하얀 둥근 칸 하나로 묶는다. 모든 화면이 같은 모양이고 #hud만 작다 */
 .lvbox{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:22px;padding:11px 16px 11px 11px;text-align:left}.lvbox>div{flex:1}.lvn{font-weight:700;font-size:24px;line-height:1;background:#1f6fd6;color:#fff;border-radius:14px;padding:13px 12px;flex:none}
 .lvbox p{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:2px 8px;flex-wrap:wrap;line-height:1.2;font-size:16px}.job{font-weight:700;font-size:19px;white-space:nowrap}.xpt{white-space:nowrap}
