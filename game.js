@@ -299,6 +299,8 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
+  if(screenId==='mini'||screenId==='mind')path.push({view:'mini'});
+  if(screenId==='mind')path.push({view:'mind',source:mind.source});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words'});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i});
@@ -396,6 +398,8 @@ function restoreNav(r){
     if(r.view==='map'&&GRAMMARS[r.group]){
       G=r.group;map(r.p);return
     }
+    if(r.view==='mini')return miniList();
+    if(r.view==='mind')return mindStart(r.source);
     if(r.view==='wordLevels')return wordLevels();
     if(r.view==='words')return wordMenu();
     if(r.view==='wordFight')return wordStart(r.topic);
@@ -435,7 +439,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mind','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -445,6 +449,7 @@ function front(){reset();page('front');hud();tally();
   {const m=ms();$('mgo').className='tile'+(m.box?' new':'');$('mgt').textContent=m.box?'선물 왔어요':`미션 ${m.ok.length}/${MISSION.length}`;$('mgo').setAttribute('aria-label',m.box?'오늘의 미션, 특별 선물이 왔어요':`오늘의 미션, 세 개 중 ${m.ok.length}개 끝냄`)}
   $('rgo').hidden=!W;$('stgo').disabled=!W;$('rgn').textContent=purse().toLocaleString();$('stgo').setAttribute('aria-label',`모은 별 ${purse()}개, 토니 방 가기`);
   $('book').setAttribute('aria-label',`스티커북, ${ALL}장 중 ${stk().length}장`);$('bki').innerHTML=sticker(54,3);
+  $('miniGo').onclick=miniList;
   $('hgo').querySelector('.pic').innerHTML=portrait(0,hat(),1);$('wordGo').querySelector('.pic').innerHTML=sticker(0,2);
   if(W)$('rgo').querySelector('.pic').innerHTML=roomImage(ROOM.find(i=>i.id==='bed'))}
 /* ---- 분장실 ---- 모자를 누르면 바로 쓰고, 다시 누르면 벗는다 */
@@ -566,7 +571,7 @@ $('gmr').onclick=()=>{panelKind='talk';talk()};
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
 
 // 그림 단어 배틀. 단어별로 틀린 기록과 아직 만나지 않은 그림을 우선한다.
-const WORD_GOAL=7,WORD_HEARTS=7;
+const WORD_GOAL=7,WORD_HEARTS=10;
 const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolbag 📏ruler ✂️scissors 🌍globe 🕒clock 🔔bell 🏫school 📓notebook 📎paperclip 📌pin/pushpin 🖍️crayon 📐triangle/set_square 🔍magnifying_glass 🖌️paintbrush/brush 📝note 📅calendar 📄paper
 과일과 채소|1|🍎apple 🍌banana 🍇grapes/grape 🍓strawberry 🍊orange 🍉watermelon 🍋lemon 🍑peach 🍍pineapple 🥝kiwi/kiwifruit 🍒cherries/cherry 🥭mango 🍐pear 🍅tomato 🥕carrot 🌽corn 🥦broccoli 🥒cucumber 🍆eggplant 🥔potato
 동물 친구들|2|🐶dog/puppy 🐱cat/kitten 🐰rabbit/bunny 🐻bear 🐼panda 🦁lion 🐯tiger 🐵monkey 🐘elephant 🦒giraffe 🐮cow 🐷pig 🐴horse 🐑sheep 🐭mouse 🦊fox 🐸frog 🐔chicken 🦆duck 🐧penguin
@@ -590,6 +595,79 @@ const topics=`학교|0|📘book ✏️pencil 🖊️pen 🎒backpack/bag/schoolb
   });
   return {name,scene:+scene,words}
 });
+
+// 미니게임 1. 열려 있는 스테이지의 대사에서 그림으로 표현할 수 있는 단어를 찾는다.
+const mindPics=new Map();
+for(const t of topics)for(const w of t.words)mindPics.set(w.label.toLowerCase(),w.pic);
+for(const pair of `ball⚽ bird🐦 birds🐦 zebra🦓 zebras🦓 tickets🎟️ stones🪨 shoes👟 melon🍈 parrot🦜 nuts🥜 juice🧃 blue🟦 green🟩 red🟥 yellow🟨 white⬜ brown🟫 water💧 pumpkin🎃 suitcase🧳 bags👜 slippers🩴 boots🥾 butter🧈 soup🍲 salt🧂 onions🧅 lettuce🥬 camel🐫 camels🐫 ghost👻 teeth🦷 hands🙌 sand🏖️ jumping🤸 dancing💃 sleeping😴 king🤴 skiing⛷️ rock🪨 flowers🌷 dragon🐉 trash🗑️ bottle🍼 helmet🪖 cold🥶 pepper🌶️ sweater🧥`.split(' ')){
+  const [,key,pic]=pair.match(/^([a-z]+)(.+)$/);mindPics.set(key,pic)
+}
+function mindPool(k){
+  const result=[],pics=new Set();
+  for(const ep of EP.slice(k*6,k*6+6))for(const [,line] of ep.lines){
+    for(const word of line.toLowerCase().match(/[a-z']+/g)||[]){
+      const pic=mindPics.get(word)||mindPics.get(word.replace(/ies$/,'y').replace(/s$/,''));
+      if(pic&&!pics.has(pic)){pics.add(pic);result.push({label:word,pic})}
+    }
+  }
+  return result
+}
+function mindShuffle(items){
+  const a=items.slice();
+  for(let j=a.length-1;j>0;j--){const i=Math.floor(Math.random()*(j+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a
+}
+let mind=null;
+function miniList(){
+  reset();W?.stop();mind=null;page('mini');
+  $('miniHome').onclick=front;
+  $('miniFirst').onclick=()=>mindStart('g'+GRAMMARS[G].ids[frontier(G)])
+}
+function mindStart(source){
+  reset();W?.stop();
+  const groups=GRAMMARS.map(g=>g.ids.filter(stageOpen).map(k=>({id:'g'+k,name:full(k),words:mindPool(k)})));
+  groups.push(topics.map((t,i)=>({id:'w'+i,name:t.name,words:t.words})));
+  const list=groups.flat().filter(x=>x.words.length>=8);
+  const current=list.find(x=>x.id===source)||list[0];
+  const m=mind={source:current.id,first:null,pairs:0,turns:0,locked:false,token:run};
+  page('mind');
+  $('mindSel').innerHTML=groups.map((a,i)=>`<optgroup label="${GRAMMARS[i]?.name||'단어 배틀 · 레벨 1'}">${a.filter(x=>x.words.length>=8).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</optgroup>`).join('');
+  $('mindSel').value=m.source;$('mindSel').onchange=e=>mindStart(e.target.value);
+  $('mindBack').onclick=miniList;$('mindAgain').onclick=()=>mindStart(m.source);
+  $('mindMsg').textContent='그림과 영어 단어를 한 쌍씩 찾아요!';
+  $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
+  m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
+  $('mindBoard').innerHTML=m.cards.map((_,i)=>`<button aria-label="${i+1}번 카드" class="mindCard">?</button>`).join('');
+  [...$('mindBoard').children].forEach((button,i)=>{m.cards[i].button=button;button.onclick=()=>mindFlip(m,m.cards[i],i)})
+}
+function mindClose(c){
+  const el=c.button;el.className='mindCard';el.textContent='?';el.setAttribute('aria-label',c.back)
+}
+async function mindFlip(m,c,i){
+  if(m!==mind||run!==m.token||m.locked||c.matched||m.first===c)return;
+  const el=c.button;
+  c.back=(i+1)+'번 카드';el.textContent=c.face;el.setAttribute('aria-label',c.face);
+  el.className='mindCard open '+(c.picture?'symbol':'english');
+  if(!c.picture){
+    let size=Math.min(22,Math.max(14,Math.floor(el.clientWidth*.25)));
+    el.style.setProperty('--wordSize',size+'px');
+    while(size>11&&el.scrollWidth>el.clientWidth)el.style.setProperty('--wordSize',--size+'px')
+  }
+  if(!m.first){m.first=c;tone(520,0,.1);$('mindMsg').textContent='짝이 되는 카드를 찾아요!';return}
+  const a=m.first;m.first=null;m.turns++;
+  if(a.word===c.word){
+    for(const x of [a,c]){x.matched=true;x.button.disabled=true;x.button.classList.add('found')}
+    m.pairs++;$('mindCount').textContent=m.pairs+' / 8';
+    if(m.pairs===8){
+      fan();$('mindMsg').textContent='🎉 '+m.turns+'번 만에 8쌍 완성!';$('mindAgain').textContent='한 판 더'
+    }else{ding();$('mindMsg').textContent='정답! '+c.word}
+  }else{
+    m.locked=true;$('mindMsg').textContent='위치를 기억해 봐요!';tone(290,0,.15);
+    await sleep(1050);if(m!==mind||run!==m.token)return;
+    mindClose(a);mindClose(c);m.locked=false;$('mindMsg').textContent='다시 두 장을 골라요!'
+  }
+}
+
 const wbStats=()=>P.words??={wins:{},miss:{},seen:{},stars:0};
 let battle=null;
 function wordLevels(){

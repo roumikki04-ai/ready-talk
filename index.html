@@ -242,7 +242,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #wordFight{background:var(--sun)}
 .wbHud{background:#453665;font-size:clamp(14px,4vw,19px);padding:6px 12px}
 #wbLife{color:#ff8297;letter-spacing:1px;white-space:nowrap;font-family:Arial,sans-serif}
-@media(max-width:380px){.wbHud{padding-inline:7px;gap:3px;font-size:13px}#wbLife{letter-spacing:0}}
+@media(max-width:380px){.wbHud{padding-inline:7px;gap:3px;font-size:13px}#wbLife{letter-spacing:0;font-size:min(13px,3.6vw)}}
 .wbArena{position:relative;background:#a9dfff}
 #wbScene{position:relative;height:clamp(148px, min(55vw,31dvh),350px);max-width:820px;margin:auto;overflow:hidden}
 #wbScene canvas{display:block;width:100%;height:100%}
@@ -265,6 +265,26 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #wbLevels small{font-size:15px}
 #wbLevels #wbFirst{background:#5930a4;color:white;box-shadow:0 5px #341960}
 #wbFirst b{color:#ffde58}
+
+#miniGo{background:#24bfa2}
+#mini,#mind{background:#fff2c8;min-height:100dvh;text-align:center}
+#miniList,#mindBoard{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 10px}
+#miniList{padding-bottom:14px}
+#miniList button{background:#edeaf5;color:#615975;opacity:1;box-shadow:0 5px #ccc4d8;padding:8px 4px;min-height:clamp(78px,14dvh,108px)}
+#miniList b{display:block;font:400 clamp(20px,5vw,26px)/1.4 "Black Han Sans",sans-serif}
+#miniList small{font-size:14px}
+#miniList #miniFirst{background:#097c70;color:white;box-shadow:0 5px #095555}
+#miniFirst b{color:#ffed87}
+#mindWrap{width:min(100%,560px,calc(100dvh - 180px));min-width:min(100%,320px);margin:auto;padding:12px 10px 20px}
+#mindSel{width:100%;font:700 16px Paperlogy,sans-serif;padding:9px;color:var(--ink);border:2px solid #ddac42;border-radius:12px;background:white}
+#mindMsg{font-size:clamp(14px,4vw,19px);margin:10px 0}
+#mindBoard{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-bottom:20px}
+#mindBoard button{aspect-ratio:1/1.08;border-radius:15%;padding:2px;min-height:0;box-shadow:0 4px #39236c;border:3px solid white;background:repeating-linear-gradient(135deg,#643bb2 0 9px,#7048be 9px 18px);color:#ffdc68;font:400 clamp(30px,10vw,54px) "Black Han Sans",sans-serif;touch-action:manipulation}
+#mindBoard .open{background:white;color:var(--ink);border-color:#ffb01c;box-shadow:0 4px #d68e14}
+#mindBoard .symbol{font:clamp(30px,min(11vw,7dvh),62px)/1.15 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
+#mindBoard .english{font:700 var(--wordSize,15px)/1.25 Paperlogy,sans-serif;word-break:normal}
+#mindBoard .found{background:#d4fce7;border-color:#21ad7a;box-shadow:0 4px #14835d;opacity:1}
+@media(prefers-reduced-motion:no-preference){#mindBoard .open{animation:mindFlip .18s ease-out}@keyframes mindFlip{from{transform:rotateY(80deg)}to{transform:rotateY(0)}}}
 </style></head><body>
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
@@ -282,6 +302,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
   <div id="fr" class="fcol">
     <button id="rgo" class="tile"><span class="pic"></span><b>토니 방</b></button>
     <button id="wordGo" class="tile"><span class="pic"></span><b>단어 배틀</b></button>
+    <button id="miniGo" class="tile"><span class="pic emo" aria-hidden="true">🧩</span><b>미니게임</b></button>
   </div>
   <div id="fin">
     <section id="tally" aria-label="지금까지 받은 판정"></section>
@@ -315,6 +336,30 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
     <button id="nxt" class="go">다음</button><button id="swi">카드로 하기</button></div>
   </section>
 </main>
+<main id="mini" hidden>
+  <div class="wbTop"><button id="miniHome">처음으로</button><h1>미니게임</h1><span aria-hidden="true">🧩</span></div>
+  <section class="wbWrap"><div id="miniList">
+    <button id="miniFirst"><b>1. 마인드맵</b><small>그림과 단어 짝 찾기</small></button>
+    <button disabled><b>2번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>3번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>4번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>5번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>6번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>7번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>8번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>9번</b><small>🔒 준비 중</small></button>
+    <button disabled><b>10번</b><small>🔒 준비 중</small></button>
+  </div></section>
+</main>
+<main id="mind" hidden>
+  <div class="wbTop"><button id="mindBack">뒤로</button><h1>마인드맵</h1><b id="mindCount"></b></div>
+  <section id="mindWrap">
+    <select id="mindSel" aria-label="스테이지 또는 단어 주제 고르기"></select>
+    <p id="mindMsg" role="status"></p>
+    <div id="mindBoard"></div>
+    <button id="mindAgain" class="go">다시 섞기</button>
+  </section>
+</main>
 <main id="wordLevels" hidden>
   <div class="wbTop"><button id="wbHome">처음으로</button><h1>Word Battle</h1><b id="wbWallet"></b></div>
   <section class="wbWrap"><h2>레벨을 골라요!</h2>
@@ -346,5 +391,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=grammar-talk-1"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=mind-1"></script>
 </body></html>
