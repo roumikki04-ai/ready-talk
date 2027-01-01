@@ -952,7 +952,7 @@ function tower(el,{hat=null,land=0,at,room:pad,knock}){calmDown();
   const HAZE=new T.MeshPhongMaterial({color:new T.Color('#fff1d8').convertSRGBToLinear(),transparent:true,opacity:.55,depthWrite:false}),bits=[],pop=(x,y,z,n,cs,sz,up,sp,d=.7)=>{if(calm)return;for(let i=0;i<(few?n>>1:n);i++){const a=i*PI*2/n+.3,m=rb(s,x,y,z,sz,sz,sz,cs[i%cs.length],sz*.35);m.castShadow=false;bits.push({m,x:Math.cos(a)*sp*(.7+i%3*.25),y:up*(.6+i%4*.25),z:Math.sin(a)*sp*.6,t:0,d:d*(.8+i%3*.2),s:0})}},
     dust=(p,w=2.3)=>{if(calm)return;for(let i=0;i<(few?5:12);i++){const e=i%2?1:-1,m=ball(s,p.x+e*w*(.5+i%5*.11),p.y,p.z+.6+i%3*.4,.11+i%3*.05,HAZE);m.castShadow=false;bits.push({m,x:e*(1+i%4*.5),y:.5+i%3*.3,z:.6,t:0,d:.55,s:1})}},CONF=['#ffe93d','#ff8ad0','#7ee0ff','#ffffff','#8ef08a'];
   let cards=[],pt=0,A=0,Av=0,slip=0,misses=0,q=0,qv=0,fy=2.6,zoom=7.3,cheer=0,fly=null,bodies=null,topple=null,won=null,star=null,size='',ready=false,lift=0,Z={},acc=0,bodyEnd=null;
-  const v=V(),v2=V(),tn=Math.tan(14*PI/180),PITCH=.17,LEAN=[0,.07,.15,.25];
+  const v=V(),v2=V(),tn=Math.tan(14*PI/180),PITCH=.17,LEAN=[0,.1,.22,.28];
   // n번째 층의 자리: 아래층부터 조금씩 더 기울여 쌓는다
   const spot=n=>{let x=0,y=0,a=0;const N=Math.max(lay.length,1),H=PH*(1-q);for(let i=0;i<=n;i++){const l=lay[i],r=l?l.r:0;a=A*Math.pow(i/N,.8);x-=Math.sin(a)*H;y+=Math.cos(a)*H;if(i===n)return{x:x+Math.sin(a)*H/2-(i?slip*(.07*i/N+r*.13):0)+r*.05,y:y-Math.cos(a)*H/2,a:a+(i?slip*r*.012:0),yaw:r*(.05+slip*.035)}}};
   const topY=()=>lay.length*PH;

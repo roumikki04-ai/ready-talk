@@ -1341,7 +1341,7 @@ function towerProgress(r){
   $('twMeter').innerHTML=Array.from({length:7},(_,i)=>i<r.n?'<i class="lit"></i>':'<i></i>').join('')
 }
 function towerHint(r){
-  return ['뜻이 같은 영어 블록을 뽑아요!','살짝 흔들려요! · 실수 1/4','탑이 기울었어요! · 실수 2/4','한 번 더 틀리면 무너져요!'][r.misses]
+  return ['뜻이 같은 영어 블록을 뽑아요!','탑이 흔들려요! · 실수 1/3','한 번 더 틀리면 무너져요!'][r.misses]
 }
 function towerAsk(r){
   const q=r.deck[r.n];r.busy=false;towerProgress(r);
@@ -1372,14 +1372,14 @@ async function towerPull(r,q,b,i){
     if(r.n<7)return towerAsk(r);
     $('twNote').textContent='7층까지 다 쌓았어요!';fan();
     await r.scene.win();if(!towerLive(r))return
-  }else if(++r.misses<4){
+  }else if(++r.misses<3){
     $('twNote').textContent=towerHint(r);b.dataset.missed='1';
     tone(205,0,.18,.06);tone(155,.14,.23,.06);
     await r.scene.miss(i,r.misses);if(!towerLive(r))return;
     blocks.forEach(x=>x.disabled=!!x.dataset.missed);
     r.busy=false;return
   }else{
-    $('twNote').textContent='네 번째 실수! 탑이 무너져요!';
+    $('twNote').textContent='세 번째 실수! 탑이 무너져요!';
     [230,175,110,65].forEach((v,j)=>tone(v,.13+j*.135,.24,.1,'triangle'));
     await r.scene.fall(i);if(!towerLive(r))return
   }
