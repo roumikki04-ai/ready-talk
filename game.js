@@ -1281,7 +1281,7 @@ function towerStart(id){
   const k=Number(id.slice(1));
   if(!GRAMMARS.some(g=>g.ids.includes(k))||!stageOpen(k))return towerPick();
   reset();W?.stop();towerLast=id;
-  const r=tower={id,deck:towerDeck(k),n:0,token:run,busy:false};
+  const r=tower={id,deck:towerDeck(k),misses:0,n:0,token:run,busy:false};
   page('towerRun');$('twName').textContent=full(k);$('twExit').onclick=towerPick;
   $('twStack').innerHTML='';for(let i=0;i<3;i++)towerLayer(i);
   $('twHear').onclick=()=>towerRead(r);towerAsk(r)
@@ -1294,18 +1294,29 @@ function towerRead(r){
     u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)
   }catch{$('twNote').textContent='위 문장과 뜻이 같은 블록을 뽑아요!'}
 }
+// 오답이 쌓일수록 위층이 더 기울고, 층마다 엇갈려 밀린다.
+function towerTilt(layer,i,m){
+  if(!m)return;
+  const side=i%2?1:-1;
+  const shift=i===0?0:m*(Math.min(i,7)*.95+side*3.4);
+  const angle=i===0?0:m*(Math.min(i,4)*.62+side*.75);
+  layer.style.transform='translateX('+shift+'%) rotate('+angle+'deg)'
+}
 function towerLayer(i,color=i%3){
   const layer=document.createElement('div');layer.className='twLayer twC'+color;
   layer.innerHTML=i%2?'<i></i><i></i><i></i>':'<i></i>';
-  $('twStack').append(layer);return layer
+  towerTilt(layer,i,tower.misses);$('twStack').append(layer);return layer
 }
 function towerProgress(r){
   $('twCount').textContent=r.n+' / 7';
   $('twMeter').innerHTML=Array.from({length:7},(_,i)=>i<r.n?'<i class="lit"></i>':'<i></i>').join('')
 }
+function towerHint(r){
+  return ['뜻이 같은 영어 블록을 뽑아요!','살짝 흔들려요! · 실수 1/4','탑이 기울었어요! · 실수 2/4','한 번 더 틀리면 무너져요!'][r.misses]
+}
 function towerAsk(r){
   const q=r.deck[r.n];r.busy=false;towerProgress(r);
-  $('twKo').textContent=q.ko;$('twNote').textContent='뜻이 같은 영어 블록을 뽑아요!';
+  $('twKo').textContent=q.ko;$('twNote').textContent=towerHint(r);
   $('twAnswers').replaceChildren();
   q.choices.forEach((en,i)=>{
     const b=document.createElement('button');b.lang='en';b.className='twC'+i;b.textContent=en;
@@ -1314,7 +1325,7 @@ function towerAsk(r){
   towerRead(r)
 }
 async function towerPull(r,q,b,i){
-  if(!towerLive(r)||r.busy||r.deck[r.n]!==q)return;
+  if(!towerLive(r)||r.busy||b.disabled||r.deck[r.n]!==q)return;
   r.busy=true;hush();
   const blocks=[...$('twAnswers').children];
   blocks.forEach(x=>x.disabled=true);
@@ -1336,8 +1347,19 @@ async function towerPull(r,q,b,i){
     await sleep(350);if(!towerLive(r))return;
     if(r.n<7)return towerAsk(r);
     fan()
+  }else if(++r.misses<4){
+    $('twNote').textContent=towerHint(r);
+    b.dataset.missed='1';
+    move(b,[{transform:'none'},{transform:'translateX(-6%) rotate(-2deg)'},{transform:'none',opacity:.42}],350);
+    const stack=$('twStack');
+    [...stack.children].forEach((layer,j)=>towerTilt(layer,j,r.misses));
+    if(!short)stack.animate?.([{transform:'none'},{transform:'translateX(-2%) rotate(-2deg)'},{transform:'translateX(2%) rotate(2deg)'},{transform:'none'}],{duration:500});
+    tone(205,0,.18);tone(155,.14,.23);
+    await sleep(short?150:530);if(!towerLive(r))return;
+    blocks.forEach(x=>x.disabled=!!x.dataset.missed);
+    r.busy=false;return
   }else{
-    $('twNote').textContent='앗! 탑이 무너져요!';
+    $('twNote').textContent='네 번째 실수! 탑이 무너져요!';
     move(b,[{transform:'none'},{transform:'translate(65%,25%) rotate(14deg)',opacity:0}],400);
     [...$('twStack').querySelectorAll('i'),...blocks.filter(x=>x!==b)].forEach((el,j)=>{
       const dir=j%2?1:-1,drop=window.innerHeight-el.getBoundingClientRect().top+100;
