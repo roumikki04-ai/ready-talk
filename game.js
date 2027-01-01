@@ -634,7 +634,7 @@ function mindStart(source){
   $('mindSel').innerHTML=groups.map((a,i)=>`<optgroup label="${GRAMMARS[i]?.name||'단어 배틀 · 레벨 1'}">${a.filter(x=>x.words.length>=8).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}</optgroup>`).join('');
   $('mindSel').value=m.source;$('mindSel').onchange=e=>mindStart(e.target.value);
   $('mindBack').onclick=miniList;$('mindAgain').onclick=()=>mindStart(m.source);
-  $('mindMsg').textContent='그림과 영어 단어를 한 쌍씩 찾아요!';
+  $('mindMsg').textContent='카드를 눌러 발음을 듣고 짝을 찾아요!';
   $('mindAgain').textContent='다시 섞기';$('mindCount').textContent='0 / 8';
   m.cards=mindShuffle(mindShuffle(current.words).slice(0,8).flatMap(w=>[w.pic,w.label].map((face,i)=>({face,word:w.label,picture:!i}))));
   $('mindBoard').innerHTML=m.cards.map((_,i)=>`<button aria-label="${i+1}번 카드" class="mindCard">?</button>`).join('');
@@ -643,8 +643,24 @@ function mindStart(source){
 function mindClose(c){
   const el=c.button;el.className='mindCard';el.textContent='?';el.setAttribute('aria-label',c.back)
 }
+function mindSay(m,word){
+  const seq=m.voice=(m.voice||0)+1;
+  const unavailable=()=>{
+    if(m===mind&&m.token===run&&m.voice===seq)toast('기기의 영어 음성 설정을 확인해 주세요')
+  };
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(word);
+    u.lang='en-US';u.rate=.85;
+    u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))unavailable()};
+    speechSynthesis.speak(u)
+  }catch{unavailable()}
+}
 async function mindFlip(m,c,i){
-  if(m!==mind||run!==m.token||m.locked||c.matched||m.first===c)return;
+  if(m!==mind||run!==m.token)return;
+  if(c.matched||m.first===c){mindSay(m,c.word);return}
+  if(m.locked)return;
+  mindSay(m,c.word);
   const el=c.button;
   c.back=(i+1)+'번 카드';el.textContent=c.face;el.setAttribute('aria-label',c.face);
   el.className='mindCard open '+(c.picture?'symbol':'english');
@@ -653,10 +669,10 @@ async function mindFlip(m,c,i){
     el.style.setProperty('--wordSize',size+'px');
     while(size>11&&el.scrollWidth>el.clientWidth)el.style.setProperty('--wordSize',--size+'px')
   }
-  if(!m.first){m.first=c;tone(520,0,.1);$('mindMsg').textContent='짝이 되는 카드를 찾아요!';return}
+  if(!m.first){m.first=c;$('mindMsg').textContent='짝이 되는 카드를 찾아요!';return}
   const a=m.first;m.first=null;m.turns++;
   if(a.word===c.word){
-    for(const x of [a,c]){x.matched=true;x.button.disabled=true;x.button.classList.add('found')}
+    for(const x of [a,c]){x.matched=true;x.button.setAttribute('aria-label',x.word+' 발음 다시 듣기');x.button.classList.add('found')}
     m.pairs++;$('mindCount').textContent=m.pairs+' / 8';
     if(m.pairs===8){
       fan();$('mindMsg').textContent='🎉 '+m.turns+'번 만에 8쌍 완성!';$('mindAgain').textContent='한 판 더'
