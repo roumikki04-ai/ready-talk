@@ -198,7 +198,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
    무대 그림은 화면 전체에 깔리고, world.js 가 #fsc 의 아래 padding(--dock)만큼 인물을 위로 올린다 */
 #front{--dock:calc(268px + env(safe-area-inset-bottom,0px));--col:78px;position:relative;height:100dvh;min-height:620px;overflow:hidden;background:#64cd52}
 #fsc{position:absolute;inset:0;padding-bottom:var(--dock)}#fsc>*{position:absolute;inset:0;width:100%;height:100%}#fsc>svg{height:calc(100% - var(--dock))}
-#front h1{position:absolute;top:82px;inset-inline:0;line-height:0;pointer-events:none}#front h1 img{width:min(100vw - 2*var(--col) - 36px,38vh,460px);height:auto;margin:auto;display:block}
+#front h1{position:absolute;top:82px;inset-inline:0;line-height:0;pointer-events:none}#front h1 img{width:min(100vw - 2*var(--col) - 36px,26vh,380px,max(70vh - 320px,116px));height:auto;margin:auto;display:block}
 #ftop{position:absolute;z-index:1;top:10px;left:calc(var(--col) + 18px);right:10px;display:flex;justify-content:space-between;gap:8px}
 #ftop .lvbox{flex:0 1 300px;min-height:60px;padding:6px 12px 6px 7px;gap:9px;border-radius:18px;box-shadow:0 4px 0 #2b234033}#ftop .lvn{font-size:18px;padding:13px 8px;border-radius:12px}#ftop p{margin-bottom:4px;font-size:14px;line-height:1.15;gap:0 8px}#ftop .job{font-size:16px}#ftop .xpb{height:9px}
 #stgo{flex:none;display:flex;align-items:center;gap:5px;min-height:60px;padding:6px 12px 6px 9px;border-radius:18px;box-shadow:0 4px 0 #2b234033;font-size:21px}#stgo i{font:30px/1 sans-serif;color:#ffb400;-webkit-text-stroke:1px #b97900}#stgo:disabled{opacity:1}
@@ -218,7 +218,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #gos button{min-height:62px;padding:6px 2px;border-radius:0;background:none;box-shadow:none;color:#fff;transform:none}#gos b{display:block;font-size:clamp(14px,4.3vw,22px);line-height:1.1}#gos small{font-size:14px;line-height:1.2}#gos button:disabled{opacity:1;color:#c3b9d8}
 #gos [aria-pressed=true]{min-height:76px;margin-top:-10px;border:4px solid #fff;border-bottom:0;border-radius:20px 20px 0 0;background:var(--sun);color:var(--ink)}
 @media(max-width:420px){#ftop .xpw{display:none}#ftop p{font-size:13px}#ftop .lvn{font-size:16px;padding-inline:7px}#ftop .lvbox{gap:7px;padding-right:9px}#stgo{font-size:18px;gap:3px;padding-inline:7px 9px}#stgo i{font-size:24px}}
-@media(min-width:700px) and (orientation:landscape){#front h1{top:10px}#front h1 img{width:min(30vh,300px)}}
+@media(min-width:700px) and (orientation:landscape){#front h1{top:10px}#front h1 img{width:clamp(120px,21vh,220px)}}
+@media(min-width:700px) and (max-width:1000px) and (orientation:landscape){#ftop .lvbox{max-width:calc(50vw - 170px)}}
 @media(max-width:350px){#front{--col:70px}#ftop .xpt{display:none}#ftop .lvbox{gap:6px;padding-right:8px}#ftop .lvn{font-size:16px;padding-inline:6px}}
 /* 문법 설명: 레벨 칸 아래 단추(#gmr)와 말풍선 대화 창(.gt). 내용은 grammar-talk.js */
 #gmr{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:66px;padding:5px 16px 5px 11px;border-radius:22px;background:var(--sun);text-align:left}#gmr>span:nth-child(2){flex:1}#gmr b{display:block;font-size:21px;line-height:1.2}#gmr small{display:block;font-size:15px;line-height:1.25}
@@ -354,7 +355,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="backNotice" role="status" hidden>한 번 더 누르면 게임을 나가요</div>
 <main id="front">
   <div id="fsc" aria-hidden="true"></div>
-  <h1><img src="title.webp" width="1240" height="537" alt="토니의 레디 토크"></h1>
+  <h1><img src="title.webp" width="1000" height="944" alt="그래머 and 토크!"></h1>
   <div id="ftop">
     <div class="lvbox"><b class="lvn"></b><div><p><span class="job"></span><span class="xpt"></span></p><div class="xpb"><i></i></div></div></div>
     <button id="stgo"><i aria-hidden="true">★</i><b id="rgn"></b></button>
