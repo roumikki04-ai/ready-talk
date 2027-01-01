@@ -91,6 +91,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 #rpn{display:flex;flex-direction:column;min-height:0;background:#fff;padding:10px 12px 0;gap:10px}#rtb{display:flex;gap:6px}#rtb button{flex:1 1 auto;padding:4px 6px;font-size:17px;background:#efeaf6;box-shadow:none;border-radius:12px;white-space:nowrap}#rtb [aria-pressed=true]{background:var(--red);color:#fff}
 #rit{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;grid-auto-rows:max-content;align-content:start;padding:3px 3px 16px}#rit button{display:grid;justify-items:center;align-content:start;gap:4px;padding:6px 4px 9px;background:#f1f7ff;box-shadow:none;border:3px solid #d5e4fa;border-radius:16px}#rit button.on{border-color:#2fae5f;background:#e9f9ef}#rit img{width:78px;height:78px;border-radius:12px}#rit b{font-weight:700;font-size:16px;line-height:1.15;min-height:19px}#rit span{font-size:16px;line-height:1.1}.pr{background:var(--ink);color:var(--sun);border-radius:10px;padding:4px 10px}.pr.no{background:#e4deee;color:#5c5270}.in_{color:var(--ok);padding:4px}.ok_{background:var(--red);color:#fff;border-radius:10px;padding:4px 14px}
 @media(min-width:820px),(orientation:landscape) and (min-width:640px){#rbody{grid-template:minmax(0,1fr) auto/minmax(0,1fr) min(42%,390px)}#rpn{grid-column:2;grid-row:1/3}}
+/* 펫 진화 */
+#revo{background:#7a3fb5;color:#fff;box-shadow:0 4px 0 #4f277b;white-space:nowrap}#revo span{color:var(--sun)}
+.evd{display:flex;gap:4px;height:12px;align-items:center}.evd u{width:10px;height:10px;border-radius:3px;background:#d3cade}.evd .on{background:#7a3fb5}
+@media(max-width:520px){#rtl:has(#revo:not([hidden])) #rtx{flex-basis:100%}#rtl:has(#revo:not([hidden])) button{flex:1 1 auto}}
+#card div.evb img{width:min(190px,46vw);height:auto;aspect-ratio:1}
+.evr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.evr div{background:#f1f7ff;border:3px solid #d5e4fa;border-radius:12px;padding:3px 0 5px;min-width:0}#card .evr div img{width:100%;height:auto;aspect-ratio:1;display:block}.evr small{font-size:14px;line-height:1.1;display:block}.evr .now{border-color:#7a3fb5;background:#f2ecfa}#card .evr .no img{filter:brightness(0);opacity:.28}
 /* 콤보와 피버 */
 #cbo{display:flex;align-items:center;gap:10px;background:#4a3f66;color:#fff;padding:5px 12px;font-size:15px;line-height:1.1}#cbo b{font-weight:700;font-size:18px;color:var(--sun);white-space:nowrap}#cbt{white-space:nowrap}#cbg{flex:1;display:flex;gap:5px}#cbg i{flex:1;height:13px;border-radius:5px;background:#2b2340}#cbg .on{background:#ff8a2e;box-shadow:inset 0 3px 0 #ffc07a}
 .fev #cbo{background:linear-gradient(90deg,#b3281a,#8f3fb0,#1f5fb5,#8f3fb0,#b3281a) 0/200% 100%;animation:rb_ 3s linear infinite}@keyframes rb_{to{background-position:-200% 0}}.fev #cbg .on{background:#ffe93d;box-shadow:0 0 8px #ffe93d}
@@ -449,12 +455,12 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
   <div id="rbody"><div id="roomTrack"><div id="rsc"></div>
     <button id="spacePrev" class="roomDir" type="button" aria-label="이전 공간"><span aria-hidden="true"></span></button>
     <button id="spaceNext" class="roomDir" type="button" aria-label="다음 공간"><span aria-hidden="true"></span></button></div>
-  <div id="rtl"><p id="rtx" aria-live="polite"></p><button id="ract" hidden>앉기</button><button id="rsy">듣기</button><button id="rtn">돌리기</button><button id="rof">치우기</button></div>
+  <div id="rtl"><p id="rtx" aria-live="polite"></p><button id="ract" hidden>앉기</button><button id="revo" hidden>진화</button><button id="rsy">듣기</button><button id="rtn">돌리기</button><button id="rof">치우기</button></div>
   <section id="rpn" aria-label="가구와 펫"><div id="rtb"></div><button type="button" id="defaultSpace" hidden>기본 배경으로 되돌리기</button><div id="rit"></div></section></div>
 </main>
 <div id="tenPrize" role="status" aria-live="polite" hidden></div>
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=deal-2"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=evo-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=evo-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=evo-1"></script>
 </body></html>

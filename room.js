@@ -68,3 +68,13 @@ const ROOM=[
  ['cloud','b','구름 바닥','This is my cloud floor!',20],
 ].map(([id,k,n,s,c,x,z,r=0,size=0])=>({id,k,n,s,c,x,z,r,size}));
 const ROOMTAB=[['f','가구','fr'],['w','벽','w'],['t','장난감','t'],['p','펫','p'],['a','벽지·바닥','ab'],['k','주방','k'],['y','마당','y']];
+// 펫 진화. 처음 데려온 모습이 1단계이고, 한 단계에 별 EVOCOST 개를 써서 5단계까지 자란다. [한국어 이름, 영어 문장] 2~5단계. 그림은 world.js 의 SKIN, GEAR
+const EVOCOST=10,PETEVO={
+ hamster:[['해바라기 햄스터','My hamster has a flower!'],['탐험가 햄스터','My hamster is an explorer!'],['기사 햄스터','My hamster is a knight!'],['황금 임금님 햄스터','My hamster is a king!']],
+ turtle:[['꽃 거북이','My turtle has three flowers!'],['숲 거북이','My turtle has a tree!'],['수정 거북이','My turtle has crystals!'],['하늘성 거북이','My turtle has a castle!']],
+ rabbit:[['당근 토끼','My rabbit has a carrot!'],['마술사 토끼','My rabbit is a magician!'],['달토끼','My rabbit is from the moon!'],['달의 여왕 토끼','My rabbit is a queen!']],
+ puppy:[['스카프 강아지','My puppy has a red scarf!'],['슈퍼 강아지','My puppy is a superhero!'],['번개 강아지','My puppy is so fast!'],['하늘 왕 강아지','My puppy can fly!']],
+ kitten:[['방울 고양이','My kitten has a bell!'],['마법사 고양이','My kitten is a wizard!'],['불꽃 호랑이','My kitten is a tiger!'],['황금 사자 왕','My kitten is a lion king!']],
+ parrot:[['디제이 앵무새','My parrot likes music!'],['해적 앵무새','My parrot is a pirate!'],['무지개 앵무새','My parrot is a rainbow!'],['불사조','My parrot is a phoenix!']],
+ penguin:[['털모자 펭귄','My penguin has a warm hat!'],['스노보드 펭귄','My penguin can snowboard!'],['얼음 마법사 펭귄','My penguin has ice magic!'],['얼음 황제 펭귄','My penguin is an emperor!']],
+ dino:[['아기 뿔 공룡','My dinosaur has two horns!'],['불꽃 뿔 공룡','My dinosaur is strong!'],['보라 드래곤','My dinosaur has wings!'],['황금 드래곤','My dinosaur is a dragon!']]};
