@@ -819,12 +819,15 @@ function live(a,t){if(calm)return;if(a.pr){a.pr.children[0].rotation.z=Math.sin(
 let raf=0,open=false,last=0;
 function frame(ms){raf=0;if(!on||!on.el.isConnected)return;raf=requestAnimationFrame(frame);if(document.hidden||R.soft&&ms-last<Math.max(40,R.cost*1.6))return;last=ms;const t=ms/1000,{c,el}=on,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;if(w!==on.w||h!==on.h){on.w=w;on.h=h;on.low=parseFloat(getComputedStyle(el).paddingBottom)||0;R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(w,h)}
   if(c.tick){c.tick(t,w,h);return R.render(c.s,c.cam)}
-  aim(w,h,on.low);if(on.spots&&on.at!==w+'x'+h){on.at=w+'x'+h;cam.updateMatrixWorld();const at=(x,y)=>{const v=new T.Vector3(x,y,1.2).project(cam);return[(v.x+1)*w/2,(1-v.y)*h/2]};on.spots(c.p.map(({g})=>{const[a,b]=at(g.position.x-2,5.7),[q,r]=at(g.position.x+2,-.1);return[a,b,q-a,r-b]}))}c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
+  aim(w,h,on.low);if(on.spots&&on.at!==w+'x'+h){on.at=w+'x'+h;cam.updateMatrixWorld();const at=(x,y)=>{const v=new T.Vector3(x,y,1.2).project(cam);return[(v.x+1)*w/2,(1-v.y)*h/2]};on.spots(c.p.map(({g})=>{const[a,b]=at(g.position.x-2,5.7),[q,r]=at(g.position.x+2,-.1);return[a,b,q-a,r-b]}))}c.p.forEach((b,k)=>pose(b,t,document.getElementById('p'+k)?.classList,k));if(on.spots){const g=c.p[0].g.position;c.mark.position.set(g.x,g.y+c.top+(calm?0:Math.sin(t*4)*.1),g.z);c.mark.rotation.y=calm?0:t*2}if(c.f){if(c.f.t0==null)c.f.t0=t;brawl(c,t)}live(c.a,t);const q=c.a.gift;if(q&&!c.a.pr){q.r.visible=open;ease(q.r.position,'y',open?1.15:.5,.12);ease(q.lid.position,'x',open?1.5:0,.15);ease(q.lid.position,'y',open?.1:1.08,.15);ease(q.lid.rotation,'z',open?-.5:0,.15)}R.render(c.s,cam)}
 function still(s,k,w,h,jpg){R.setPixelRatio(1);R.setSize(w,h,false);R.setClearColor(0,0);R.render(s,k);const u=R.domElement.toDataURL(jpg?'image/jpeg':'image/png',.86);if(on)on.w=0;return u}
 const pc={};
 return{
  // 무대를 켠다. el 안에 캔버스를 넣고 움직이기 시작한다
- mount(el,e,hat,spots){calmDown();open=false;el.prepend(R.domElement);on={el,c:build(e,hat,spots&&me),spots,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame)},
+ mount(el,e,hat,spots){calmDown();open=false;el.prepend(R.domElement);on={el,c:build(e,hat,spots&&me),spots,w:0,h:0};const c=on.c;if(c.mark)c.mark.visible=!!spots;
+  // 첫 화면: 주인공 머리(모자) 위에 빨간 역삼각형을 띄운다
+  if(spots){if(!c.mark){c.mark=add(c.s,new T.ConeGeometry(.42,.78,4),new T.MeshBasicMaterial({color:new T.Color('#e8402c').convertSRGBToLinear()}),0,0,0);c.mark.rotation.x=PI;c.mark.castShadow=false}const b=c.p[0];b.g.updateMatrixWorld(true);c.top=new T.Box3().setFromObject(b.h).max.y-b.g.position.y+.75}
+  if(!raf)raf=requestAnimationFrame(frame)},
  // 주인공을 바꾼다. 사람이 나오는 그림은 다시 그린다 (미아 스티커는 누가 주인공이어도 미아)
  hero(k){if(me===k)return;me=k;calmDown();on=null;for(const e in cache){drop(cache[e].s);delete cache[e]}for(const e in pc)if(e[0]!=='s'||e==='s50')delete pc[e]},
  stop(){calmDown();on=null},

@@ -457,7 +457,7 @@ function front(){reset();page('front');hud();tally();
 /* ---- 주인공 고르기 ---- 첫 화면에 선 토니나 미아를 누르면 그 아이가 주인공이 된다. 두 아이의 자리는 그대로이고 모자와 이름표의 별만 옮겨 간다 */
 function stand(){$('fsc').innerHTML='<i id="p0" hidden></i><i id="p1" hidden></i>';
   if(W)W.mount($('fsc'),0,hat(),L=>L.forEach(([x,y,w,h],k)=>Object.assign($('hero'+(ME?1-k:k)).style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})));
-  else{$('fsc').innerHTML=stageSVG(0,hat(),0,1);$('hero0').style.cssText='left:22%;top:30%;width:26%;height:36%';$('hero1').style.cssText='left:52%;top:30%;width:26%;height:36%'}
+  else{document.body.classList.add('no3d');$('fsc').innerHTML=stageSVG(0,hat(),0,1);const f=$('fsc'),w=f.clientWidth,h=f.clientHeight-parseFloat(getComputedStyle(f).paddingBottom),z=Math.max(w/800,h/450);[270,532].forEach((x,k)=>$('hero'+k).style.cssText=`left:${w/2+(x-490)*z}px;top:${h-306*z}px;width:${180*z}px;height:${285*z}px`)}
   for(const k of[0,1]){$('hero'+k).setAttribute('aria-pressed',k===ME);$('hero'+k).setAttribute('aria-label',`${k?'미아':'토니'}${k===ME?', 지금 주인공':', 눌러서 주인공으로 고르기'}`)}}
 const heroText=()=>{$('rgo').querySelector('b').textContent=heroName()+' 방';$('gmr').querySelector('small').textContent=heroName()+'가 묻고 선생님이 알려 줘요';document.body.classList.toggle('mia',!!ME)};
 let cheerEnd;
