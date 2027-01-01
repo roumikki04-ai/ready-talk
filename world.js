@@ -851,6 +851,63 @@ function petRun(el,{pet,stage=1,hat=null,land=0,turn=0}){calmDown();
     goal:()=>new Promise(res=>{const g=G(s),b=body(0,hat);// 결승선은 앞에서 보이게 펫 뒤에 세운다
       for(const e of[-1,1])rb(g,1.5+e*3,0,-2.1,.4,5,.4,e<0?'#e8402c':'#2f9be8',.08);rb(g,1.5,4.3,-2.1,6.6,1.25,.3,'#2b2340',.1);card(g,1.5,4.92,-1.93,6.3,1.05,pic(650,105,k=>{for(let i=0;i<26;i++)for(let j=0;j<4;j++){k.fillStyle=(i+j)%2?'#fff':'#2b2340';k.fillRect(i*25,j*26.25,25,27)}k.fillStyle='#e8402c';k.fillRect(195,0,260,105);k.fillStyle='#fff';k.font='400 88px "Black Han Sans",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText('GOAL',325,57)}));
       b.g.position.set(3,0,-.5);b.g.rotation.y=-.5;b.g.scale.setScalar(.72);g.add(b.g);g.position.x=99;gate={g,b,x:null,res:()=>{pop(-1,4,16);res()}}})}}
+/* ---- 빈칸 낚시 ---- 물속을 천천히 헤엄치는 물고기를 부두에서 낚는다. 규칙과 글자는 game.js 의 fishStart
+   fish(글자 수들) 물고기를 새로 넣는다 / grab(i) 낚아서 통에 담는다 / flee(i) 도망간다 / goal() 만세. grab, goal 은 끝나면 풀리는 약속을 돌려준다
+   글자는 물고기 위에 얹은 버튼이라서, 움직일 때마다 at(i, 가운데x, 가운데y, 너비, 높이, 잡혔는지) 로 자리를 알려 준다 */
+const FISHC=[['#ff8a2e','#ffc46b'],['#ff6f9f','#ffc0d5'],['#8f5fd0','#cdb0f5'],['#f2b600','#ffe58a'],['#3fae5a','#a6e3a0']];
+// 오른쪽을 보는 물고기. 가운데가 (0,0,0)
+const fishy=(p,w,[c,l])=>{const g=G(p),h=1.36;rb(g,0,-h/2,0,w,h,1,c,.3);rb(g,0,-h/2-.02,0,w*.78,.4,1.04,l,.14);const t=G(g,-w/2+.1,0,0);for(const s of[-1,1])rb(t,-.42,s*.34-.34,0,.72,.68,.4,l,.14).rotation.z=-s*.5;
+  rb(g,-.1,h/2-.12,0,w*.42,.4,.34,l,.12);for(const s of[-1,1]){const x=w/2-.36;ball(g,x,.26,s*.5,.21,'#ffffff');ball(g,x+.05,.26,s*.62,.12,'#1d1626')}rb(g,w/2-.06,-.34,0,.24,.24,.5,l,.1);return{g,t}};
+function fishing(el,{hat=null,land=0,turn=0,at}){calmDown();
+  const s=new T.Scene(),L=LANDS[land%LANDS.length],few=!!R.soft,c={s,cam:new T.PerspectiveCamera(24,1,1,90),pap:[],off(){}};s.background=new T.Color(L.sky).convertSRGBToLinear();lights(s);
+  const skin=(c,o)=>new T.MeshPhongMaterial({color:new T.Color(c).convertSRGBToLinear(),transparent:true,opacity:o,shininess:90,depthWrite:false});
+  // 물속: 뒤쪽 벽은 아래로 갈수록 짙은 파랑, 바닥은 모래와 물풀
+  const wall=new T.Mesh(new T.PlaneGeometry(70,7.6),new T.MeshBasicMaterial({map:pic(8,256,k=>{const g=k.createLinearGradient(0,0,0,256);g.addColorStop(0,'#63cdf2');g.addColorStop(.5,'#2f9be0');g.addColorStop(1,'#1d6cc0');k.fillStyle=g;k.fillRect(0,0,8,256)})}));wall.position.set(0,-3.8,-3);s.add(wall);
+  const top=add(s,new T.BoxGeometry(70,.16,4.8),skin('#bff0ff',.62),0,-.08,-.7,0);top.receiveShadow=false;
+  rb(s,0,-8.3,-.8,70,2,5.4,'#f0d49c',.1);rb(s,0,-1.2,-6.2,70,1.6,6,L.grass,.1);for(let i=0;i<5;i++)rb(s,(i-2)*8,-1,-14-i%2*2,9,2.8+i*5%3*1.1,4,L.hill,.5);
+  for(let i=0;i<(few?4:7);i++)L.deco(G(s,(i-3)*4.6+1.5,.4,-5.6-i%2*1.6),i);const sky=[-1,0,1].map(i=>({g:cloud(s,i*11,4.4+i%2*.8,-12,.8),x:i*11}));
+  const weed=[];for(let i=0;i<(few?4:9);i++){const g=G(s,(i-4)*2.5+.6,-6.3,-1.9+i%2*.6),n=2+i*7%3;for(let k=0;k<n;k++)rb(g,k%2*.14-.07,k*.62,0,.3,.7,.3,k%2?'#3fae7a':'#2f9a68',.08);weed.push(g)}
+  for(let i=0;i<(few?2:5);i++)rb(s,(i-2)*3.9-.9,-6.5,.3-i%3*.7,.9+i%2*.5,.6,.8,i%2?'#9aa7b8':'#ff9d7a',.2);
+  // 부두와 주인공, 낚싯대, 물고기 통
+  const D=G(s),b=body(0,hat),P=G(D,0,.5,.1);for(let i=0;i<7;i++)rb(D,1.75-i*.82,.26,.1,.76,.24,2.5,i%2?'#b97a3d':'#c98a4b',.05);for(const x of[1.4,-1.6])cy(D,x,-7,-.95,.17,7.3,'#8a5427');
+  b.g.scale.setScalar(.52);P.add(b.g);P.rotation.y=.5;
+  const pail=G(D,1.42,.5,.55);cy(pail,0,0,0,.42,.72,'#e8402c',.52);cy(pail,0,.68,0,.56,.1,'#ffffff');const catchG=G(pail,0,.72,0);
+  const rod=cy(D,0,0,0,.07,1,'#8a5427',.035),line=add(s,new T.CylinderGeometry(.022,.022,1,6),'#ffffff',0,0,0,0),hook=G(s);ball(hook,0,0,0,.2,'#e8402c');ball(hook,0,.13,0,.16,'#ffffff');const hk=tor(hook,.15,.04,'#5d5179',0,-.38,0,PI*1.3);hk.rotation.z=PI*.9;
+  const stick=(o,a,z)=>{const d=z.clone().sub(a);o.position.copy(a).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(UP,d.normalize())},UP=new T.Vector3(0,1,0),V=(x,y,z=0)=>new T.Vector3(x,y,z);
+  const bits=[],pop=(x,y,n,cs,sz=.2)=>{if(calm)return;for(let i=0;i<n;i++){const a=i*PI*2/n,m=rb(s,x,y,.5,sz,sz,sz,cs[i%cs.length],.07);m.castShadow=false;bits.push({m,x:Math.cos(a)*(1.6+i%3*.8),y:3+Math.abs(Math.sin(a))*2.4,t:0,d:.75})}};
+  const splash=x=>pop(x,.1,10,['#ffffff','#9fe4ff']);
+  const air=[];if(!calm)for(let i=0;i<(few?3:8);i++){const m=ball(s,(i-3.5)*2.3,-6+i*1.7%6,-1.6,.07+i%3*.04,'#d9f6ff');m.castShadow=false;air.push(m)}
+  let F=[],pt=0,hw=5,x0=-3.4,act=null,cheer=0,lift=0,nod=0,held=0,round=turn,hp=V(0,-.6),v=new T.Vector3(),ready=false;
+  const smooth=p=>p*p*(3-2*p),mix=(a,b,p)=>a+(b-a)*p,away=f=>{s.remove(f.g);drop(f.g)};
+  // 자리: 세로 화면은 위아래로, 가로 화면은 옆으로 나눈다
+  const seat=()=>{const n=F.length,wide=hw>7.6;F.forEach(f=>{const i=f.i,q=n>1?i/(n-1)*2-1:0;if(wide){f.cx=q*(hw-f.w/2-1.5)*(n>2?1:.62)+(n>2?0:.6);f.cy=-2.1-(i*2+round)%3*1.5;f.a=.7}else{f.cy=n>2?-1.65-i*1.72:-2.1-i*2.3;f.a=Math.max(.2,hw-f.w/2-.75);f.cx=0}f.sp=(wide?.55:.3)*(i%2?1.12:.94)})};
+  c.tick=(t,w,h)=>{const dt=Math.min(.05,Math.max(0,t-(pt||t)));pt=t;const as=w/h,tn=Math.tan(PI/15),d=Math.max(5.75/tn,4.9/(tn*as));
+    c.cam.aspect=as;c.cam.position.set(0,1.3,d);c.cam.lookAt(0,-1.05*Math.min(1,5.75/(d*tn))-.05,0);c.cam.updateProjectionMatrix();c.cam.updateMatrixWorld();const nh=d*tn*as;if(!ready||Math.abs(nh-hw)>.01){hw=nh;x0=-Math.min(hw-1.35,6.2);seat();ready=true}
+    D.position.x=x0;for(const o of sky){if(!calm)o.x+=dt*.12;if(o.x>18)o.x-=36;o.g.position.x=o.x}
+    if(!calm){weed.forEach((g,i)=>g.rotation.z=Math.sin(t*1.1+i*1.7)*.09);for(const m of air){m.position.y+=dt*.8;if(m.position.y>-.3)m.position.y=-6.2}top.position.y=-.08+Math.sin(t*1.6)*.03}
+    const rest=V(x0+3.35,-.62+(calm?0:Math.sin(t*1.9)*.08),.55);
+    for(const f of F){if(f.state==='held')continue;const u=t*f.sp*2+f.ph,k=calm?0:1;
+      if(f.state==='flee'){f.v=Math.min(16,f.v+dt*26);f.x+=f.dir*f.v*dt*(calm?2:1);f.y-=dt*.5;if(Math.abs(f.x)>hw+4){f.state='gone';f.g.visible=false}}
+      else if(f.state==='swim'){const x=f.cx+Math.sin(u)*f.a*k,y=f.cy+Math.sin(u*2.3+f.i)*.12*k,q=Math.min(1,dt*(f.in?5:3.2));if(calm){f.x=x;f.y=y}else{f.x+=(x-f.x)*q;f.y+=(y-f.y)*q}if(Math.abs(x-f.x)<.3)f.in=true;const dv=Math.cos(u);if(k&&f.in&&Math.abs(dv)>.12)f.dir=dv>0?1:-1;else if(!f.in&&Math.abs(x-f.x)>.3)f.dir=x>f.x?1:-1}
+      f.yaw+=((f.dir>0?0:PI)-f.yaw)*Math.min(1,dt*6);f.g.position.set(f.x,f.y,.2);f.g.rotation.set(0,f.yaw+Math.sin(t*3+f.ph)*.07*k,(t-f.no<.6?Math.sin((t-f.no)*32)*.16:0));f.t.rotation.y=Math.sin(t*(f.state==='flee'?26:6)+f.ph)*.5*k}
+    if(act){const f=act.f,p=(t-(act.t??=t));
+      if(p<.42){const q=smooth(p/.42);hp.lerpVectors(act.from,V(f.x+(f.dir>0?1:-1)*f.w*.42,f.y+.35,.75),q)}
+      else if(p<1.15){if(!act.a){act.a=V(f.x,f.y,.5);f.state='held';nod=t}const q=smooth((p-.42)/.73),y=mix(act.a.y,2.3,q);if(!act.wet&&y>-.1){act.wet=true;splash(mix(act.a.x,rest.x,q))}
+        f.g.position.set(mix(act.a.x,rest.x,q),y,mix(.5,.9,q));f.g.rotation.set(0,f.dir>0?0:PI,0);f.g.rotateZ(Math.min(1,q*1.6)*1.2+(calm?0:Math.sin(t*24)*.12));f.t.rotation.y=Math.sin(t*26)*.6;lift=q;hp.set(f.g.position.x,y+f.w*.42,1)}
+      else if(p<1.62){const q=(p-1.15)/.47,x=x0+1.42;f.g.position.set(mix(rest.x,x,q),mix(2.3,1.3,q)+Math.sin(q*PI)*1.1,.9);f.g.rotateZ(dt*7);f.g.scale.setScalar(mix(1,.3,q));lift=1-q;hp.lerpVectors(V(rest.x,2.9,1),rest,smooth(q))}
+      else{const r=act.res;act=null;lift=0;f.state='gone';f.g.visible=false;cheer=t+.9;F.forEach(o=>{if(o.state==='swim'){o.state='flee';o.dir=o.x>0?1:-1}});pop(x0+1.42,1.4,10,['#ffe93d','#ff8ad0','#7ee0ff','#ffffff'],.18);
+        if(held++<5){const q=fishy(catchG,2.4,FISHC[f.k]),n=held-1;q.g.scale.setScalar(.2);q.g.rotation.z=1.25+(n%2?.35:-.2);q.g.position.set((n%3-1)*.24,.02+(n>2?.16:0),n%2*.2-.05)}r()}}
+    else hp.lerp(rest,Math.min(1,dt*5));
+    hook.position.copy(hp);const a=V(x0+.62,1.62,.95),z=V(x0+3.35-lift*.35,3.05+lift*.5-(act&&!lift?.25:0),.95);stick(rod,a.clone().setX(.62),z.clone().setX(z.x-x0));stick(line,z,hp.clone().setY(hp.y+.2));
+    pose(b,t,{contains:n=>n==='yay'&&t<cheer},0);if(t>=cheer){b.A[1].rotation.set(-1.25-lift*.7,0,-.12);b.A[0].rotation.set(-1.05-lift*.7,0,.3)}P.rotation.y=t<cheer?.1:.5;
+    for(const o of bits){o.t+=dt;o.y-=11*dt;o.m.position.x+=o.x*dt;o.m.position.y+=o.y*dt;o.m.scale.setScalar(Math.max(.01,1-o.t/o.d))}for(let i=bits.length;i--;)if(bits[i].t>=bits[i].d){s.remove(bits[i].m);bits[i].m.geometry.dispose();bits.splice(i,1)}
+    const px=h/2/tn/c.cam.position.distanceTo(V(0,-2,0));for(const f of F){v.set(f.g.position.x,f.g.position.y,.7).project(c.cam);at(f.i,(v.x+1)*w/2,(1-v.y)*h/2,f.w*px,1.36*px,f.state)}};
+  RC=c;el.prepend(R.domElement);on={el,c,w:0,h:0};if(!raf)raf=requestAnimationFrame(frame);
+  return{
+    fish(ns){F.forEach(away);round++;F=ns.map((n,i)=>{const k=(i+round)%FISHC.length,w=Math.min(4.9,Math.max(3.1,2.15+n*.34)),f=fishy(s,w,FISHC[k]),dir=(i+round)%2?1:-1;return{...f,i,k,w,dir,yaw:dir>0?0:PI,x:-dir*(hw+3),y:-3,v:2,ph:i*2.1+round,no:-9,state:'swim',in:false}});seat();F.forEach(f=>f.y=f.cy)},
+    grab:i=>new Promise(res=>{const f=F[i];if(!f)return res();f.state='still';act={f,res,from:hp.clone()}}),
+    flee(i){const f=F[i];if(!f)return;f.no=pt;f.state='still';setTimeout(()=>{if(F.includes(f)){f.state='flee';f.dir=f.x>0?1:-1}},600)},
+    goal:()=>new Promise(res=>{F.filter(f=>f.state==='swim').forEach(f=>{f.state='flee'});cheer=pt+2.4;for(let i=0;i<3;i++)setTimeout(()=>on?.c===c&&pop(x0+(i-1)*1.6,3.6,12,['#ffe93d','#ff8ad0','#7ee0ff','#ffffff'],.22),i*350);setTimeout(res,1500)})}}
 function itemPic(id,n=1){const key='r'+id+(n>1?'@'+n:'');if(pc[key])return pc[key];const i=IT[id];if(i.k==='a'||i.k==='b'){const c=document.createElement('canvas');c.width=c.height=220;const k=c.getContext('2d'),q=document.createElement('canvas');[q.width,q.height]=i.k==='a'?WL:FL;(PAPER[id]||GROUND[id])(q.getContext('2d'));k.drawImage(q,140,60,360,360,0,0,220,220);return pc[key]=c.toDataURL()}
   const s=new T.Scene();lights(s,1.05);const g=G(s);g.add(piece(i,n));g.rotation.y=i.k==='w'?-.25:i.k==='r'?0:-.4;g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g.children[0].userData.core||g),o=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),c=new T.PerspectiveCamera(24,1,1,80),d=Math.max(z.x,z.y,i.k==='r'?z.z*1.2:0)*.56/Math.tan(12*PI/180)+z.z/2;c.position.set(o.x,o.y+d*(i.k==='r'?1.1:.18),o.z+d*(i.k==='r'?.8:1));c.lookAt(o);const u=pc[key]=still(s,c,220,220);drop(s);return u}
 /* ---- 특별 스티커 ---- 오늘의 미션 선물. 목록은 mission.js 의 SPECIAL, 그림은 여기 SPEC[id] */
@@ -898,7 +955,7 @@ return{
  hero(k){if(me===k)return;me=k;calmDown();on=null;for(const e in cache){drop(cache[e].s);delete cache[e]}for(const e in pc)if(e[0]!=='s'||e==='s50')delete pc[e]},
  stop(){calmDown();on=null},
  // 토니 방. 자세한 것은 openRoom
- room:openRoom,item:itemPic,special,petRun,
+ room:openRoom,item:itemPic,special,petRun,fishing,
  // 보스전: 상대를 몬스터로 바꾼다. act('hit',크리티컬) / act('smash') / act('down')
  fight(e){const c=on.c,m=monster(e);m.g.rotation.y=-.38;m.g.position.set(2.65,0,.3);c.s.add(m.g);c.p[1].g.visible=false;c.f={m,act:'',t0:null,st:shots(c.s,6)}},
  act(k,crit){const f=on?.c.f;if(f){f.act=k;f.crit=crit;f.t0=null}},

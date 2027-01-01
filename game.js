@@ -303,11 +303,13 @@ let screenId='front',picker=null,navQueued=false,travelling=false,restoring=fals
 const hasNav=typeof history!=='undefined'&&typeof history.pushState==='function';
 function navPath(){
   const path=[{view:'front'}];
-  if(['mini','mindPick','mind','petPick','petRun'].includes(screenId))path.push({view:'mini'});
+  if(['mini','mindPick','mind','petPick','petRun','fishPick','fishRun'].includes(screenId))path.push({view:'mini'});
   if(screenId==='mindPick'||screenId==='mind')path.push({view:'mindPick'});
   if(screenId==='mind')path.push({view:'mind',source:mind.source});
   if(screenId==='petPick'||screenId==='petRun')path.push({view:'petPick'});
   if(screenId==='petRun')path.push({view:'petRun',topic:race.i});
+  if(screenId==='fishPick'||screenId==='fishRun')path.push({view:'fishPick'});
+  if(screenId==='fishRun')path.push({view:'fishRun',topic:angle.id});
   if(['wordLevels','words','wordFight'].includes(screenId))path.push({view:'wordLevels'});
   if(screenId==='words'||screenId==='wordFight')path.push({view:'words',lv:wordLevel});
   if(screenId==='wordFight')path.push({view:'wordFight',topic:battle.i,lv:battle.lv});
@@ -410,6 +412,8 @@ function restoreNav(r){
     if(r.view==='mind')return mindStart(r.source);
     if(r.view==='petPick')return petPick();
     if(r.view==='petRun')return petStart(r.topic);
+    if(r.view==='fishPick')return fishPick();
+    if(r.view==='fishRun')return fishStart(r.topic);
     if(r.view==='wordLevels')return wordLevels();
     if(r.view==='words')return wordMenu(r.lv);
     if(r.view==='wordFight')return wordStart(r.topic,r.lv);
@@ -449,7 +453,7 @@ if(hasNav){
     clearHint();restoreNav(r);syncNav()
   })
 }
-const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
+const page=k=>{screenId=k;picker=null;panelKind='';syncNav();for(const x of['front','map','home','play','room','mini','mindPick','mind','petPick','petRun','fishPick','fishRun','wordLevels','words','wordFight'])$(x).hidden=x!==k;$('ov').hidden=true;if(k!=='front')$('fsc').innerHTML='';scrollTo(0,0)};
 const reset=()=>{$('slate').hidden=true;hidePrize();run++;hush();if(live){stopMic();live?.done([])}S=null;busy=false;put('readytalk-cur',null)};
 function front(){reset();page('front');hud();tally();
   $('gos').innerHTML=GRAMMARS.map((x,i)=>`<button id="go${i+1}" aria-pressed="${i===G}"><b lang="en">${x.name}</b></button>`).join('')+(SOON?`<button disabled><b lang="en">${SOON}</b><small>곧 나와요</small></button>`:'');
@@ -715,7 +719,8 @@ function miniList(){
   $('miniRule').textContent='한 판 클리어할 때마다 별 '+MINI_REWARD+'개!';
   $('miniHome').onclick=front;
   $('miniFirst').onclick=()=>{mindLast='';mindPick()};
-  $('miniSecond').onclick=()=>{petLast='';petPick()}
+  $('miniSecond').onclick=()=>{petLast='';petPick()};
+  $('miniThird').onclick=()=>{fishLast='';fishPick()}
 }
 // 미니게임의 묶음: 그래머마다 스테이지, 그리고 단어 배틀 주제. 스테이지가 열리면(stageOpen) 그 스테이지의 미니게임도 열린다
 const MINI_WORDS=8;
@@ -727,7 +732,7 @@ function miniGroups(){
 }
 // 열려 있는 것 가운데 id 가 맞는 것
 const miniItem=id=>miniGroups().flatMap(g=>g.items).find(x=>x.id===id&&x.open);
-// 두 미니게임이 함께 쓰는 고르기 화면. 위에서 묶음을 누르고 동그란 그림을 고른다. 잠긴 스테이지를 누르면 여는 방법을 알려 준다
+// 미니게임이 함께 쓰는 고르기 화면. 위에서 묶음을 누르고 동그란 그림을 고른다. 잠긴 스테이지를 누르면 여는 방법을 알려 준다
 function miniPick(tabs,list,groups,last,start){
   const show=i=>{
     const g=groups[i];
@@ -1143,6 +1148,88 @@ async function petGoal(r){
   await sleep(1900);if(!racing(r))return;
   card(`<div class="prWin">${roomImage(r.pet)}</div><h2>골인! 별 ${stars}개 획득!</h2><p>${r.clean===RUN_GOAL?'모두 한 번에 뛰어넘었어요. 최고예요!':`장애물 ${RUN_GOAL}개 중 ${r.clean}개를 한 번에 넘었어요`}</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">펫과 단어 고르기</button>`,
     a=>a==='again'?petStart(r.i):petPick(),'mc')
+}
+
+/* ---- 미니게임 3. 빈칸 낚시 ---- 빈칸이 있는 대사를 보고, 알맞은 말이 적힌 물고기를 눌러 낚는다. 문제는 fishing.js, 그림은 world.js 의 fishing
+   틀린 물고기는 도망가고 규칙을 한 줄 알려 준다. 틀린 문제는 이번 판 뒤쪽에 한 번 더 나온다. FISH_GOAL 마리를 낚으면 끝 */
+const FISH_GOAL=8;
+let angle=null,fishLast='';
+function fishPick(){
+  reset();W?.stop();angle=null;page('fishPick');
+  $('fpWallet').textContent='★ '+purse();$('fpBack').onclick=miniList;
+  miniPick($('fpJump'),$('fpList'),miniGroups().map(g=>({...g,items:g.items.filter(x=>FISHING[x.k])})).filter(g=>g.items.length),fishLast,fishStart)
+}
+const angling=r=>angle===r&&run===r.token&&screenId==='fishRun';
+function fishStart(id){
+  const x=miniItem(id);if(!FISHING[x?.k])return fishPick();
+  reset();W?.stop();fishLast=id;bank(x.k);
+  const r=angle={id,k:x.k,deck:mindShuffle(fishQuiz(x.k)),n:0,clean:0,combo:0,phase:'wait',token:run};
+  page('fishRun');
+  $('fkName').textContent=x.name;$('fkWallet').textContent='★ '+purse();$('fkFx').textContent='';$('fkExit').onclick=fishPick;
+  $('fkHear').onclick=()=>fishHear(r);
+  const land=((fishStart.land??(Math.random()*3|0))+1)%3;fishStart.land=land;$('fkFish').innerHTML='';
+  r.scene=W?W.fishing($('fkScene'),{hat:hat(),land,turn:Math.random()*5|0,at:fishAt}):fishFlat();
+  fishPrompt(r)
+}
+// 물고기가 움직이면 그 위의 버튼도 같은 자리로 옮긴다
+function fishAt(i,x,y,w,h,state){
+  const b=$('fkFish').children[i];if(!b)return;
+  b.style.transform=`translate(${x-w/2}px,${y-h/2}px)`;b.style.width=w+'px';b.style.height=h+'px';
+  b.firstChild.style.fontSize=Math.min(h*.5,w*.62/Math.max(2,b.textContent.length*.56))+'px';b.hidden=state==='gone'||state==='held'
+}
+// 3D가 안 되는 기기: 물고기 그림 글자가 가만히 떠 있다
+function fishFlat(){
+  $('fkScene').innerHTML='<div class="fkFlat"><span>🎣</span></div>';
+  const put=ns=>{const w=$('fkScene').clientWidth,h=$('fkScene').clientHeight;ns.forEach((_,i)=>fishAt(i,w/2+(i%2?-1:1)*w*.12,h*(.34+i*.25),Math.min(230,w*.62),h*.2,'swim'))};
+  const gone=i=>{const b=$('fkFish').children[i];if(b)b.hidden=true};
+  return{fish:put,async grab(i){await sleep(500);gone(i)},flee(i){setTimeout(gone,600,i)},goal:()=>sleep(700)}
+}
+function fishPrompt(r){
+  const q=r.q=r.deck.shift();r.errors=0;r.heard=false;r.opts=mindShuffle([q.ok,...q.no]);
+  $('fkFish').innerHTML=r.opts.map(o=>`<button lang="en"><span>${o}</span></button>`).join('');
+  [...$('fkFish').children].forEach((b,i)=>b.onclick=()=>fishTap(r,i));
+  r.scene.fish(r.opts.map(o=>o.length));$('fkFx').textContent='';
+  r.phase='ready';fishDraw(r,'빈칸에 들어갈 물고기를 눌러요!')
+}
+function fishDraw(r,msg,tip){
+  const q=r.q,s=$('fkLine');delete s.dataset.l;
+  // 맞히면 대사를 단어로 나누어, 읽어 줄 때 색이 바뀌게 한다
+  if(r.phase==='wait'){let p=0;s.dataset.l=q.e+'-'+q.i;s.innerHTML=EP[q.e].lines[q.i][1].split(' ').map(w=>{const hit=p<q.at+q.ok.length&&p+w.length>q.at;p+=w.length+1;return`<span${hit?' class="fill"':''}>${w}</span>`}).join(' ')}
+  else s.innerHTML=`${q.pre}<i class="gap" style="--n:${Math.max(...r.opts.map(o=>o.length))}" role="img" aria-label="빈칸"></i>${q.post}`;
+  $('fkKo').textContent=q.ko;$('fkNote').textContent=msg;$('fkNote').classList.toggle('tip',!!tip);
+  $('fkCount').textContent=r.n+' / '+FISH_GOAL;$('fkFill').style.width=100*r.n/FISH_GOAL+'%';
+  $('fkCombo').textContent=r.combo>1?r.combo+' 콤보!':'';$('fkHear').disabled=r.phase!=='ready'
+}
+function fishHear(r){
+  if(!angling(r)||r.phase!=='ready')return;
+  r.heard=true;voice(r.q.e,r.q.i)
+}
+async function fishTap(r,i){
+  const b=$('fkFish').children[i];
+  if(!angling(r)||r.phase!=='ready'||b.disabled)return;
+  hush();const q=r.q;
+  if(r.opts[i]!==q.ok){
+    r.errors++;r.combo=0;b.disabled=true;b.classList.add('no');soso();r.scene.flee(i);
+    if(r.errors===1&&!q.again)r.deck.splice(2,0,{...q,again:true});
+    return fishDraw(r,FISHING[r.k][0],true)
+  }
+  const first=!r.errors,rank=!first?'GREAT':r.heard?'EXCELLENT':'PERFECT';
+  r.phase='wait';r.combo=first?r.combo+1:0;r.clean+=first?1:0;
+  for(const x of $('fkFish').children)x.disabled=true;
+  b.classList.add('ok');fishDraw(r,'정답이에요!');
+  await r.scene.grab(i);if(!angling(r))return;
+  r.n++;fishDraw(r,'잡았다!');$('fkFx').textContent=rank+'!';
+  await rankSfx(rank,()=>angling(r));if(!angling(r))return;
+  await sleep(450);if(!angling(r))return;
+  await voice(q.e,q.i);if(!angling(r))return;
+  r.n>=FISH_GOAL?fishGoal(r):fishPrompt(r)
+}
+async function fishGoal(r){
+  r.phase='goal';$('fkFx').textContent='';$('fkNote').textContent='물고기 통이 가득 찼어요!';
+  const stars=rewardMini(r);$('fkWallet').textContent='★ '+purse();fan();
+  await r.scene.goal();if(!angling(r))return;
+  card(`<div class="prWin"><img src="fishing.webp" alt=""></div><h2>별 ${stars}개 획득!</h2><p>${r.clean>=FISH_GOAL?'모두 한 번에 낚았어요. 최고예요!':`물고기 ${FISH_GOAL}마리 중 ${r.clean}마리를 한 번에 낚았어요`}</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">스테이지 고르기</button>`,
+    a=>a==='again'?fishStart(r.id):fishPick(),'mc')
 }
 
 // 기초 스테이지가 앞에 생겼으니 예전 기록이 있어도 한 번은 스테이지 1부터 보여 준다

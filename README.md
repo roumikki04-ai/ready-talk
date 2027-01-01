@@ -15,4 +15,8 @@
 
 ## 단어 배틀 그림 다시 뽑기 (`dev/`)
 
-`word-quest.webp`, `word-quest-mia.webp`(미아가 주인공일 때), `sky-islands.webp`, `mind-cards.webp`, `pet-run.webp`는 게임의 3D 블록과 캐릭터로 지은 그림입니다. 모양은 `dev/quest-art.js`에 있고, `node dev/render-art.js`를 실행하면 다섯 파일이 새로 저장됩니다. (Node와 Playwright가 필요합니다. 게임을 하는 데에는 필요 없습니다.)
+`word-quest.webp`, `word-quest-mia.webp`(미아가 주인공일 때), `sky-islands.webp`, `mind-cards.webp`, `pet-run.webp`, `fishing.webp`는 게임의 3D 블록과 캐릭터로 지은 그림입니다. 모양은 `dev/quest-art.js`에 있고, `node dev/render-art.js`를 실행하면 여섯 파일이 새로 저장됩니다. (Node와 Playwright가 필요합니다. 게임을 하는 데에는 필요 없습니다.)
+
+## 빈칸 낚시 문제 고치기
+
+문제는 `fishing.js`에 스테이지별로 있습니다. 문장은 대본에서 가져오고, 여기에는 어느 대사의 어떤 말을 빈칸으로 할지와 틀린 말만 적습니다. 고친 뒤 `node dev/check-fishing.js`를 실행하면 대사와 맞지 않는 문제를 찾아 줍니다.
