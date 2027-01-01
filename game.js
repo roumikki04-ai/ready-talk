@@ -386,6 +386,7 @@ function syncNav(){
   })
 }
 function dismissPanel(){
+  if(panelKind==='talk')hush();
   $('ov').hidden=true;picker=null;panelKind='';syncNav()
 }
 function restoreNav(r){
@@ -411,7 +412,8 @@ function restoreNav(r){
     }
     if(r.view==='panel'){
       if(r.base==='home'&&stageOpen(r.k))home(r.k);else if(r.base==='room'&&W)room();else front();
-      if(r.kind==='book')book();else if(r.kind==='missions')missions();else if(r.kind==='hats')dress();
+      if(r.kind==='book')book();else if(r.kind==='missions')missions();else if(r.kind==='hats')dress();else if(r.kind==='talk')talk();
+      if(r.kind)panelKind=r.kind;
       return
     }
     front()
@@ -548,9 +550,19 @@ function clearSticker(e){
   const names=TAKE.filter((_,t)=>done[t]).map(x=>x[0]).join(', ')+' 완료';
   return `<span class="epmarks" role="img" aria-label="${names}" title="${names}">${done.map((ok,t)=>`<span class="${ok?'passed':''}">${t+1}</span>`).join('')}</span>`;
 }
-function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
+function home(k=stage){if(!stageOpen(k))return;reset();stage=k;G=gof(k);if(P.last!==k||P.gl?.[G]!==k){P.last=k;(P.gl??={})[G]=k;save()}page('home');hud();bank(k);$('gmr').hidden=!TALK[k];$('gmr').querySelector('.pic').innerHTML=portrait(0,hat(),1);$('sth').textContent='스테이지 '+no(k);$('stp').innerHTML=`${STG[k][0]} · <span lang="en">${STG[k][1]}</span>`;const es=EP.slice(k*6,k*6+6).map((x,i)=>k*6+i);
   $('eps').innerHTML=es.map((e,i)=>`<button>${W?'<img alt="">':stageSVG(e,null,1)}${clearSticker(e)}${avgTag(epAvg(e))}<div><h2>${i+1}. ${EP[e].t}</h2><p>${k?`<span lang="en">${EP[e].lines[1][1]}</span>`:EP[e].key}</p>${star(Math.floor(sts(e).reduce((a,b)=>a+b)/4))} <small class="epdone">${epDone(e)===TAKE.length?'✓ 완료':`미션 ${epDone(e)}/${TAKE.length}`}</small></div></button>`).join('');
   [...$('eps').children].forEach((b,i)=>b.onclick=()=>menu(es[i]));lazy($('eps'),es)}
+/* ---- 문법 설명 ---- 토니가 묻고 선생님이 답하는 대화(grammar-talk.js). '다음'을 누를 때마다 물음과 답이 하나씩 나온다. 예문을 누르면 그 대사의 목소리가 나온다 */
+function talk(k=stage){const T=TALK[k];if(!T)return;let n=0;const face=[portrait(0,hat(),1),portrait(7,null,1)],mark=t=>t.replace(/\*(.+?)\*/g,(_,w)=>`<b lang="en">${w.length<15?w.replace(/ /g,'\u00a0'):w}</b>`);
+  const say=(who,t,x='')=>`<div class="gtm${who?'':' me'}"><div class="gtf" aria-hidden="true">${face[who]}</div><div><p class="gtn">${who?'선생님':'토니'}</p><p class="gtb">${mark(t)}</p>${x}</div></div>`;
+  const find=s=>{for(let e=k*6;e<k*6+6;e++){const i=EP[e].lines.findIndex(l=>l[1]===s);if(i>=0)return[e,i]}};
+  const more=()=>{const L=$('gtl'),[q,a,...xs]=T[n++],end=n===T.length,at=xs.map(find).filter(Boolean);
+    L.insertAdjacentHTML('beforeend',say(0,q)+say(1,a,at.map(([e,i])=>`<button class="gtx" data-x="${e}-${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm12-1.5v9a5 5 0 0 0 0-9zm0-4.3v2.2a7 7 0 0 1 0 13.2v2.2a9 9 0 0 0 0-17.6z"/></svg><span><span lang="en"></span><small>${EP[e].lines[i][2]}</small></span></button>`).join('')));
+    const [m,r]=[...L.children].slice(-2);r.querySelectorAll('.gtx').forEach((b,j)=>{words(b.querySelector('[lang=en]'),...at[j]);b.onclick=()=>voice(...at[j])});
+    L.scrollTo({top:n>1?m.offsetTop-10:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('gtg').textContent=end?'이제 알겠어요!':`다음 질문 (${n}/${T.length})`};
+  card(`<h2>문법 설명</h2><p class="gts">스테이지 ${no(k)} · ${STG[k][0]}</p><div id="gtl" aria-live="polite"></div><div class="gtf_"><button class="go" id="gtg" data-a="n"></button><button class="alt" data-a="x">닫기</button></div>`,a=>a==='n'&&n<T.length?more():dismissPanel(),'gt');more()}
+$('gmr').onclick=()=>{panelKind='talk';talk()};
 $('ov').onclick=e=>{if(e.target===$('ov')&&!S)dismissPanel()};
 
 // 그림 단어 배틀. 단어별로 틀린 기록과 아직 만나지 않은 그림을 우선한다.
