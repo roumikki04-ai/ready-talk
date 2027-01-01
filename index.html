@@ -214,6 +214,15 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 @media(max-width:420px){#ftop .xpw{display:none}#ftop p{font-size:13px}#ftop .lvn{font-size:16px;padding-inline:7px}#ftop .lvbox{gap:7px;padding-right:9px}#stgo{font-size:18px;gap:3px;padding-inline:7px 9px}#stgo i{font-size:24px}}
 @media(min-width:700px) and (orientation:landscape){#front h1{top:10px}#front h1 img{width:min(30vh,300px)}}
 @media(max-width:350px){#front{--col:70px}#ftop .xpt{display:none}#ftop .lvbox{gap:6px;padding-right:8px}#ftop .lvn{font-size:16px;padding-inline:6px}}
+/* 문법 설명: 레벨 칸 아래 단추(#gmr)와 말풍선 대화 창(.gt). 내용은 grammar-talk.js */
+#gmr{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:66px;padding:5px 16px 5px 11px;border-radius:22px;background:var(--sun);text-align:left}#gmr>span:nth-child(2){flex:1}#gmr b{display:block;font-size:21px;line-height:1.2}#gmr small{display:block;font-size:15px;line-height:1.25}
+#gmr .pic,.gtf{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;background:#dff3ff}#gmr .pic>*,#card.gt .gtf>*{display:block;width:100%;height:100%;object-fit:cover;margin:0;transform:scale(1.25);transform-origin:50% 75%}#gmr>svg{flex:none;width:24px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#card.gt{max-width:600px}#card.gt #cin{display:flex;flex-direction:column;height:min(100dvh - 50px,760px);padding:14px 0 0;gap:0}.gt h2,.gt .gts{padding-inline:16px}.gt .gts{color:var(--dim);font-size:16px;margin:3px 0 10px}
+#gtl{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#e3f5fe;padding:14px 12px 18px;text-align:left}
+.gtm{display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;animation:gtin .35s both}.gtm.me{flex-direction:row-reverse}.gtm:not(.me){animation-delay:.7s}@keyframes gtin{from{opacity:0;transform:translateY(14px)}}
+.gtm>div:last-child{max-width:calc(100% - 76px)}.gtn{font-size:14px;color:#4b4462;margin:0 6px 3px}.me .gtn{text-align:right}.gtb{background:#fff;border-radius:6px 20px 20px 20px;padding:10px 15px 12px;font-size:18px;line-height:1.45}.me .gtb{background:#ffe48f;border-radius:20px 6px 20px 20px}.gtb b{color:#b3261a}
+#card .gtx{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:none;border:3px solid #a9d9f0;text-align:left}.gtx svg{flex:none;width:26px;height:26px;fill:#1f6fd6}.gtx span[data-l]{display:block;font:900 19px/1.25 PaperlogyBlack,Paperlogy,sans-serif}.gtx small{display:block;font-size:15px;line-height:1.3;color:var(--dim)}
+.gtf_{display:flex;gap:10px;padding:12px 16px 16px}.gtf_ .alt{flex:none}#card .gtf_ .go{flex:1;justify-content:center;min-height:54px}
 /* 분장실 */
 #hats{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}#hats button{height:68px;padding:5px;box-shadow:none;background:#4a3f66;border-radius:14px}#hats button[aria-pressed=true]{background:var(--sun);outline:4px solid var(--red)}#hats button:disabled{opacity:1}#card #hats :is(svg,img){object-fit:contain;width:100%;height:100%;display:block}#hats button:disabled :is(svg,img){filter:brightness(0);opacity:.35}
 
@@ -288,7 +297,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 </main>
 <main id="home" hidden>
   <div class="clap"></div>
-  <header class="in top"><button id="bk">뒤로</button><div><h1 id="sth"></h1><p id="stp"></p></div><div class="lvbox"><b class="lvn"></b><div><p><span class="job"></span><span class="xpt"></span></p><div class="xpb"><i></i></div></div></div></header>
+  <header class="in top"><button id="bk">뒤로</button><div><h1 id="sth"></h1><p id="stp"></p></div><div class="lvbox"><b class="lvn"></b><div><p><span class="job"></span><span class="xpt"></span></p><div class="xpb"><i></i></div></div></div><button id="gmr"><span class="pic" aria-hidden="true"></span><span><b>문법 설명</b><small>토니가 묻고 선생님이 알려 줘요</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 4 8 8-8 8"/></svg></button></header>
   <section id="eps" class="in" aria-label="에피소드"></section>
 </main>
 <main id="play" hidden>
@@ -337,5 +346,5 @@ h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,button,.avg,#rst{font-weight:700}p,small,b
 <div id="ov" hidden><div id="card" role="dialog" aria-modal="true"><div class="clap"></div><div id="cin"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="slate" hidden><div><div class="arm1"></div><p id="slt"></p></div></div>
-<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=word-levels-10"></script>
+<script src="data.js"></script><script src="art.js?v=paper-1"></script><script src="more.js"></script><script src="more2.js"></script><script src="more3.js"></script><script src="g2.js"></script><script src="grammars.js"></script><script src="grammar-talk.js?v=1"></script><script src="room.js?v=decor-1"></script><script src="mission.js"></script><script src="three.min.js"></script><script src="soft.js"></script><script src="world.js?v=paper-1"></script><script src="room-previews.js?v=thumbs-1"></script><script src="game.js?v=grammar-talk-1"></script>
 </body></html>
