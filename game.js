@@ -717,7 +717,32 @@ function mindStart(source){
   $('mindBoard').innerHTML=m.cards.map((_,i)=>`<button aria-label="${i+1}번 카드" class="mindCard">?</button>`).join('');
   [...$('mindBoard').children].forEach((button,i)=>{m.cards[i].button=button;button.onclick=()=>mindFlip(m,m.cards[i],i)})
 }
-function mindAgain(){mindStart(mindLast);shuffleSound()}
+function mindAgain(){mindStart(mindLast);shuffleSound();mindDeal(mind)}
+// 섞는 모습: 카드가 가운데로 모여 흔들린 뒤 한 장씩 제자리로 날아간다. 끝날 때까지 카드는 눌리지 않는다
+async function mindDeal(m){
+  const board=$('mindBoard'),els=m.cards.map(c=>c.button);
+  if(!els[0].animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const box=board.getBoundingClientRect(),cx=box.left+box.width/2,cy=box.top+box.height/2;
+  m.locked=true;
+  try{
+    await Promise.all(els.map((el,i)=>{
+      const b=el.getBoundingClientRect(),x=cx-b.left-b.width/2,y=cy-b.top-b.height/2;
+      const at=(dx,turn)=>`translate(${x+dx}px,${y-i*1.2}px) rotate(${turn}deg)`,side=i%2?1:-1,tilt=side*(3+i%5*2);
+      el.style.zIndex=i+1;
+      const wait=i*38,total=1000+wait,t=ms=>ms/total;
+      return el.animate([
+        {transform:'none',easing:'ease-in-out'},
+        {transform:at(0,tilt),offset:t(300),easing:'ease-in-out'},
+        {transform:at(side*b.width*.62,side*9),offset:t(430),easing:'ease-in-out'},
+        {transform:at(0,-tilt),offset:t(560),easing:'ease-in-out'},
+        {transform:at(0,tilt/2),offset:t(620+wait),easing:'cubic-bezier(.2,.9,.3,1.15)'},
+        {transform:'none'}
+      ],{duration:total}).finished
+    }))
+  }catch{}
+  for(const el of els)el.style.zIndex='';
+  if(m===mind)m.locked=false
+}
 // 클리어 창: 별은 rewardMini에서 이미 저장했고, 여기서는 얻은 별과 모은 별을 크게 보여 준다
 function mindClear(m,stars){
   card(`<div class="mcStar" aria-hidden="true">★</div><h2>별 ${stars}개 획득!</h2><p>${m.turns}번 만에 8쌍을 모두 찾았어요</p><p class="mcSum">모은 별 <b>★ ${purse().toLocaleString()}</b></p><button class="go" data-a="again">한 판 더</button><button class="alt" data-a="pick">다른 그림 고르기</button>`,
