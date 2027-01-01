@@ -1,7 +1,7 @@
 // 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp)의 원본.
 // 게임의 world.js 도구와 캐릭터를 그대로 빌려 짓는다. 그림을 다시 뽑는 법: node dev/render-art.js
 function QUEST_ART(K){
-const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still,piece,IT,fishy,FISHC}=K;
+const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still,piece,IT,fishy,FISHC,plank,grain,PLANKC}=K;
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)};
 const star=(p,x,y,z,r,c='#ffc928',rz=0)=>{const o=add(p,new T.ExtrudeGeometry(starS(r,.5),{depth:r*.3,bevelEnabled:true,bevelSize:r*.09,bevelThickness:r*.09,bevelSegments:2}),c,x,y,z);o.rotation.z=rz;return o};
 const glow=(c,e)=>new T.MeshPhongMaterial({color:new T.Color(c).convertSRGBToLinear(),emissive:new T.Color(e).convertSRGBToLinear(),shininess:40});
@@ -92,5 +92,12 @@ return{
  fishing(w,h){const s=new T.Scene();lights(s,1.1);dl(s);rb(s,0,-3.3,0,9.2,1.6,3.4,'#2f9be0',.2);rb(s,0,-1.9,0,9.3,.34,3.5,'#a9ecff',.12);for(const[x,z,r]of[[-1.5,1.2,.5],[1.6,1.3,.42],[0,1.5,.34],[-2.4,.6,.34],[2.5,.5,.36]])rb(s,x,-1.5+r*.5,z,r,r,r,'#ffffff',.12);
   const g=G(s,.2,.35,.3,-.25);g.rotation.z=.42;g.scale.setScalar(1.55);fishy(g,2.9,FISHC[0]);const l=cy(s,2.75,1.75,.3,.05,2.4,'#ffffff');l.rotation.z=-.12;ball(s,2.68,1.85,.3,.3,'#e8402c');ball(s,2.7,2.05,.3,.24,'#ffffff');
   const q=G(s,-3.4,-1.95,1.1,.3);q.scale.setScalar(.62);fishy(q,2.6,FISHC[1]);const r=G(s,3.6,-2.05,1.1,2.9);r.scale.setScalar(.55);fishy(r,2.6,FISHC[2]);star(s,-3.1,2.3,0,.48,'#ffc928',.2);star(s,-4,.6,0,.34,'#ffc928',-.2);star(s,4,.5,0,.36,'#ffc928',.2);
-  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,-.15,0);return still(s,c,w,h)}}
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2,21.5);c.lookAt(0,-.15,0);return still(s,c,w,h)},
+ tower(w,h){const s=new T.Scene();lights(s,1.1);dl(s);rb(s,0,-3.3,0,9.2,.9,4.4,'#74c957',.14);rb(s,0,-3.9,0,8.6,.8,4,'#a8703f',.14);cy(s,-.7,-2.42,.1,2.75,.24,'#b9c4d4',2.6,40);const b=G(s,0,-2.4,0);bush(b,-3.9,-.8,1.2);bush(b,4,.9,.9);
+  // 기우뚱한 탑과, 막 내려앉는 토막
+  const g=G(s,-.7,-2.18,.1,.38),W=grain(512,128),wd=['#dca469','#e6b47c','#cf9358'];g.scale.setScalar(.86);const at=(q,i,x=0,z=0)=>{q.position.set(x-i*i*.045,.46+i*.92,z);q.rotation.z=i*.022;return q};
+  for(const z of[-.66,.66])at(plank(g,4.8,.92,1.24,wd[z>0?0:2],'',W),0,0,z);for(let k=-1;k<2;k++)at(plank(g,1.5,.92,2.6,wd[k+1],'',W),1,k*1.56);
+  ['I can jump!','It is a cat!'].forEach((t,i)=>at(plank(g,4.8,.92,2.6,PLANKC[i+1],t,W),i+2).rotation.y=i?.06:-.05);const f=plank(g,4.8,.92,2.6,PLANKC[0],'Good job!',W);f.position.set(.1,5.25,0);f.rotation.set(.1,-.1,-.16);
+  const m=body(0,null);m.f.material.map=m.F.y;m.A[0].rotation.z=-2.7;m.A[1].rotation.z=2.7;m.g.scale.setScalar(.62);m.g.position.set(3.1,-2.4,.9);m.g.rotation.y=-.35;s.add(m.g);star(s,3.3,2.5,0,.5,'#ffc928',.2);star(s,-4,1.9,0,.4,'#ffc928',-.2);star(s,-4,-.3,0,.28,'#ffc928',.2);
+  const c=new T.PerspectiveCamera(20,w/h,1,80);c.position.set(0,2.6,21.5);c.lookAt(0,-.25,0);return still(s,c,w,h)}}
 }

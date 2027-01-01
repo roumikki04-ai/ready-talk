@@ -1253,7 +1253,7 @@ async function fishGoal(r){
 }
 
 
-// 미니게임 4. 차곡차곡 — 한글 대사를 듣고 같은 뜻의 영어 블록을 올린다.
+// 미니게임 4. 차곡차곡 — 한글 대사를 듣고 같은 뜻의 영어 블록을 올린다. 그림은 world.js 의 tower
 let tower=null,towerLast='';
 const towerLive=r=>tower===r&&run===r.token&&screenId==='towerRun';
 function towerPick(){
@@ -1283,8 +1283,32 @@ function towerStart(id){
   reset();W?.stop();towerLast=id;
   const r=tower={id,deck:towerDeck(k),misses:0,n:0,token:run,busy:false};
   page('towerRun');$('twName').textContent=full(k);$('twExit').onclick=towerPick;
-  $('twStack').innerHTML='';for(let i=0;i<3;i++)towerLayer(i);
+  $('twAnswers').replaceChildren();
+  const land=((towerStart.land??(Math.random()*3|0))+1)%3;towerStart.land=land;
+  // 가로 화면이면 왼쪽에 탑, 오른쪽에 문제와 책장을 둔다
+  const top=side=>{$('towerRun').classList.toggle('side',side);return $('twTop').offsetTop+$('twTop').offsetHeight};
+  $('towerRun').className=W?'':'no3d';
+  r.scene=W?W.tower($('twScene'),{hat:hat(),land,at:towerAt,room:top,knock:f=>{if(towerLive(r))knock(f)}}):towerFlat();
   $('twHear').onclick=()=>towerRead(r);towerAsk(r)
+}
+// 3D 토막이 움직이면 그 위의 투명한 버튼도 같은 자리로 옮긴다
+function towerAt(i,x,y,w,h){
+  const b=$('twAnswers').children[i];if(!b)return;
+  b.style.transform=`translate(${x-w/2}px,${y-h/2}px)`;b.style.width=w+'px';b.style.height=h+'px'
+}
+// 나무끼리 부딪치는 소리: 짧은 잡음을 나무 울림으로 거른다. f 는 세기 0~1
+function knock(f){
+  const c=audioContext();if(!c)return;resumeAudio();
+  try{
+    const n=c.sampleRate*.09|0,b=knock.b??=c.createBuffer(1,n,c.sampleRate);
+    if(!knock.on){knock.on=1;const d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/n*9)}
+    const t=c.currentTime,g=c.createGain();g.gain.value=.25+f*.6;g.connect(c.destination);
+    for(const[hz,q,v]of[[330,7,1.6],[820,9,1],[1750,6,.4]]){
+      const s=c.createBufferSource(),w=c.createBiquadFilter(),a=c.createGain();
+      s.buffer=b;w.type='bandpass';w.frequency.value=hz*(.88+Math.random()*.24);w.Q.value=q;a.gain.value=v;
+      s.connect(w);w.connect(a);a.connect(g);s.start(t)
+    }
+  }catch{}
 }
 function towerRead(r){
   if(!towerLive(r)||r.busy)return;
@@ -1294,18 +1318,31 @@ function towerRead(r){
     u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)
   }catch{$('twNote').textContent='위 문장과 뜻이 같은 블록을 뽑아요!'}
 }
-// 오답이 쌓일수록 위층이 더 기울고, 층마다 엇갈려 밀린다.
-function towerTilt(layer,i,m){
-  if(!m)return;
-  const side=i%2?1:-1;
-  const shift=i===0?0:m*(Math.min(i,7)*.95+side*3.4);
-  const angle=i===0?0:m*(Math.min(i,4)*.62+side*.75);
-  layer.style.transform='translateX('+shift+'%) rotate('+angle+'deg)'
-}
-function towerLayer(i,color=i%3){
-  const layer=document.createElement('div');layer.className='twLayer twC'+color;
-  layer.innerHTML=i%2?'<i></i><i></i><i></i>':'<i></i>';
-  towerTilt(layer,i,tower.misses);$('twStack').append(layer);return layer
+// 3D가 안 되는 기기: 평평한 블록으로 쌓는다. 오답이 쌓일수록 위층이 더 기울고, 층마다 엇갈려 밀린다
+function towerFlat(){
+  $('twScene').innerHTML='<div id="twStack"></div>';
+  const stack=$('twStack');let misses=0;
+  const tilt=(layer,i)=>{
+    if(!misses)return;
+    const side=i%2?1:-1,shift=i?misses*(Math.min(i,7)*.95+side*3.4):0,angle=i?misses*(Math.min(i,4)*.62+side*.75):0;
+    layer.style.transform='translateX('+shift+'%) rotate('+angle+'deg)'
+  };
+  const add=c=>{
+    const i=stack.children.length,layer=document.createElement('div');layer.className='twLayer twC'+c;
+    layer.innerHTML=i%2?'<i></i><i></i><i></i>':'<i></i>';tilt(layer,i);stack.append(layer)
+  };
+  for(let i=0;i<3;i++)add(i);
+  return{
+    ask(){},hover(){},
+    async pull(i){$('twAnswers').children[i].style.visibility='hidden';await sleep(200);add(i);knock(1)},
+    async miss(i,m){misses=m;[...stack.children].forEach(tilt);await sleep(300)},
+    async fall(){
+      [...stack.querySelectorAll('i')].forEach((el,j)=>el.animate?.([{transform:'none'},{transform:'translate('+(j%2?1:-1)*(65+Math.random()*130)+'px,70vh) rotate('+(j%2?1:-1)*90+'deg)',opacity:0}],{duration:780,delay:j*13,fill:'forwards',easing:'ease-in'}));
+      for(let j=0;j<5;j++)setTimeout(knock,j*130,.8);
+      await sleep(1000)
+    },
+    win:()=>sleep(500)
+  }
 }
 function towerProgress(r){
   $('twCount').textContent=r.n+' / 7';
@@ -1320,54 +1357,39 @@ function towerAsk(r){
   $('twAnswers').replaceChildren();
   q.choices.forEach((en,i)=>{
     const b=document.createElement('button');b.lang='en';b.className='twC'+i;b.textContent=en;
+    b.onpointerenter=b.onpointerdown=b.onfocus=()=>{if(!r.busy)r.scene.hover(i)};
+    b.onpointerleave=b.onblur=()=>r.scene.hover(-1);
     b.onclick=()=>towerPull(r,q,b,i);$('twAnswers').append(b)
   });
+  r.scene.ask(q.choices);
   towerRead(r)
 }
 async function towerPull(r,q,b,i){
   if(!towerLive(r)||r.busy||b.disabled||r.deck[r.n]!==q)return;
-  r.busy=true;hush();
+  r.busy=true;hush();r.scene.hover(-1);
   const blocks=[...$('twAnswers').children];
   blocks.forEach(x=>x.disabled=true);
-  const ok=b.textContent===q.en,short=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const move=(el,frames,ms,delay=0)=>el.animate?.(frames,{duration:short?1:ms,delay:short?0:delay,fill:'forwards',easing:'ease-in-out'});
-  tone(260,0,.12);
+  const ok=b.textContent===q.en;
+  knock(.25);
   if(ok){
-    const layer=towerLayer(r.n+3,i);layer.style.visibility='hidden';
-    const a=b.getBoundingClientRect(),z=layer.getBoundingClientRect();
-    const dx=z.left+z.width/2-a.left-a.width/2,dy=z.top+z.height/2-a.top-a.height/2;
-    b.style.zIndex=3;
-    move(b,[{transform:'none'},{transform:'translateX(-7%) scale(1.04) rotate(-3deg)',offset:.24},
-      {transform:'translate('+dx+'px,'+(dy-12)+'px) scale('+z.width/a.width+','+z.height/a.height+')',offset:.84},
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+z.width/a.width+','+z.height/a.height+')'}],620);
-    r.n++;towerProgress(r);$('twNote').textContent='정답! 한 층 더 쌓았어요!';
+    r.n++;
     if(r.n===7)rewardMini(r);
-    await sleep(short?90:620);if(!towerLive(r))return;
-    b.style.visibility='hidden';layer.style.visibility='visible';tone(440+r.n*55,0,.21);
-    await sleep(350);if(!towerLive(r))return;
+    await r.scene.pull(i);if(!towerLive(r))return;
+    towerProgress(r);$('twNote').textContent='정답! 한 층 더 쌓았어요!';tone(440+r.n*55,.05,.21);
+    await sleep(650);if(!towerLive(r))return;
     if(r.n<7)return towerAsk(r);
-    fan()
+    $('twNote').textContent='7층까지 다 쌓았어요!';fan();
+    await r.scene.win();if(!towerLive(r))return
   }else if(++r.misses<4){
-    $('twNote').textContent=towerHint(r);
-    b.dataset.missed='1';
-    move(b,[{transform:'none'},{transform:'translateX(-6%) rotate(-2deg)'},{transform:'none',opacity:.42}],350);
-    const stack=$('twStack');
-    [...stack.children].forEach((layer,j)=>towerTilt(layer,j,r.misses));
-    if(!short)stack.animate?.([{transform:'none'},{transform:'translateX(-2%) rotate(-2deg)'},{transform:'translateX(2%) rotate(2deg)'},{transform:'none'}],{duration:500});
+    $('twNote').textContent=towerHint(r);b.dataset.missed='1';
     tone(205,0,.18);tone(155,.14,.23);
-    await sleep(short?150:530);if(!towerLive(r))return;
+    await r.scene.miss(i,r.misses);if(!towerLive(r))return;
     blocks.forEach(x=>x.disabled=!!x.dataset.missed);
     r.busy=false;return
   }else{
     $('twNote').textContent='네 번째 실수! 탑이 무너져요!';
-    move(b,[{transform:'none'},{transform:'translate(65%,25%) rotate(14deg)',opacity:0}],400);
-    [...$('twStack').querySelectorAll('i'),...blocks.filter(x=>x!==b)].forEach((el,j)=>{
-      const dir=j%2?1:-1,drop=window.innerHeight-el.getBoundingClientRect().top+100;
-      move(el,[{transform:'none'},{transform:'translateY(-7px) rotate('+dir*6+'deg)',offset:.22},
-        {transform:'translate('+dir*(65+Math.random()*130)+'px,'+drop+'px) rotate('+dir*(45+Math.random()*130)+'deg)',opacity:0}],780,130+j*13)
-    });
-    [230,175,110,65].forEach((v,j)=>tone(v,.13+j*.135,.24,.16,'triangle'));
-    await sleep(short?300:1200);if(!towerLive(r))return
+    [230,175,110,65].forEach((v,j)=>tone(v,.13+j*.135,.24,.1,'triangle'));
+    await r.scene.fall(i);if(!towerLive(r))return
   }
   const title=ok?'7층 완성! ★ +1':'다시 쌓아 볼까요?';
   const msg=ok?'7문제 모두 맞혔어요!':'정답 '+r.n+' / 7';
