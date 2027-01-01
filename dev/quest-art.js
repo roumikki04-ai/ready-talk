@@ -1,4 +1,4 @@
-// 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 마인드맵 카드 그림(mind-cards.webp)의 원본.
+// 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp)의 원본.
 // 게임의 world.js 도구와 캐릭터를 그대로 빌려 짓는다. 그림을 다시 뽑는 법: node dev/render-art.js
 function QUEST_ART(K){
 const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still}=K;

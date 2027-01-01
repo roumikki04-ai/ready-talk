@@ -688,7 +688,7 @@ function miniList(){
   $('miniHome').onclick=front;
   $('miniFirst').onclick=()=>{mindLast='';mindPick()}
 }
-// 마인드맵에서 고를 수 있는 묶음: 그래머마다 열려 있는 스테이지, 그리고 단어 배틀 주제. 짝 8쌍을 만들 수 있는 것만 나온다
+// 캐치캐치워드에서 고를 수 있는 묶음: 그래머마다 열려 있는 스테이지, 그리고 단어 배틀 주제. 짝 8쌍을 만들 수 있는 것만 나온다
 function mindGroups(){
   return [
     ...GRAMMARS.map(g=>({name:g.name,items:g.ids.filter(stageOpen).map(k=>({id:'g'+k,k,name:full(k),label:'스테이지 '+no(k),sub:STG[k][0],words:mindPool(k)}))})),
