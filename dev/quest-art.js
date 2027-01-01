@@ -1,4 +1,4 @@
-// 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp)의 원본.
+// 단어 배틀 그림(word-quest.webp, sky-islands.webp)과 캐치캐치워드 카드 그림(mind-cards.webp), 첫 화면 제목(title.webp)의 원본.
 // 게임의 world.js 도구와 캐릭터를 그대로 빌려 짓는다. 그림을 다시 뽑는 법: node dev/render-art.js
 function QUEST_ART(K){
 const{T,PI,add,rb,bx,cy,ball,G,pic,card,starS,cloud,tree,lights,body,monster,thing,cone,disc,still}=K;
@@ -63,6 +63,22 @@ const LAND=[
   for(const s of[-1,1]){rb(g,s*2.1,0,-.6,1.3,3,1.3,b,.08);teeth(g,s*2.1,2.95,-.6,1.35,1.35,a,.32);roof(g,s*2.1,3.1,-.6,1,1.4,r);flag(g,s*2.1,4.3,-.6,'#ffc928');rb(g,s*2.1,1.7,.06,.34,.6,.08,'#4a3f66',.03)}
   rb(g,0,0,.1,1.5,1.75,.2,'#ffc928',.06);rb(g,0,0,.16,1.15,1.5,.2,'#2f5fb0',.06);rb(g,0,2.9,-.36,.45,.7,.1,'#4a3f66',.03);for(let i=0;i<3;i++){rb(g,0,0,.6+i*.62,1.9,.54-i*.17,.7,'#ffc928',.05);rb(g,0,.02,.62+i*.62,1.3,.56-i*.17,.72,'#e8402c',.05)}rb(g,0,-.03,2.95,1.3,.12,1.5,'#e8402c',.04);
   tree(g,-3.05,1,.5);tree(g,3.05,1,.5);flower(g,-1.7,2.4);flower(g,1.8,2.5);flower(g,-2.5,2.6,'#ff9dbd',.8)}];
+// 제목 글자: [너비, 높이, 획...]. 획마다 블록 하나 [왼쪽, 아래, 오른쪽, 위]
+const GLYPH={
+ 그:[4.6,5,[0,0,4.6,.95],[.4,4,4.2,5],[3.1,1.3,4.2,5]],
+ 래:[5.3,5,[0,4.1,2.35,5],[1.4,2.1,2.35,5],[0,2.1,2.35,3],[0,.1,.95,3],[0,.1,2.45,1.05],[2.72,.1,3.56,4.9],[3.3,2.1,4.6,3],[4.42,0,5.3,5]],
+ 머:[4.7,5,[0,.7,.95,4.5],[1.7,.7,2.65,4.5],[0,3.55,2.65,4.5],[0,.7,2.65,1.65],[2.95,2.15,4,3.05],[3.65,0,4.7,5]],
+ 토:[4.6,5,[0,0,4.6,.95],[1.75,.8,2.85,1.6],[.4,1.45,1.45,5],[.4,4.15,4.2,5],[.4,2.83,4.05,3.55],[.4,1.45,4.2,2.25]],
+ 크:[4.6,5,[0,0,4.6,.95],[.4,4.1,4.2,5],[3.1,1.3,4.2,5],[.4,2.62,4.2,3.42]],
+ '!':[1.2,5,[0,1.75,1.2,5],[0,0,1.2,1.15]],
+ a:[2.9,3.8,[.1,2.95,2.9,3.8],[1.95,0,2.9,3.8],[0,1.5,2.9,2.3],[0,0,.95,2.3],[0,0,2.9,.8]],
+ n:[2.9,3.8,[0,0,.95,3.8],[0,2.85,2.9,3.8],[1.95,0,2.9,3.8]],
+ d:[2.9,3.8,[0,0,.95,3.8],[0,2.85,2.9,3.8],[0,0,2.9,.95],[1.95,0,2.9,5.2]]};
+// 글자 한 줄을 x 가운데에 놓는다: 앞은 색 블록, 뒤는 조금 더 큰 남색 블록(o 만큼)
+const word=(p,t,x,y,k,c,back,tilt,o=.34)=>{const L=[...t].map(h=>GLYPH[h]),gap=.55;x-=(L.reduce((a,l)=>a+l[0],0)+gap*(L.length-1))*k/2;L.forEach(([w,h,...R],i)=>{const g=G(p,x+w*k/2,y+(i%2?-.1:.1));g.scale.setScalar(k);g.rotation.z=tilt[i];const q=G(g,-w/2,0,0);
+  rb(q,w/2,.5,-.95,w-.3,h-1,1,back,.05);
+  for(const[a,b,e,f]of R){rb(q,(a+e)/2,b,0,e-a,f-b,1.3,c,.13);rb(q,(a+e)/2,b-o,-.85,e-a+o*2,f-b+o*2,1.1,back,.1)}
+  x+=(w+gap)*k})};
 const dl=s=>s.traverse(o=>{if(o.isDirectionalLight)o.shadow.mapSize.set(4096,4096)});
 return{
  land(i,px){const s=new T.Scene();lights(s,.97);dl(s);const g=G(s,0,0,0,-.42);LAND[i](g);const c=new T.PerspectiveCamera(20,1,1,120),y=1.3,d=33.5;c.position.set(0,y+d*.4,d*.92);c.lookAt(0,y,0);return still(s,c,px,px)},
@@ -78,6 +94,12 @@ return{
   const m=monster(0);m.g.position.set(8,1.15,-.4);m.g.rotation.set(0,-.42,-.17);m.g.scale.setScalar(1.05);m.A[0].rotation.z=-1.1;m.A[1].rotation.z=1.1;s.add(m.g);
   [[5.05,5.6,.3,.62,'#ffc928',.2],[4.7,1.5,1.2,.38,'#ff7a9c',-.3],[5.9,7.3,-.5,.42,'#4fd1c5',.3],[10.9,5.5,0,.55,'#ffc928',-.2],[.1,6.9,-.5,.48,'#ffc928',-.25]].forEach(a=>star(s,...a));
   const c=new T.PerspectiveCamera(24,w/h,1,120);c.position.set(-.4,5.5,21);c.lookAt(-.4,4.3,0);return still(s,c,w,h)},
+ title(w,h){const s=new T.Scene();lights(s,1);dl(s);s.traverse(o=>{if(o.isDirectionalLight)Object.assign(o.shadow.camera,{left:-20,right:20,top:20,bottom:-16})});
+  const ink='#33277a';word(s,'그래머',0,2.6,1,'#ffffff',ink,[.03,-.02,.025]);word(s,'and',0,-1.35,.62,'#ff7a9c',ink,[.03,-.02,.03],.5);word(s,'토크!',0,-8,1.12,'#ffc928',ink,[.025,-.02,-.04]);
+  const cube=(x,y,z,k,c,a,b)=>{const g=G(s,x,y,z);g.rotation.set(.35,a,b);rb(g,0,-k/2,0,k,k,k,c,.14)};
+  cube(-5.1,-.15,-.3,2.1,'#ff8a2e',.6,.1);cube(-7.2,-1.3,.2,1.5,'#5cc24f',-.5,-.08);cube(7.9,-6.6,0,1.4,'#8f5fd0',-.6,-.06);
+  star(s,5.2,-.1,.2,1.6,'#ffc928',-.18);star(s,7.3,.5,0,.55,'#4fd1c5',.25);
+  const c=new T.PerspectiveCamera(20,w/h,1,120);c.position.set(0,-9,54);c.lookAt(0,0,0);return still(s,c,w,h)},
  cards(w,h){const s=new T.Scene();lights(s,1.1);dl(s);const a=G(s,-2.05,0,0,.2);a.rotation.z=.1;rb(a,0,-2.9,0,4.5,5.8,.5,'#8f5fd0',.16);rb(a,0,-2.5,.1,3.7,5,.5,'#ffffff',.1);const p=G(a,0,-1.75,.9);p.scale.set(1.35,1.35,.6);ball(p,0,1.05,0,1.1,'#ea3a35').scale.set(1.05,.95,1);for(const e of[-1,1])ball(p,e*.4,1.38,.02,.8,'#ea3a35');rb(p,0,2,0,.2,.7,.2,'#6b3f1a',.05).rotation.z=-.12;rb(p,.5,2.25,0,.9,.4,.4,'#5cc24f',.14).rotation.z=.35;rb(p,-.66,1.45,.78,.26,.36,.1,'#ffb3ac',.05);
   const b=G(s,2.25,-.35,-.6,-.2);b.rotation.z=-.1;rb(b,0,-2.3,0,5,4.6,.5,'#2f9be8',.16);rb(b,0,-1.9,.1,4.2,3.8,.5,'#ffffff',.1);card(b,.12,0,.37,4,2,pic(800,400,k=>{k.font='230px "Black Han Sans"';k.textAlign='center';k.textBaseline='middle';k.fillStyle='#5930a4';k.fillText('apple',400,190)}));
   star(s,.5,3.05,-.9,.55,'#ffc928',.2);star(s,4.7,2.6,.4,.42,'#ffc928',-.2);star(s,-4.6,2.9,.4,.42,'#ffc928',-.2);star(s,.35,-3.1,.9,.45,'#ffc928',.15);
